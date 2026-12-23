@@ -1,0 +1,92 @@
+{
+ "card": {
+  "size": [
+   24,
+   32
+  ],
+  "staff_at": [
+   4,
+   3
+  ],
+  "perk_at": [
+   14,
+   22
+  ]
+ },
+ "staff": {
+  "cashier": {
+   "rarity": "common",
+   "perk": "coins"
+  },
+  "vendor": {
+   "rarity": "common",
+   "perk": "coins"
+  },
+  "baker": {
+   "rarity": "common",
+   "perk": "cheaper"
+  },
+  "cleaner": {
+   "rarity": "common",
+   "perk": "boost"
+  },
+  "packer": {
+   "rarity": "common",
+   "perk": "offline"
+  },
+  "driver": {
+   "rarity": "common",
+   "perk": "offline"
+  },
+  "mechanic": {
+   "rarity": "rare",
+   "perk": "cheaper"
+  },
+  "accountant": {
+   "rarity": "rare",
+   "perk": "cheaper"
+  },
+  "performer": {
+   "rarity": "rare",
+   "perk": "boost"
+  },
+  "mascot": {
+   "rarity": "rare",
+   "perk": "boost"
+  },
+  "inventor": {
+   "rarity": "epic",
+   "perk": "offline"
+  },
+  "grandma": {
+   "rarity": "epic",
+   "perk": "coins"
+  }
+ },
+ "badges": {
+  "stall": {
+   "rarity": "common",
+   "perk": "coins"
+  },
+  "shop": {
+   "rarity": "common",
+   "perk": "cheaper"
+  },
+  "cafe": {
+   "rarity": "common",
+   "perk": "boost"
+  },
+  "workshop": {
+   "rarity": "rare",
+   "perk": "cheaper"
+  },
+  "warehouse": {
+   "rarity": "rare",
+   "perk": "offline"
+  },
+  "hq": {
+   "rarity": "epic",
+   "perk": "coins"
+  }
+ }
+}

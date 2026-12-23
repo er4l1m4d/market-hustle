@@ -1,0 +1,310 @@
+{
+ "fps": 10,
+ "phases_in_frames": {
+  "walk_in": 12,
+  "order": 10,
+  "receive": 4,
+  "pay": 8,
+  "walk_out": 12
+ },
+ "crowd_by_level": {
+  "1-24": 1,
+  "25-49": 2,
+  "50+": 3
+ },
+ "stagger_frames": 15,
+ "floor_y": 201,
+ "slots_x": {
+  "person": [
+   44,
+   122,
+   27
+  ],
+  "van": [
+   30,
+   123,
+   3
+  ]
+ },
+ "businesses": {
+  "street_stand": {
+   "type": "person",
+   "looks": [
+    "a",
+    "b",
+    "c"
+   ],
+   "item": "drink"
+  },
+  "corner_shop": {
+   "type": "person",
+   "looks": [
+    "c",
+    "d",
+    "a"
+   ],
+   "item": "bag"
+  },
+  "bakery": {
+   "type": "person",
+   "looks": [
+    "b",
+    "a",
+    "d"
+   ],
+   "item": "bread"
+  },
+  "workshop": {
+   "type": "person",
+   "looks": [
+    "client",
+    "d",
+    "client"
+   ],
+   "item": "gear"
+  },
+  "warehouse": {
+   "type": "van",
+   "looks": [
+    "a",
+    "a",
+    "a"
+   ],
+   "item": "parcel"
+  },
+  "hq_tower": {
+   "type": "person",
+   "looks": [
+    "client",
+    "client",
+    "client"
+   ],
+   "item": "file"
+  },
+  "fruit_cart": {
+   "type": "person",
+   "looks": [
+    "a",
+    "b",
+    "c"
+   ],
+   "item": "fruit"
+  },
+  "seed_shop": {
+   "type": "person",
+   "looks": [
+    "b",
+    "d",
+    "a"
+   ],
+   "item": "seeds"
+  },
+  "cider_house": {
+   "type": "person",
+   "looks": [
+    "c",
+    "a",
+    "d"
+   ],
+   "item": "mug"
+  },
+  "flour_mill": {
+   "type": "person",
+   "looks": [
+    "d",
+    "c",
+    "b"
+   ],
+   "item": "flour"
+  },
+  "grain_depot": {
+   "type": "van",
+   "looks": [
+    "a",
+    "a",
+    "a"
+   ],
+   "item": "grain"
+  },
+  "berry_stall": {
+   "type": "person",
+   "looks": [
+    "a",
+    "c",
+    "b"
+   ],
+   "item": "berries"
+  },
+  "outfitter": {
+   "type": "person",
+   "looks": [
+    "b",
+    "d",
+    "a"
+   ],
+   "item": "backpack"
+  },
+  "honey_house": {
+   "type": "person",
+   "looks": [
+    "c",
+    "a",
+    "d"
+   ],
+   "item": "honey"
+  },
+  "carpentry_yard": {
+   "type": "person",
+   "looks": [
+    "d",
+    "b",
+    "c"
+   ],
+   "item": "chair"
+  },
+  "timber_depot": {
+   "type": "van",
+   "looks": [
+    "a",
+    "a",
+    "a"
+   ],
+   "item": "log"
+  },
+  "lantern_cart": {
+   "type": "person",
+   "looks": [
+    "b",
+    "a",
+    "d"
+   ],
+   "item": "lantern"
+  },
+  "curio_shop": {
+   "type": "person",
+   "looks": [
+    "d",
+    "c",
+    "a"
+   ],
+   "item": "key"
+  },
+  "tea_house": {
+   "type": "person",
+   "looks": [
+    "a",
+    "b",
+    "c"
+   ],
+   "item": "teacup"
+  },
+  "glassworks": {
+   "type": "person",
+   "looks": [
+    "c",
+    "d",
+    "b"
+   ],
+   "item": "bottle"
+  },
+  "ferry_dock": {
+   "type": "van",
+   "looks": [
+    "a",
+    "a",
+    "a"
+   ],
+   "item": "crate"
+  },
+  "cocoa_kiosk": {
+   "type": "person",
+   "looks": [
+    "a",
+    "c",
+    "b"
+   ],
+   "item": "cocoa"
+  },
+  "knitwear_shop": {
+   "type": "person",
+   "looks": [
+    "b",
+    "d",
+    "a"
+   ],
+   "item": "yarn"
+  },
+  "soup_kitchen": {
+   "type": "person",
+   "looks": [
+    "c",
+    "a",
+    "d"
+   ],
+   "item": "soup"
+  },
+  "ice_works": {
+   "type": "person",
+   "looks": [
+    "d",
+    "b",
+    "c"
+   ],
+   "item": "ice"
+  },
+  "sled_freight": {
+   "type": "van",
+   "looks": [
+    "a",
+    "a",
+    "a"
+   ],
+   "item": "parcel"
+  },
+  "noodle_cart": {
+   "type": "person",
+   "looks": [
+    "b",
+    "c",
+    "a"
+   ],
+   "item": "noodles"
+  },
+  "gadget_shop": {
+   "type": "person",
+   "looks": [
+    "d",
+    "a",
+    "c"
+   ],
+   "item": "handset"
+  },
+  "arcade_cafe": {
+   "type": "person",
+   "looks": [
+    "a",
+    "d",
+    "b"
+   ],
+   "item": "gamepad"
+  },
+  "robot_lab": {
+   "type": "person",
+   "looks": [
+    "client",
+    "c",
+    "client"
+   ],
+   "item": "chip"
+  },
+  "drone_hub": {
+   "type": "van",
+   "looks": [
+    "a",
+    "a",
+    "a"
+   ],
+   "item": "parcel"
+  }
+ }
+}
