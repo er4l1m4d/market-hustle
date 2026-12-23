@@ -5,10 +5,15 @@
  * save loader or daily-goal roller, so core tests stay deterministic.
  */
 
+import { createElement, type ReactElement } from 'react';
+import { render, type RenderResult } from '@testing-library/react';
+import type { RewardAdProvider } from '../ads/RewardAdProvider';
 import { localDateKey } from '../game/calendar';
 import { parseSave, serializeSave } from '../game/save';
 import type { DailyGoal, SaveV1 } from '../game/types';
+import { createGameStore, type GameStore } from '../store/gameStore';
 import type { SaveStorage } from '../store/saveStorage';
+import { GameStoreContext } from '../store/useGame';
 
 /** Recursive partial: plain objects merge, arrays and primitives replace. */
 export type DeepPartial<T> = T extends readonly unknown[]
@@ -134,4 +139,103 @@ export function memoryStorage(seedRaw: string | null = null): MemoryStorageHandl
       pendingFailures += count;
     },
   };
+}
+
+// --- Store / render helpers (Task 17+) -------------------------------------
+//
+// `createTestStore` returns `{ store, storage, memory, clock }`:
+// - `store`: a real `createGameStore` wired to in-memory storage and a
+//   controllable clock (or the caller's own `now`/`storage` overrides).
+// - `storage`: the `SaveStorage` in use by the store.
+// - `memory`: the `memoryStorage()` handle when one was created internally
+//   (null when the caller supplied their own `storage`); use it to assert
+//   `writes`/`raw()` or to call `failNextSaves`.
+// - `clock`: mutable clock starting at `opts.now` (number), or at the seed
+//   save's `lastSeenAt`, or at `DEFAULT_TEST_NOW`. `clock.set(t)` jumps and
+//   `clock.advance(ms)` moves forward; `clock.now()` is what the store reads.
+//   When `opts.now` is a function it is used verbatim and `set`/`advance`
+//   only move the internal fallback (they do not affect the store).
+//
+// Seed precedence: explicit `storage` > `seedRaw` > `save` > fresh empty
+// storage (store creates a fresh save). `renderWithStore(ui, store)` wraps
+// `GameStoreContext.Provider` around `ui` and forwards the RTL render result;
+// later tasks should reuse both helpers instead of hand-rolling providers.
+
+/** Fixed local-noon instant used when a test store gets no explicit clock. */
+export const DEFAULT_TEST_NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
+
+export interface TestClock {
+  now: () => number;
+  set: (time: number) => void;
+  advance: (ms: number) => void;
+}
+
+export interface CreateTestStoreOptions {
+  save?: SaveV1;
+  seedRaw?: string | null;
+  storage?: SaveStorage;
+  adProvider?: RewardAdProvider;
+  now?: number | (() => number);
+  makeSeed?: () => number;
+  prefersReducedMotion?: () => boolean;
+  tickIntervalMs?: number;
+  autosaveMs?: number;
+  toastTtlMs?: number;
+}
+
+export interface TestStoreHandle {
+  store: GameStore;
+  storage: SaveStorage;
+  memory: MemoryStorageHandle | null;
+  clock: TestClock;
+}
+
+export function createTestStore(opts: CreateTestStoreOptions = {}): TestStoreHandle {
+  let current =
+    typeof opts.now === 'number'
+      ? opts.now
+      : (opts.save?.meta.lastSeenAt ?? DEFAULT_TEST_NOW);
+  const clock: TestClock = {
+    now: () => current,
+    set: (time) => {
+      current = time;
+    },
+    advance: (ms) => {
+      current += ms;
+    },
+  };
+
+  let memory: MemoryStorageHandle | null = null;
+  let storage: SaveStorage;
+  if (opts.storage !== undefined) {
+    storage = opts.storage;
+  } else if (opts.seedRaw !== undefined) {
+    memory = memoryStorage(opts.seedRaw);
+    storage = memory.storage;
+  } else if (opts.save !== undefined) {
+    memory = memoryStorage(serializeSave(opts.save));
+    storage = memory.storage;
+  } else {
+    memory = memoryStorage();
+    storage = memory.storage;
+  }
+
+  const storeDeps: Parameters<typeof createGameStore>[0] = {
+    storage,
+    now: typeof opts.now === 'function' ? opts.now : clock.now,
+    makeSeed: opts.makeSeed ?? (() => 777),
+    prefersReducedMotion: opts.prefersReducedMotion ?? (() => false),
+  };
+  if (opts.adProvider !== undefined) storeDeps.adProvider = opts.adProvider;
+  if (opts.tickIntervalMs !== undefined) storeDeps.tickIntervalMs = opts.tickIntervalMs;
+  if (opts.autosaveMs !== undefined) storeDeps.autosaveMs = opts.autosaveMs;
+  if (opts.toastTtlMs !== undefined) storeDeps.toastTtlMs = opts.toastTtlMs;
+
+  const store = createGameStore(storeDeps);
+  return { store, storage, memory, clock };
+}
+
+/** Render `ui` inside a `GameStoreContext.Provider` bound to `store`. */
+export function renderWithStore(ui: ReactElement, store: GameStore): RenderResult {
+  return render(createElement(GameStoreContext.Provider, { value: store }, ui));
 }

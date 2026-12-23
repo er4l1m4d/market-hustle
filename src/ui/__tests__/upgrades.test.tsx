@@ -1,0 +1,189 @@
+/**
+ * UpgradesTab: shared buy mode, locked/affordable/max states, buying and the
+ * one-time unlock hint.
+ */
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Atlas, AtlasSprite } from '../../art/atlas';
+import { loadAtlas } from '../../art/atlas';
+import { CITY_DEFS } from '../../game/config';
+import { nextLevelCost } from '../../game/economy';
+import { formatFull } from '../../game/format';
+import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
+import { UpgradesTab } from '../tabs/UpgradesTab';
+
+vi.mock('../../art/atlas', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../art/atlas')>();
+  return { ...actual, loadAtlas: vi.fn(), loadCustomersMeta: vi.fn() };
+});
+
+const loadAtlasMock = vi.mocked(loadAtlas);
+const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
+
+function sprite(name: string): AtlasSprite {
+  return { name, x: 0, y: 0, w: 16, h: 16, frames: 1, fps: 0 };
+}
+
+const CITY_ATLAS: Atlas = (() => {
+  const names = CITY_DEFS.flatMap((city) =>
+    city.businessIds.map((id) => `${id}_icon`),
+  );
+  const sprites: Record<string, AtlasSprite> = Object.fromEntries(
+    names.map((name) => [name, sprite(name)]),
+  );
+  return {
+    image: { width: 128, height: 128 } as unknown as CanvasImageSource,
+    sprites,
+    json: { image: 'city.png', size: [128, 128], sprites: Object.values(sprites) },
+  };
+})();
+
+beforeEach(() => {
+  loadAtlasMock.mockImplementation((name: string) =>
+    Promise.resolve(name === 'common' ? CITY_ATLAS : CITY_ATLAS),
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    imageSmoothingEnabled: true,
+    fillStyle: '',
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    drawImage: () => undefined,
+    fillRect: () => undefined,
+    setTransform: () => undefined,
+  } as unknown as CanvasRenderingContext2D);
+});
+
+describe('UpgradesTab', () => {
+  it('applies the shared buy mode to every card', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 1_000_000, levels: [30, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    const user = userEvent.setup();
+
+    const group = screen.getByRole('group', { name: 'Buy amount' });
+    expect(group).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: '×10' }));
+    expect(screen.getByRole('button', { name: '×10' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '×1' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /Buy Street Stand ×10/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Buy Corner Shop ×10/ })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Max' }));
+    expect(screen.getByRole('button', { name: /Buy Street Stand Max/ })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: '×100' }));
+    expect(screen.getByRole('button', { name: /Buy Street Stand ×100/ })).toBeTruthy();
+    handle.store.dispose();
+  });
+
+  it('disables locked tiers with the Lv 25 condition of the previous business', () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 1_000_000, levels: [10, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    const locked = screen.getByRole('button', { name: /Buy Corner Shop/ });
+    expect(locked).toBeDisabled();
+    expect(screen.getByText('Street Stand Lv 10/25')).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: /Corner Shop unlock progress/ })).toHaveAttribute(
+      'aria-valuenow',
+      '10',
+    );
+    expect(screen.getByRole('progressbar', { name: /Corner Shop unlock progress/ })).toHaveAttribute(
+      'aria-valuemax',
+      '25',
+    );
+    handle.store.dispose();
+  });
+
+  it('enables affordable x1 and disables unaffordable x10', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 100, levels: [0, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    expect(screen.getByRole('button', { name: /Buy Street Stand ×1/ })).toBeEnabled();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: '×10' }));
+    expect(screen.getByRole('button', { name: /Buy Street Stand ×10/ })).toBeDisabled();
+    handle.store.dispose();
+  });
+
+  it('shows the Max level count and disables Max at zero affordable levels', async () => {
+    const broke = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 0, levels: [0, 0, 0, 0, 0, 0] } }),
+    });
+    const first = renderWithStore(<UpgradesTab />, broke.store);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Max' }));
+    const maxButton = screen.getByRole('button', { name: /Buy Street Stand Max/ });
+    expect(maxButton).toBeDisabled();
+    expect(maxButton.textContent).toContain('+0 Lv');
+    first.unmount();
+    broke.store.dispose();
+
+    const rich = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 100, levels: [0, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, rich.store);
+    await user.click(screen.getByRole('button', { name: 'Max' }));
+    const richMax = screen.getByRole('button', { name: /Buy Street Stand Max/ });
+    expect(richMax).toBeEnabled();
+    expect(richMax.textContent).toMatch(/\+\d+ Lv/);
+    rich.store.dispose();
+  });
+
+  it('buying updates coins and level in the store', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 100, levels: [0, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Buy Street Stand ×1/ }));
+    const save = handle.store.getSnapshot().save;
+    expect(save.economy.levels[0]).toBe(1);
+    expect(save.economy.coins).toBeCloseTo(90);
+    expect(screen.getByText('Lv 1')).toBeTruthy();
+    handle.store.dispose();
+  });
+
+  it('shows exact full cost in the buy button accessible name', () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 10_000, levels: [5, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    const expected = formatFull(nextLevelCost(handle.store.getSnapshot().save, 0));
+    const button = screen.getByRole('button', { name: new RegExp(`for ${expected.replace(',', '\\,')} coins`) });
+    expect(button).toBeTruthy();
+    expect(screen.getByText('Next ×2 at Lv 25 — 20 levels')).toBeTruthy();
+    handle.store.dispose();
+  });
+
+  it('shows the unlock hint after the first purchase and persists dismissal', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 100, levels: [0, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    expect(screen.queryByText('Reach Lv 25 to unlock the next business')).toBeNull();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Buy Street Stand ×1/ }));
+    expect(screen.getByText('Reach Lv 25 to unlock the next business')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /Dismiss unlock hint/ }));
+    expect(handle.store.getSnapshot().save.onboarding.tipsSeen).toContain('unlock-hint');
+    expect(screen.queryByText('Reach Lv 25 to unlock the next business')).toBeNull();
+    handle.store.dispose();
+  });
+
+  it('renders all six businesses in tier order with income and milestone text', () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 100, levels: [3, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    for (const name of CITY_DEFS[0].businessNames) {
+      expect(screen.getByText(name)).toBeTruthy();
+    }
+    expect(screen.getByText('Street Stand')).toBeTruthy();
+    expect(screen.getByText('Lv 3')).toBeTruthy();
+    expect(screen.getByText(/1\.5\/s/)).toBeTruthy();
+    handle.store.dispose();
+  });
+});
