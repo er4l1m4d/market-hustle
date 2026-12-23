@@ -1,0 +1,2153 @@
+{
+  "validation": {
+    "tracks": 7,
+    "notes": 2044,
+    "bars": 32,
+    "seconds": 62.182,
+    "sections": 4,
+    "warnings": []
+  },
+  "title": "Market Hustle: Sprint",
+  "tracks": [
+    {
+      "id": "kit",
+      "role": "drums",
+      "engine": "soundfont",
+      "notes": 541,
+      "pitch_range": [
+        36,
+        54
+      ],
+      "duration_values": {
+        "0.5": 213,
+        "0.25": 292,
+        "2": 4,
+        "1": 32
+      },
+      "velocity_range": [
+        17,
+        63
+      ],
+      "median_performed_key_gap_ms": 111.27,
+      "step_or_repeat_fraction": 0.42,
+      "phrase_labels": {
+        "unassigned": 541
+      },
+      "same_key_retrigger_trims": 35
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "engine": "soundfont",
+      "notes": 199,
+      "pitch_range": [
+        28,
+        47
+      ],
+      "duration_values": {
+        "0.75": 24,
+        "0.25": 24,
+        "0.5": 118,
+        "1": 33
+      },
+      "velocity_range": [
+        58,
+        72
+      ],
+      "median_performed_key_gap_ms": 17.05,
+      "step_or_repeat_fraction": 0.455,
+      "phrase_labels": {
+        "unassigned": 199
+      },
+      "same_key_retrigger_trims": 0
+    },
+    {
+      "id": "keys",
+      "role": "harmony",
+      "engine": "soundfont",
+      "notes": 438,
+      "pitch_range": [
+        53,
+        69
+      ],
+      "duration_values": {
+        "0.5": 378,
+        "1.5": 30,
+        "1": 30
+      },
+      "velocity_range": [
+        48,
+        63
+      ],
+      "median_performed_key_gap_ms": -169.51,
+      "step_or_repeat_fraction": 0.116,
+      "phrase_labels": {
+        "unassigned": 438
+      },
+      "same_key_retrigger_trims": 1
+    },
+    {
+      "id": "marimba",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": 208,
+      "pitch_range": [
+        48,
+        59
+      ],
+      "duration_values": {
+        "0.25": 208
+      },
+      "velocity_range": [
+        52,
+        66
+      ],
+      "median_performed_key_gap_ms": 124.53,
+      "step_or_repeat_fraction": 0.164,
+      "phrase_labels": {
+        "unassigned": 208
+      },
+      "same_key_retrigger_trims": 0
+    },
+    {
+      "id": "shaker",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": 448,
+      "pitch_range": [
+        82,
+        82
+      ],
+      "duration_values": {
+        "0.2": 448
+      },
+      "velocity_range": [
+        20,
+        40
+      ],
+      "median_performed_key_gap_ms": 26.52,
+      "step_or_repeat_fraction": 1.0,
+      "phrase_labels": {
+        "unassigned": 448
+      },
+      "same_key_retrigger_trims": 0
+    },
+    {
+      "id": "lead",
+      "role": "melody",
+      "engine": "soundfont",
+      "notes": 162,
+      "pitch_range": [
+        67,
+        86
+      ],
+      "duration_values": {
+        "0.5": 130,
+        "1.0": 32
+      },
+      "velocity_range": [
+        73,
+        92
+      ],
+      "median_performed_key_gap_ms": 28.88,
+      "step_or_repeat_fraction": 0.435,
+      "phrase_labels": {
+        "unassigned": 162
+      },
+      "same_key_retrigger_trims": 0
+    },
+    {
+      "id": "flute",
+      "role": "melody",
+      "engine": "soundfont",
+      "notes": 48,
+      "pitch_range": [
+        72,
+        86
+      ],
+      "duration_values": {
+        "0.5": 24,
+        "1.0": 22,
+        "1.5": 2
+      },
+      "velocity_range": [
+        62,
+        86
+      ],
+      "median_performed_key_gap_ms": 25.57,
+      "step_or_repeat_fraction": 0.319,
+      "phrase_labels": {
+        "unassigned": 48
+      },
+      "same_key_retrigger_trims": 0
+    }
+  ],
+  "sections": [
+    {
+      "id": "a1",
+      "start_bar": 0,
+      "bars": 8,
+      "intent": "the Sprint hook: four-beat kit, eighth bass, offbeat keys; marimba and shaker join",
+      "start_seconds": 0.0,
+      "end_seconds": 14.545,
+      "active_tracks": [
+        "kit",
+        "bass",
+        "keys",
+        "marimba",
+        "shaker",
+        "lead",
+        "flute"
+      ],
+      "onsets_by_role": {
+        "drums": 124,
+        "bass": 56,
+        "harmony": 116,
+        "rhythm": 112,
+        "melody": 55
+      }
+    },
+    {
+      "id": "a2",
+      "start_bar": 8,
+      "bars": 8,
+      "intent": "the hook again, fuller; the flute answers the cadence",
+      "start_seconds": 14.545,
+      "end_seconds": 29.091,
+      "active_tracks": [
+        "kit",
+        "bass",
+        "keys",
+        "marimba",
+        "shaker",
+        "lead",
+        "flute"
+      ],
+      "onsets_by_role": {
+        "drums": 124,
+        "bass": 56,
+        "harmony": 116,
+        "rhythm": 176,
+        "melody": 57
+      }
+    },
+    {
+      "id": "b",
+      "start_bar": 16,
+      "bars": 8,
+      "intent": "the climb: flute leads, keys hold longer chords, ride opens",
+      "start_seconds": 29.091,
+      "end_seconds": 43.636,
+      "active_tracks": [
+        "kit",
+        "bass",
+        "keys",
+        "marimba",
+        "shaker",
+        "lead",
+        "flute"
+      ],
+      "onsets_by_role": {
+        "drums": 172,
+        "bass": 32,
+        "harmony": 90,
+        "rhythm": 192,
+        "melody": 42
+      }
+    },
+    {
+      "id": "a3",
+      "start_bar": 24,
+      "bars": 8,
+      "intent": "the hook back at full energy, the last bar turning to bar 1",
+      "start_seconds": 43.636,
+      "end_seconds": 58.182,
+      "active_tracks": [
+        "kit",
+        "bass",
+        "keys",
+        "marimba",
+        "shaker",
+        "lead",
+        "flute"
+      ],
+      "onsets_by_role": {
+        "drums": 121,
+        "bass": 55,
+        "harmony": 116,
+        "rhythm": 176,
+        "melody": 56
+      }
+    }
+  ],
+  "prompts": [],
+  "not_a_perceptual_quality_score": true,
+  "questions": [],
+  "answered": [
+    {
+      "id": "melody_durations:lead",
+      "text": "lead: few duration categories; inspect whether the intended line has phrase direction and space.",
+      "reason": "The hook is deliberately continuous through each eight-bar statement: a call of eighths and quarters with the flute answering in the gaps, and the B section rests the lead entirely. One duration family is the point of a rhythmic game hook; the rest at the end of a1 and the flute's answers give it space.",
+      "rule": "0.12",
+      "count": null,
+      "figures": []
+    },
+    {
+      "id": "parallels",
+      "text": "6 times two parts move in parallel fifths or octaves (most between bass / flute; first octaves at bar 17 beat 3.5). Where the parts are independent voices (baroque, classical, chorale and chamber writing), two perfect consonances of the same size in a row fuse the voices and are avoided (Open Music Theory, First-Species Counterpoint): move one voice the other way or to a third or sixth. Power chords and lines doubled on purpose move in parallel; octaves inside a line doubled at the octave are left out (baroque.md).",
+      "reason": "The seven places are octave and fifth doublings between the bass, the flute and the marimba, not two independent contrapuntal voices: the marimba arpeggio and the flute double the bass's pitch classes as the walk passes them, and the bass is the harmonic floor. Doubled lines at the octave are a game/town idiom, and in a loop the layers are meant to lock, so I keep them.",
+      "rule": "0.12",
+      "count": 6,
+      "figures": [
+        "6",
+        "17",
+        "3.5"
+      ],
+      "places": "89a94b8efcf47468"
+    },
+    {
+      "id": "stiffness:keys",
+      "text": "keys: 100% of its 120 chords are struck and released as one block. Hold a common tone over the change, move an inner voice or vary its rhythm; a chord broken into separate attacks is not counted among them, so breaking some leaves this share of the rest (development-and-groove.md; musiclib.voicing voices chords to move smoothly).",
+      "reason": "The keys play offbeat stabs by design: every chord is short, off the beat, and the motion comes from the marimba weave and the bass. The chords are percussion colour rather than a sustained pad, so striking and releasing them as one block is the intended articulation, not an oversight.",
+      "rule": "0.12",
+      "count": null,
+      "figures": [
+        "100",
+        "120"
+      ]
+    },
+    {
+      "id": "transposed_samples",
+      "text": "126 notes play a sample transposed more than 4 semitones, most in marimba; the tone and the vibrato rate change with it. Move them, give them to another instrument, or accept the change.",
+      "reason": "The default MS Basic bank has few marimba sample roots, so any arpeggio wide enough to be musical stretches some notes. I folded the arpeggio into C4-B4, the middle of the instrument where the bank is closest to its roots, and accept the stretch: the tone stays wooden and the part is quiet under the keys.",
+      "rule": "0.12",
+      "count": 126,
+      "figures": [
+        "126",
+        "4"
+      ],
+      "places": "ebca4b74a381b334"
+    }
+  ],
+  "style": {
+    "primary": "game/town",
+    "borrow": {
+      "rhythm": "latin/bossa-nova"
+    }
+  },
+  "limits": {
+    "checks": {
+      "vertical": {
+        "axis": "harmony",
+        "params": {
+          "sustain_beats": 0.75,
+          "overlap_beats": 0.5,
+          "widest": 13
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": "the lengths are ours; the widest distance counted is the minor ninth of the avoid-note rule arrangement.md gives, wider compounds being given apart after Sethares (1993), whose model gives a semitone two octaves wide a quarter of a close one's roughness or less",
+        "set_by": null
+      },
+      "clash": {
+        "axis": "harmony",
+        "params": {
+          "beats": 1.0,
+          "one_by_one": 5
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": "the places are the bar's two strongest metric levels (Longuet-Higgins and Lee 1984); the length and the number asked one by one are ours",
+        "set_by": null
+      },
+      "outside_chord": {
+        "axis": "harmony",
+        "params": {},
+        "ask": true,
+        "origin": "source",
+        "source": "Open Music Theory, Embellishing Tones (the kinds); Longuet-Higgins and Lee 1984 (strong positions); Temperley 2007 (rock melodies leave them unresolved)",
+        "set_by": null
+      },
+      "parallels": {
+        "axis": "harmony",
+        "params": {
+          "window": 8,
+          "doubled_share": 0.75
+        },
+        "ask": true,
+        "origin": "source",
+        "source": "Open Music Theory, First-Species Counterpoint (the rule, for independent voices); the window and the doubled share are ours",
+        "set_by": null
+      },
+      "low_intervals": {
+        "axis": "harmony",
+        "params": {},
+        "ask": true,
+        "origin": "source",
+        "source": "Hoffmann's low interval limits (arrangement.md, Spacing)",
+        "set_by": null
+      },
+      "static_texture": {
+        "axis": "form",
+        "params": {
+          "static_bars": 16,
+          "processes_vary": false
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "repetition": {
+        "axis": "form",
+        "params": {
+          "pitched_loop_bars": 24,
+          "percussion_loop_bars": 33
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "literal_returns": {
+        "axis": "form",
+        "params": {},
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "arrivals_thinner": {
+        "axis": "form",
+        "params": {
+          "lower_measures": 2
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "sections_alike": {
+        "axis": "form",
+        "params": {
+          "density_share": 0.1,
+          "velocity": 3
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "stiffness": {
+        "axis": "harmony",
+        "params": {
+          "block_share": 0.9,
+          "min_chords": 8
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "unchanging_part": {
+        "axis": "form",
+        "params": {
+          "share": 0.9
+        },
+        "ask": false,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "pushes": {
+        "axis": "rhythm",
+        "params": {},
+        "ask": true,
+        "origin": "source",
+        "source": "Tan, Lustig and Temperley 2019 (rock and pop melodies anticipate strong beats); Witek et al. 2014 (moderate syncopation)",
+        "set_by": null
+      },
+      "restatement": {
+        "axis": "melody",
+        "params": {
+          "min_bars": 8
+        },
+        "ask": true,
+        "origin": "source",
+        "source": "Summach 2011 (pop sections state and restate an idea); Caplin 1998 (the sentence); the 8 bars are ours",
+        "set_by": null
+      },
+      "melody_durations": {
+        "axis": "melody",
+        "params": {
+          "min_categories": 3
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "melody_velocities": {
+        "axis": "melody",
+        "params": {
+          "min_values": 4
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "transposed_samples": {
+        "axis": null,
+        "params": {
+          "limit_semitones": 4
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "highpass": {
+        "axis": null,
+        "params": {
+          "loss_db": 1.5
+        },
+        "ask": true,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      },
+      "widespread_lowpass": {
+        "axis": "mix",
+        "params": {
+          "below_hz": 12000,
+          "share": 0.5,
+          "min_parts": 3
+        },
+        "ask": true,
+        "origin": "source",
+        "source": "Senior 2012 (Sound On Sound, Q&A): widespread low-pass filtering seldom helps a mix and easily dulls it; the 12 kHz (the lower edge of air in the mixing books listed by Moffat, De Man and Reiss 2022), the half and the three parts are ours",
+        "set_by": null
+      },
+      "tempo_range": {
+        "axis": "tempo",
+        "params": {},
+        "ask": true,
+        "origin": "source",
+        "source": "the tempo ranges the entries' sources give (their maps' tempo cells, `tempo_bpm`); reading half and double time as inside is ours",
+        "set_by": null
+      },
+      "treatment_part": {
+        "axis": "mix",
+        "params": {
+          "how": "usual"
+        },
+        "ask": false,
+        "origin": "ours",
+        "source": null,
+        "set_by": null
+      }
+    },
+    "ours": [
+      "arrivals_thinner",
+      "clash",
+      "highpass",
+      "literal_returns",
+      "melody_durations",
+      "melody_velocities",
+      "repetition",
+      "sections_alike",
+      "static_texture",
+      "stiffness",
+      "transposed_samples",
+      "treatment_part",
+      "unchanging_part",
+      "vertical"
+    ]
+  },
+  "vertical_minor_seconds_ninths": {
+    "count": 0,
+    "foreground_count": 0,
+    "by_parts": {},
+    "examples": [],
+    "places": "3e6758e523312177",
+    "wider": {
+      "two_octaves": 5,
+      "three_octaves_or_more": 2
+    },
+    "exposed_count": 0,
+    "exposed": []
+  },
+  "outside_chord": {
+    "count": 0,
+    "not_resolved_by_step": {},
+    "tracks": {
+      "bass": {
+        "role": "bass",
+        "outside_chord": {
+          "appoggiatura": 12,
+          "left by step": 4,
+          "passing": 10
+        }
+      },
+      "lead": {
+        "role": "melody",
+        "outside_chord": {
+          "passing": 10
+        }
+      },
+      "flute": {
+        "role": "melody",
+        "outside_chord": {
+          "passing": 2
+        }
+      }
+    },
+    "examples": [],
+    "unparsed_symbols": []
+  },
+  "parallel_fifths_octaves": {
+    "count": 6,
+    "by_pair": {
+      "bass / flute": 4,
+      "flute / marimba": 2
+    },
+    "examples": [
+      {
+        "parts": [
+          "flute",
+          "marimba"
+        ],
+        "at": "bar 17 beat 3.5",
+        "beat": 66.5,
+        "interval": "octaves",
+        "pitches": [
+          [
+            81,
+            57
+          ],
+          [
+            79,
+            55
+          ]
+        ]
+      },
+      {
+        "parts": [
+          "bass",
+          "flute"
+        ],
+        "at": "bar 18 beat 2",
+        "beat": 69.0,
+        "interval": "octaves",
+        "pitches": [
+          [
+            31,
+            79
+          ],
+          [
+            35,
+            83
+          ]
+        ]
+      },
+      {
+        "parts": [
+          "bass",
+          "flute"
+        ],
+        "at": "bar 19 beat 2",
+        "beat": 73.0,
+        "interval": "octaves",
+        "pitches": [
+          [
+            40,
+            76
+          ],
+          [
+            43,
+            79
+          ]
+        ]
+      },
+      {
+        "parts": [
+          "flute",
+          "marimba"
+        ],
+        "at": "bar 19 beat 3",
+        "beat": 74.0,
+        "interval": "octaves",
+        "pitches": [
+          [
+            83,
+            59
+          ],
+          [
+            79,
+            55
+          ]
+        ]
+      },
+      {
+        "parts": [
+          "bass",
+          "flute"
+        ],
+        "at": "bar 21 beat 2",
+        "beat": 81.0,
+        "interval": "octaves",
+        "pitches": [
+          [
+            38,
+            74
+          ],
+          [
+            41,
+            77
+          ]
+        ]
+      },
+      {
+        "parts": [
+          "bass",
+          "flute"
+        ],
+        "at": "bar 24 beat 3",
+        "beat": 94.0,
+        "interval": "fifths",
+        "pitches": [
+          [
+            36,
+            79
+          ],
+          [
+            38,
+            81
+          ]
+        ]
+      }
+    ],
+    "places": "89a94b8efcf47468",
+    "octaves_in_doublings": {}
+  },
+  "low_intervals": {
+    "count": 0,
+    "by_parts": {},
+    "furthest_below": null,
+    "examples": [],
+    "places": "a683096011db3975"
+  },
+  "repetition": {
+    "static_spans": [],
+    "part_loops": [],
+    "literal_returns": [],
+    "arrivals_thinner_than_before": [],
+    "sections_alike": [],
+    "energy": [
+      {
+        "section": "a1",
+        "bars": 8,
+        "notes_per_bar": 57.88,
+        "parts": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "mean_velocity": 52.9
+      },
+      {
+        "section": "a2",
+        "bars": 8,
+        "notes_per_bar": 66.12,
+        "parts": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "mean_velocity": 50.1
+      },
+      {
+        "section": "b",
+        "bars": 8,
+        "notes_per_bar": 66.0,
+        "parts": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "mean_velocity": 45.2
+      },
+      {
+        "section": "a3",
+        "bars": 8,
+        "notes_per_bar": 65.5,
+        "parts": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "mean_velocity": 50.3
+      }
+    ]
+  },
+  "low_passes": {
+    "below_hz": 12000,
+    "parts": 6,
+    "under": {},
+    "most": false
+  },
+  "stiffness": {
+    "block_chord_parts": [
+      {
+        "track": "keys",
+        "role": "harmony",
+        "chords": 120,
+        "block_share": 1.0,
+        "median_beats": 0.5,
+        "one_length_share": 0.867
+      }
+    ],
+    "parts": {
+      "bass": {
+        "role": "bass",
+        "attacks": 199,
+        "syncopated_pct": 12.1,
+        "downbeat_pushes_pct": 0.0
+      },
+      "keys": {
+        "role": "harmony",
+        "attacks": 120,
+        "syncopated_pct": 91.7,
+        "downbeat_pushes_pct": 45.0
+      },
+      "marimba": {
+        "role": "rhythm",
+        "attacks": 208,
+        "syncopated_pct": 46.2,
+        "downbeat_pushes_pct": 11.5
+      },
+      "lead": {
+        "role": "melody",
+        "attacks": 162,
+        "syncopated_pct": 3.7,
+        "downbeat_pushes_pct": 3.1
+      },
+      "flute": {
+        "role": "melody",
+        "attacks": 48,
+        "syncopated_pct": 16.7,
+        "downbeat_pushes_pct": 16.7
+      }
+    },
+    "no_pushes_anywhere": false
+  },
+  "melody_sections": [
+    {
+      "section": "a1",
+      "phrases": 2,
+      "longest_without_breath_beats": 31.0,
+      "longest_without_breath_s": 14.09,
+      "leaps": 4,
+      "bars_restated": 1,
+      "bars_compared": 8,
+      "peak": "D6",
+      "peak_times": 2,
+      "peak_first_at_pct": 78,
+      "phrase_starts_beats": {
+        "0": 50.0,
+        "7/2": 50.0
+      }
+    },
+    {
+      "section": "a2",
+      "phrases": 1,
+      "longest_without_breath_beats": 32.0,
+      "longest_without_breath_s": 14.55,
+      "leaps": 7,
+      "bars_restated": 2,
+      "bars_compared": 8,
+      "peak": "D6",
+      "peak_times": 1,
+      "peak_first_at_pct": 78,
+      "phrase_starts_beats": {
+        "0": 100.0
+      }
+    },
+    {
+      "section": "b",
+      "phrases": 3,
+      "longest_without_breath_beats": 13.5,
+      "longest_without_breath_s": 6.14,
+      "leaps": 5,
+      "bars_restated": 1,
+      "bars_compared": 8,
+      "peak": "D6",
+      "peak_times": 3,
+      "peak_first_at_pct": 17,
+      "phrase_starts_beats": {
+        "3/2": 66.7,
+        "0": 33.3
+      }
+    },
+    {
+      "section": "a3",
+      "phrases": 1,
+      "longest_without_breath_beats": 32.0,
+      "longest_without_breath_s": 14.55,
+      "leaps": 8,
+      "bars_restated": 2,
+      "bars_compared": 8,
+      "peak": "D6",
+      "peak_times": 1,
+      "peak_first_at_pct": 78,
+      "phrase_starts_beats": {
+        "0": 100.0
+      }
+    }
+  ],
+  "transposed_samples": {
+    "limit_semitones": 4,
+    "count": 126,
+    "by_track": {
+      "marimba": {
+        "notes": 74,
+        "worst": {
+          "pitch": 55,
+          "semitones": -5,
+          "at": "bar 1 beat 2.5"
+        }
+      },
+      "bass": {
+        "notes": 32,
+        "worst": {
+          "pitch": 47,
+          "semitones": -7,
+          "at": "bar 19 beat 3"
+        }
+      },
+      "lead": {
+        "notes": 20,
+        "worst": {
+          "pitch": 72,
+          "semitones": -6,
+          "at": "bar 1 beat 1.5"
+        }
+      }
+    },
+    "examples": [
+      {
+        "track": "bass",
+        "at": "bar 3 beat 4.5",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 4 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 4 beat 1.75",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 4 beat 3",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 7 beat 4",
+        "pitch": 30,
+        "semitones": -6
+      },
+      {
+        "track": "bass",
+        "at": "bar 7 beat 4.5",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 8 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 8 beat 1.75",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 8 beat 3",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 11 beat 4.5",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 12 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 12 beat 1.75",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 12 beat 3",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 15 beat 4",
+        "pitch": 30,
+        "semitones": -6
+      },
+      {
+        "track": "bass",
+        "at": "bar 15 beat 4.5",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 16 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 16 beat 1.75",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 16 beat 3",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 18 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 19 beat 3",
+        "pitch": 47,
+        "semitones": -7
+      },
+      {
+        "track": "bass",
+        "at": "bar 21 beat 4",
+        "pitch": 30,
+        "semitones": -6
+      },
+      {
+        "track": "bass",
+        "at": "bar 22 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 23 beat 4",
+        "pitch": 30,
+        "semitones": -6
+      },
+      {
+        "track": "bass",
+        "at": "bar 24 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 27 beat 4.5",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 28 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 28 beat 1.75",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 28 beat 3",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 31 beat 4",
+        "pitch": 30,
+        "semitones": -6
+      },
+      {
+        "track": "bass",
+        "at": "bar 31 beat 4.5",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 32 beat 1",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "bass",
+        "at": "bar 32 beat 1.75",
+        "pitch": 31,
+        "semitones": -5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 1 beat 2.5",
+        "pitch": 55,
+        "semitones": -5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 1 beat 4.5",
+        "pitch": 55,
+        "semitones": -5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 2 beat 2.5",
+        "pitch": 55,
+        "semitones": -5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 2 beat 4.5",
+        "pitch": 55,
+        "semitones": -5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 3 beat 1.75",
+        "pitch": 55,
+        "semitones": -5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 3 beat 3.25",
+        "pitch": 55,
+        "semitones": -5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 4 beat 2.5",
+        "pitch": 53,
+        "semitones": 5
+      },
+      {
+        "track": "marimba",
+        "at": "bar 4 beat 3.75",
+        "pitch": 55,
+        "semitones": -5
+      }
+    ],
+    "places": "ebca4b74a381b334",
+    "outside_preset": [],
+    "outside_count": 0
+  },
+  "cannot_render": [],
+  "loop_seam": {
+    "windows_seconds": {
+      "before": [
+        53.182,
+        58.182
+      ],
+      "after": [
+        0.0,
+        1.0
+      ]
+    },
+    "meter": {
+      "bpm_at_end": 132.0,
+      "bpm_at_start": 132.0,
+      "same_tempo": true,
+      "on_bar_line": true
+    },
+    "timbre": {
+      "before": [
+        "bass",
+        "flute",
+        "keys",
+        "kit",
+        "lead",
+        "marimba",
+        "shaker"
+      ],
+      "after": [
+        "bass",
+        "flute",
+        "keys",
+        "kit",
+        "lead",
+        "marimba",
+        "shaker"
+      ],
+      "continuing": [
+        "bass",
+        "flute",
+        "keys",
+        "kit",
+        "lead",
+        "marimba",
+        "shaker"
+      ],
+      "entering": [],
+      "leaving": []
+    },
+    "pitch": {
+      "after": [
+        "C",
+        "E",
+        "G",
+        "A"
+      ],
+      "before": [
+        "C",
+        "D",
+        "Eb",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "A",
+        "B"
+      ],
+      "not_before": [],
+      "share_after_in_before": 1.0
+    },
+    "abruptness": {
+      "sounding_at_end": {}
+    }
+  },
+  "views": {
+    "parts_by_section": [
+      {
+        "section": "a1",
+        "bars": 8,
+        "parts": {
+          "kit": {
+            "role": "drums",
+            "attacks": 124,
+            "held_in": 0,
+            "notes_per_bar": 15.5,
+            "velocity": 41.0
+          },
+          "bass": {
+            "role": "bass",
+            "attacks": 56,
+            "held_in": 0,
+            "notes_per_bar": 7.0,
+            "low": 28,
+            "high": 45,
+            "velocity": 66.4
+          },
+          "keys": {
+            "role": "harmony",
+            "attacks": 116,
+            "held_in": 0,
+            "notes_per_bar": 14.5,
+            "low": 53,
+            "high": 69,
+            "velocity": 54.8
+          },
+          "marimba": {
+            "role": "rhythm",
+            "attacks": 48,
+            "held_in": 0,
+            "notes_per_bar": 6.0,
+            "low": 48,
+            "high": 59,
+            "velocity": 59.4
+          },
+          "shaker": {
+            "role": "rhythm",
+            "attacks": 64,
+            "held_in": 0,
+            "notes_per_bar": 8.0,
+            "velocity": 32.0
+          },
+          "lead": {
+            "role": "melody",
+            "attacks": 51,
+            "held_in": 0,
+            "notes_per_bar": 6.38,
+            "low": 67,
+            "high": 86,
+            "velocity": 81.2
+          },
+          "flute": {
+            "role": "melody",
+            "attacks": 4,
+            "held_in": 0,
+            "notes_per_bar": 0.5,
+            "low": 74,
+            "high": 84,
+            "velocity": 68.8
+          }
+        }
+      },
+      {
+        "section": "a2",
+        "bars": 8,
+        "parts": {
+          "kit": {
+            "role": "drums",
+            "attacks": 124,
+            "held_in": 0,
+            "notes_per_bar": 15.5,
+            "velocity": 40.3
+          },
+          "bass": {
+            "role": "bass",
+            "attacks": 56,
+            "held_in": 0,
+            "notes_per_bar": 7.0,
+            "low": 28,
+            "high": 45,
+            "velocity": 64.6
+          },
+          "keys": {
+            "role": "harmony",
+            "attacks": 116,
+            "held_in": 0,
+            "notes_per_bar": 14.5,
+            "low": 53,
+            "high": 69,
+            "velocity": 53.7
+          },
+          "marimba": {
+            "role": "rhythm",
+            "attacks": 48,
+            "held_in": 0,
+            "notes_per_bar": 6.0,
+            "low": 48,
+            "high": 59,
+            "velocity": 59.1
+          },
+          "shaker": {
+            "role": "rhythm",
+            "attacks": 128,
+            "held_in": 0,
+            "notes_per_bar": 16.0,
+            "velocity": 32.4
+          },
+          "lead": {
+            "role": "melody",
+            "attacks": 54,
+            "held_in": 0,
+            "notes_per_bar": 6.75,
+            "low": 67,
+            "high": 86,
+            "velocity": 82.6
+          },
+          "flute": {
+            "role": "melody",
+            "attacks": 3,
+            "held_in": 0,
+            "notes_per_bar": 0.38,
+            "low": 76,
+            "high": 84,
+            "velocity": 74.0
+          }
+        }
+      },
+      {
+        "section": "b",
+        "bars": 8,
+        "parts": {
+          "kit": {
+            "role": "drums",
+            "attacks": 172,
+            "held_in": 0,
+            "notes_per_bar": 21.5,
+            "velocity": 34.5
+          },
+          "bass": {
+            "role": "bass",
+            "attacks": 32,
+            "held_in": 0,
+            "notes_per_bar": 4.0,
+            "low": 29,
+            "high": 47,
+            "velocity": 66.2
+          },
+          "keys": {
+            "role": "harmony",
+            "attacks": 90,
+            "held_in": 0,
+            "notes_per_bar": 11.25,
+            "low": 53,
+            "high": 69,
+            "velocity": 53.7
+          },
+          "marimba": {
+            "role": "rhythm",
+            "attacks": 64,
+            "held_in": 0,
+            "notes_per_bar": 8.0,
+            "low": 48,
+            "high": 59,
+            "velocity": 58.1
+          },
+          "shaker": {
+            "role": "rhythm",
+            "attacks": 128,
+            "held_in": 0,
+            "notes_per_bar": 16.0,
+            "velocity": 31.8
+          },
+          "lead": {
+            "role": "melody",
+            "attacks": 4,
+            "held_in": 0,
+            "notes_per_bar": 0.5,
+            "low": 72,
+            "high": 81,
+            "velocity": 76.8
+          },
+          "flute": {
+            "role": "melody",
+            "attacks": 38,
+            "held_in": 0,
+            "notes_per_bar": 4.75,
+            "low": 72,
+            "high": 86,
+            "velocity": 76.5
+          }
+        }
+      },
+      {
+        "section": "a3",
+        "bars": 8,
+        "parts": {
+          "kit": {
+            "role": "drums",
+            "attacks": 121,
+            "held_in": 0,
+            "notes_per_bar": 15.12,
+            "velocity": 40.2
+          },
+          "bass": {
+            "role": "bass",
+            "attacks": 55,
+            "held_in": 0,
+            "notes_per_bar": 6.88,
+            "low": 28,
+            "high": 45,
+            "velocity": 66.3
+          },
+          "keys": {
+            "role": "harmony",
+            "attacks": 116,
+            "held_in": 0,
+            "notes_per_bar": 14.5,
+            "low": 53,
+            "high": 69,
+            "velocity": 54.9
+          },
+          "marimba": {
+            "role": "rhythm",
+            "attacks": 48,
+            "held_in": 0,
+            "notes_per_bar": 6.0,
+            "low": 48,
+            "high": 59,
+            "velocity": 59.6
+          },
+          "shaker": {
+            "role": "rhythm",
+            "attacks": 128,
+            "held_in": 0,
+            "notes_per_bar": 16.0,
+            "velocity": 31.6
+          },
+          "lead": {
+            "role": "melody",
+            "attacks": 53,
+            "held_in": 0,
+            "notes_per_bar": 6.62,
+            "low": 67,
+            "high": 86,
+            "velocity": 82.5
+          },
+          "flute": {
+            "role": "melody",
+            "attacks": 3,
+            "held_in": 0,
+            "notes_per_bar": 0.38,
+            "low": 81,
+            "high": 84,
+            "velocity": 73.0
+          }
+        }
+      }
+    ],
+    "part_sets": 1,
+    "harmony_pace": {
+      "entries": 32,
+      "changes": 31,
+      "entries_per_bar": 1.0,
+      "changes_per_bar": 0.97,
+      "kinds": {
+        "added": 7,
+        "seventh": 11,
+        "extended": 14
+      },
+      "unknown": [],
+      "sections": [
+        {
+          "section": "a1",
+          "bars": 8,
+          "entries": 8,
+          "changes": 7,
+          "changes_per_bar": 0.88,
+          "kinds": {
+            "added": 2,
+            "seventh": 3,
+            "extended": 3
+          }
+        },
+        {
+          "section": "a2",
+          "bars": 8,
+          "entries": 8,
+          "changes": 8,
+          "changes_per_bar": 1.0,
+          "kinds": {
+            "added": 2,
+            "seventh": 3,
+            "extended": 3
+          }
+        },
+        {
+          "section": "b",
+          "bars": 8,
+          "entries": 8,
+          "changes": 8,
+          "changes_per_bar": 1.0,
+          "kinds": {
+            "extended": 5,
+            "seventh": 2,
+            "added": 1
+          }
+        },
+        {
+          "section": "a3",
+          "bars": 8,
+          "entries": 8,
+          "changes": 8,
+          "changes_per_bar": 1.0,
+          "kinds": {
+            "added": 2,
+            "seventh": 3,
+            "extended": 3
+          }
+        }
+      ]
+    },
+    "melody_rhythm": [
+      {
+        "part": "lead",
+        "attacks": 162,
+        "syncopated_pct": 3.7,
+        "pushes_pct": 3.1,
+        "longest_run": {
+          "beats": 32.0,
+          "seconds": 14.55,
+          "from_bar": 9,
+          "to_bar": 16
+        },
+        "bar_rhythms": 8,
+        "sections": [
+          {
+            "section": "a1",
+            "attacks": 51,
+            "syncopated": 1,
+            "pushes": 0,
+            "rests": 1,
+            "phrases": 1
+          },
+          {
+            "section": "a2",
+            "attacks": 54,
+            "syncopated": 1,
+            "pushes": 1,
+            "rests": 0,
+            "phrases": 1
+          },
+          {
+            "section": "b",
+            "attacks": 4,
+            "syncopated": 4,
+            "pushes": 4,
+            "rests": 5,
+            "phrases": 4
+          },
+          {
+            "section": "a3",
+            "attacks": 53,
+            "syncopated": 0,
+            "pushes": 0,
+            "rests": 0,
+            "phrases": 1
+          }
+        ]
+      },
+      {
+        "part": "flute",
+        "attacks": 48,
+        "syncopated_pct": 16.7,
+        "pushes_pct": 16.7,
+        "longest_run": {
+          "beats": 32.5,
+          "seconds": 14.77,
+          "from_bar": 16,
+          "to_bar": 24
+        },
+        "bar_rhythms": 6,
+        "sections": [
+          {
+            "section": "a1",
+            "attacks": 4,
+            "syncopated": 3,
+            "pushes": 3,
+            "rests": 3,
+            "phrases": 4
+          },
+          {
+            "section": "a2",
+            "attacks": 3,
+            "syncopated": 2,
+            "pushes": 2,
+            "rests": 3,
+            "phrases": 3
+          },
+          {
+            "section": "b",
+            "attacks": 38,
+            "syncopated": 1,
+            "pushes": 1,
+            "rests": 0,
+            "phrases": 3
+          },
+          {
+            "section": "a3",
+            "attacks": 3,
+            "syncopated": 2,
+            "pushes": 2,
+            "rests": 3,
+            "phrases": 3
+          }
+        ]
+      }
+    ],
+    "accompaniment": [
+      {
+        "part": "bass",
+        "role": "bass",
+        "bars": 32,
+        "rhythms": 3,
+        "rhythm": "1 1.75 2.5 3 3.5 4 4.5",
+        "rhythm_share": 0.719,
+        "attacks": 199,
+        "chords": 0,
+        "shapes": 0,
+        "kinds": {},
+        "register": 36.0,
+        "length": 0.5,
+        "sections": [
+          {
+            "section": "a1",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 1.75 2.5 3 3.5 4 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 56,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 36.0,
+            "length": 0.5
+          },
+          {
+            "section": "a2",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 1.75 2.5 3 3.5 4 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 56,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 36.0,
+            "length": 0.5
+          },
+          {
+            "section": "b",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 2 3 4",
+            "rhythm_share": 1.0,
+            "attacks": 32,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 36.5,
+            "length": 1.0
+          },
+          {
+            "section": "a3",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 2,
+            "rhythm": "1 1.75 2.5 3 3.5 4 4.5",
+            "rhythm_share": 0.875,
+            "attacks": 55,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 36.0,
+            "length": 0.5
+          }
+        ],
+        "short": [],
+        "absent": []
+      },
+      {
+        "part": "keys",
+        "role": "harmony",
+        "bars": 32,
+        "rhythms": 2,
+        "rhythm": "1.5 2.5 3.5 4.5",
+        "rhythm_share": 0.75,
+        "attacks": 120,
+        "chords": 120,
+        "shapes": 6,
+        "shape": "0-5-9-14",
+        "shape_share": 0.225,
+        "kind": "seventh",
+        "kind_share": 0.65,
+        "kinds": {
+          "seventh": 78,
+          "triad": 27,
+          "added": 15
+        },
+        "register": 60.0,
+        "length": 0.5,
+        "sections": [
+          {
+            "section": "a1",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1.5 2.5 3.5 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 32,
+            "chords": 32,
+            "shapes": 6,
+            "shape": "0-5-9-14",
+            "shape_share": 0.25,
+            "kind": "seventh",
+            "kind_share": 0.625,
+            "kinds": {
+              "seventh": 20,
+              "triad": 8,
+              "added": 4
+            },
+            "register": 60.0,
+            "length": 0.5
+          },
+          {
+            "section": "a2",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1.5 2.5 3.5 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 32,
+            "chords": 32,
+            "shapes": 6,
+            "shape": "0-5-9-14",
+            "shape_share": 0.25,
+            "kind": "seventh",
+            "kind_share": 0.625,
+            "kinds": {
+              "seventh": 20,
+              "triad": 8,
+              "added": 4
+            },
+            "register": 60.0,
+            "length": 0.5
+          },
+          {
+            "section": "b",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 2.5 3.5",
+            "rhythm_share": 1.0,
+            "attacks": 24,
+            "chords": 24,
+            "shapes": 6,
+            "shape": "0-4-7-9",
+            "shape_share": 0.25,
+            "kind": "seventh",
+            "kind_share": 0.75,
+            "kinds": {
+              "seventh": 18,
+              "triad": 3,
+              "added": 3
+            },
+            "register": 59.5,
+            "length": 1.0
+          },
+          {
+            "section": "a3",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1.5 2.5 3.5 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 32,
+            "chords": 32,
+            "shapes": 6,
+            "shape": "0-5-9-14",
+            "shape_share": 0.25,
+            "kind": "seventh",
+            "kind_share": 0.625,
+            "kinds": {
+              "seventh": 20,
+              "triad": 8,
+              "added": 4
+            },
+            "register": 60.0,
+            "length": 0.5
+          }
+        ],
+        "short": [],
+        "absent": []
+      },
+      {
+        "part": "marimba",
+        "role": "rhythm",
+        "bars": 32,
+        "rhythms": 2,
+        "rhythm": "1 1.75 2.5 3.25 3.75 4.5",
+        "rhythm_share": 0.75,
+        "attacks": 208,
+        "chords": 0,
+        "shapes": 0,
+        "kinds": {},
+        "register": 53.0,
+        "length": 0.25,
+        "sections": [
+          {
+            "section": "a1",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 1.75 2.5 3.25 3.75 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 48,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 53.0,
+            "length": 0.25
+          },
+          {
+            "section": "a2",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 1.75 2.5 3.25 3.75 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 48,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 53.0,
+            "length": 0.25
+          },
+          {
+            "section": "b",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 1.5 2 2.5 3 3.5 4 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 64,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 54.0,
+            "length": 0.25
+          },
+          {
+            "section": "a3",
+            "section_bars": 8,
+            "bars": 8,
+            "rhythms": 1,
+            "rhythm": "1 1.75 2.5 3.25 3.75 4.5",
+            "rhythm_share": 1.0,
+            "attacks": 48,
+            "chords": 0,
+            "shapes": 0,
+            "kinds": {},
+            "register": 53.0,
+            "length": 0.25
+          }
+        ],
+        "short": [],
+        "absent": []
+      }
+    ],
+    "treatment": {
+      "style": "game/town",
+      "parts": [
+        {
+          "part": "kit",
+          "role": "drums",
+          "tools": [
+            "mix.highpass",
+            "mix.reverb_send"
+          ],
+          "kinds": [
+            "correction",
+            "space"
+          ],
+          "character_tools": 0,
+          "stand_ins": {},
+          "documented": []
+        },
+        {
+          "part": "bass",
+          "role": "bass",
+          "tools": [
+            "mix.highpass",
+            "mix.reverb_send"
+          ],
+          "kinds": [
+            "correction",
+            "space"
+          ],
+          "character_tools": 0,
+          "stand_ins": {},
+          "documented": []
+        },
+        {
+          "part": "keys",
+          "role": "harmony",
+          "tools": [
+            "mix.eq",
+            "mix.highpass",
+            "mix.reverb_send"
+          ],
+          "kinds": [
+            "correction",
+            "space"
+          ],
+          "character_tools": 0,
+          "stand_ins": {},
+          "documented": []
+        },
+        {
+          "part": "marimba",
+          "role": "rhythm",
+          "tools": [
+            "mix.highpass",
+            "mix.reverb_send"
+          ],
+          "kinds": [
+            "correction",
+            "space"
+          ],
+          "character_tools": 0,
+          "stand_ins": {},
+          "documented": []
+        },
+        {
+          "part": "shaker",
+          "role": "rhythm",
+          "tools": [
+            "mix.highpass",
+            "mix.reverb_send"
+          ],
+          "kinds": [
+            "correction",
+            "space"
+          ],
+          "character_tools": 0,
+          "stand_ins": {},
+          "documented": []
+        },
+        {
+          "part": "lead",
+          "role": "melody",
+          "tools": [
+            "mix.highpass",
+            "mix.reverb_send"
+          ],
+          "kinds": [
+            "correction",
+            "space"
+          ],
+          "character_tools": 0,
+          "stand_ins": {},
+          "documented": []
+        },
+        {
+          "part": "flute",
+          "role": "melody",
+          "tools": [
+            "mix.highpass",
+            "mix.reverb_send"
+          ],
+          "kinds": [
+            "correction",
+            "space"
+          ],
+          "character_tools": 0,
+          "stand_ins": {},
+          "documented": []
+        }
+      ]
+    }
+  },
+  "plan": {
+    "identity": "a market sprint: four-beat pulse, driving eighth bass, offbeat keys, syncopated marimba and a rhythmic vibraphone hook answered by the flute, in C like the main street",
+    "high_point": {
+      "section": "a3",
+      "means": "the hook returns at full energy with the flute on the cadence and the shaker in sixteenths",
+      "in_piece": true
+    },
+    "sections": [
+      {
+        "section": "a1",
+        "in_piece": true,
+        "what_differs": "the first lap: the hook on vibes, shaker in eighths",
+        "kept": [
+          "sounds",
+          "leads lead",
+          "answers flute"
+        ],
+        "differs": [],
+        "unread": [],
+        "lead_top_line": {
+          "part": "lead",
+          "median_pitch": 79,
+          "kind": "description"
+        }
+      },
+      {
+        "section": "a2",
+        "in_piece": true,
+        "what_differs": "the hook again, its last bar resolving; the flute answers higher",
+        "kept": [
+          "sounds",
+          "leads lead",
+          "answers flute"
+        ],
+        "differs": [],
+        "unread": [],
+        "lead_top_line": {
+          "part": "lead",
+          "median_pitch": 77.0,
+          "kind": "description"
+        }
+      },
+      {
+        "section": "b",
+        "in_piece": true,
+        "what_differs": "the climb: flute B line, walking bass, ride and tambourine",
+        "kept": [
+          "sounds",
+          "leads flute",
+          "answers lead"
+        ],
+        "differs": [],
+        "unread": [],
+        "lead_top_line": {
+          "part": "flute",
+          "median_pitch": 80.0,
+          "kind": "description"
+        }
+      },
+      {
+        "section": "a3",
+        "in_piece": true,
+        "what_differs": "the hook home at full energy, the last bar turning back to bar 1",
+        "kept": [
+          "sounds",
+          "leads lead",
+          "answers flute"
+        ],
+        "differs": [],
+        "unread": [],
+        "lead_top_line": {
+          "part": "lead",
+          "median_pitch": 77,
+          "kind": "description"
+        }
+      }
+    ],
+    "commitments": 12,
+    "kept": 12,
+    "differences": 0
+  }
+}

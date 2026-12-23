@@ -674,6 +674,8 @@ git commit -m "feat: compose and render original layered city and Sprint music"
 ```
 Note: if `music-skill` rendering is blocked by environment/network, stop and report the blocker; do not substitute generated/placeholder/external audio.
 
+**Audio record (2026-12-23):** rendered with `music-skill` v0.17.0 at commit `a1ac2f3688aad82f15b09450b843ba782cbcf656` (MIT), tooling outside the repo at `C:\Users\hp\AppData\Local\Temp\music-skill-tool` (FluidSynth 2.6.3, FFmpeg 9.0.2, MS Basic bank MIT; no Surge XT). Main theme: C major, 104 BPM, 48 bars, 110.769 s, layers `base`/`groove`/`lift` from one project, master -14.0 LUFS / -1.1 dBTP; Sprint: C major, 132 BPM, 32 bars, 58.182 s, master -14.0 LUFS / -1.41 dBTP. Both final renders `TECHNICAL_PASS_AUDITION_PENDING`, every check passed; all four committed Oggs decode and carry loop tags. Sources, commands, hashes and checks: `music/README.md`.
+
 ### Task 14: WebAudio music engine and synthesized SFX
 
 **Files:**

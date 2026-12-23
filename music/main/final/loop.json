@@ -1,0 +1,83 @@
+{
+  "start_bar": 0,
+  "end_bar": 48,
+  "sample_rate": 48000,
+  "start_sample": 0,
+  "end_sample": 5316922,
+  "length_samples": 5316922,
+  "start_seconds": 0.0,
+  "end_seconds": 110.769216,
+  "bpm": 104.000014,
+  "bar_beats": 4,
+  "beat_count": 192.0,
+  "sections": [
+    {
+      "id": "a1",
+      "start_sample": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "id": "a2",
+      "start_sample": 886154,
+      "start_seconds": 18.461542
+    },
+    {
+      "id": "b1",
+      "start_sample": 1772307,
+      "start_seconds": 36.923063
+    },
+    {
+      "id": "a3",
+      "start_sample": 2658461,
+      "start_seconds": 55.384604
+    },
+    {
+      "id": "b2",
+      "start_sample": 3544615,
+      "start_seconds": 73.846146
+    },
+    {
+      "id": "turn",
+      "start_sample": 4430769,
+      "start_seconds": 92.307688
+    }
+  ],
+  "files": {
+    "wav": "loop.wav",
+    "ogg": "loop.ogg"
+  },
+  "layers": {
+    "base": {
+      "tracks": [
+        "kit",
+        "bass",
+        "keys"
+      ],
+      "files": {
+        "wav": "layers/base.wav",
+        "ogg": "layers/base.ogg"
+      }
+    },
+    "groove": {
+      "tracks": [
+        "marimba",
+        "shaker"
+      ],
+      "files": {
+        "wav": "layers/groove.wav",
+        "ogg": "layers/groove.ogg"
+      }
+    },
+    "lift": {
+      "tracks": [
+        "lead",
+        "flute"
+      ],
+      "files": {
+        "wav": "layers/lift.wav",
+        "ogg": "layers/lift.ogg"
+      }
+    }
+  },
+  "layers_gain_db": -0.363
+}

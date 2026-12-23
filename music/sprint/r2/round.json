@@ -1,0 +1,239 @@
+{
+  "kind": "music-production round",
+  "title": "Market Hustle: Sprint",
+  "project": "../song.json",
+  "project_sha256": "84a563b723f466f8508f82e32addf361a2d151d9faa4c2bf27c5c232f012421c",
+  "input": "round_input.json",
+  "validation": {
+    "tracks": 7,
+    "notes": 2044,
+    "bars": 32,
+    "seconds": 62.182,
+    "sections": 4,
+    "warnings": []
+  },
+  "status": "DRAFT_PASS",
+  "failed": null,
+  "previous": "../r1/render",
+  "review": "review/score_review.json",
+  "render": "render/report.json",
+  "analysis": "render/analysis.json",
+  "compare": "render/compare_r1.json",
+  "seconds": {
+    "validate": 0.71,
+    "review": 0.4,
+    "render": 54.62,
+    "analyze": 19.42,
+    "compare": 6.13
+  },
+  "questions": 0,
+  "new_questions": [],
+  "gone_questions": [
+    "outside_chord.melody",
+    "vertical"
+  ],
+  "plan": {
+    "identity": "a market sprint: four-beat pulse, driving eighth bass, offbeat keys, syncopated marimba and a rhythmic vibraphone hook answered by the flute, in C like the main street",
+    "high_point": {
+      "section": "a3",
+      "means": "the hook returns at full energy with the flute on the cadence and the shaker in sixteenths"
+    },
+    "sections": [
+      {
+        "section": "a1",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.55,
+        "differs": "the first lap: the hook on vibes, shaker in eighths"
+      },
+      {
+        "section": "a2",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.65,
+        "differs": "the hook again, its last bar resolving; the flute answers higher"
+      },
+      {
+        "section": "b",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "flute",
+          "lead"
+        ],
+        "leads": "flute",
+        "answers": [
+          "lead"
+        ],
+        "feel": "grid",
+        "intensity": 0.75,
+        "differs": "the climb: flute B line, walking bass, ride and tambourine"
+      },
+      {
+        "section": "a3",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.8,
+        "differs": "the hook home at full energy, the last bar turning back to bar 1"
+      }
+    ]
+  },
+  "plan_first": {
+    "identity": "a market sprint: four-beat pulse, driving eighth bass, offbeat keys, syncopated marimba and a rhythmic vibraphone hook answered by the flute, in C like the main street",
+    "high_point": {
+      "section": "a3",
+      "means": "the hook returns at full energy with the flute on the cadence and the shaker in sixteenths"
+    },
+    "sections": [
+      {
+        "section": "a1",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.55,
+        "differs": "the first lap: the hook on vibes, shaker in eighths"
+      },
+      {
+        "section": "a2",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.65,
+        "differs": "the hook again, its last bar resolving; the flute answers higher"
+      },
+      {
+        "section": "b",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "flute",
+          "lead"
+        ],
+        "leads": "flute",
+        "answers": [
+          "lead"
+        ],
+        "feel": "grid",
+        "intensity": 0.75,
+        "differs": "the climb: flute B line, walking bass, ride and tambourine"
+      },
+      {
+        "section": "a3",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.8,
+        "differs": "the hook home at full energy, the last bar turning back to bar 1"
+      }
+    ]
+  },
+  "render_status": "DRAFT_PASS",
+  "arc": {
+    "sections": [
+      {
+        "section": "a1",
+        "intensity": 0.55,
+        "rms_dbfs": -16.009
+      },
+      {
+        "section": "a2",
+        "intensity": 0.65,
+        "rms_dbfs": -15.897
+      },
+      {
+        "section": "b",
+        "intensity": 0.75,
+        "rms_dbfs": -16.02
+      },
+      {
+        "section": "a3",
+        "intensity": 0.8,
+        "rms_dbfs": -15.782
+      }
+    ],
+    "high_point": [
+      "a3"
+    ],
+    "louder_than_high_point": [],
+    "not_measured": [],
+    "not_in_piece": [],
+    "margin_db": 1.0,
+    "kind": "description"
+  },
+  "runtime_seconds": 81.28
+}

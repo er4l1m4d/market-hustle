@@ -1,0 +1,39 @@
+{
+  "start_bar": 0,
+  "end_bar": 32,
+  "sample_rate": 48000,
+  "start_sample": 0,
+  "end_sample": 2792724,
+  "length_samples": 2792724,
+  "start_seconds": 0.0,
+  "end_seconds": 58.18176,
+  "bpm": 132.000132,
+  "bar_beats": 4,
+  "beat_count": 128.0,
+  "sections": [
+    {
+      "id": "a1",
+      "start_sample": 0,
+      "start_seconds": 0.0
+    },
+    {
+      "id": "a2",
+      "start_sample": 698181,
+      "start_seconds": 14.545438
+    },
+    {
+      "id": "b",
+      "start_sample": 1396362,
+      "start_seconds": 29.090875
+    },
+    {
+      "id": "a3",
+      "start_sample": 2094543,
+      "start_seconds": 43.636313
+    }
+  ],
+  "files": {
+    "wav": "loop.wav",
+    "ogg": "loop.ogg"
+  }
+}

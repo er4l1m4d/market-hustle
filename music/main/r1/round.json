@@ -1,0 +1,311 @@
+{
+  "kind": "music-production round",
+  "title": "Market Hustle: Main Street",
+  "project": "../song.json",
+  "project_sha256": "f17594e75fae38428cda6e843f4e650a3a6df48893564c0068e23793a0ddb14a",
+  "input": "round_input.json",
+  "validation": {
+    "tracks": 7,
+    "notes": 2785,
+    "bars": 48,
+    "seconds": 114.769,
+    "sections": 6,
+    "warnings": []
+  },
+  "status": "DRAFT_PASS",
+  "failed": null,
+  "previous": null,
+  "review": "review/score_review.json",
+  "render": "render/report.json",
+  "analysis": "render/analysis.json",
+  "compare": null,
+  "seconds": {
+    "validate": 2.15,
+    "review": 1.47,
+    "render": 263.84,
+    "analyze": 74.95
+  },
+  "questions": 1,
+  "plan": {
+    "identity": "a market weave: bouncy bass, sixteenth shaker, syncopated marimba, and a vibraphone call answered by the flute; every phrase turns on a suspended dominant",
+    "high_point": {
+      "section": "b2",
+      "means": "the flute B line at its top C6 with the vibraphone echoing and the ride opening up"
+    },
+    "sections": [
+      {
+        "section": "a1",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.45,
+        "differs": "the first statement: hook on vibes, short flute answers in the gaps"
+      },
+      {
+        "section": "a2",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.5,
+        "differs": "the hook again with its last bar resolving to C, the flute answering higher"
+      },
+      {
+        "section": "b1",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "flute"
+        ],
+        "leads": "flute",
+        "feel": "grid",
+        "intensity": 0.55,
+        "differs": "contrast: the vibraphone rests, the flute sings the B line, ride and tambourine on the kit"
+      },
+      {
+        "section": "a3",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.55,
+        "differs": "the hook back after the contrast, the flute touching the cadence"
+      },
+      {
+        "section": "b2",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "flute",
+          "lead"
+        ],
+        "leads": "flute",
+        "answers": [
+          "lead"
+        ],
+        "feel": "grid",
+        "intensity": 0.7,
+        "differs": "the B line higher with the vibraphone echoing its cadence"
+      },
+      {
+        "section": "turn",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.4,
+        "differs": "the hook one last time, thinning to the suspended dominant that turns the loop"
+      }
+    ]
+  },
+  "plan_first": {
+    "identity": "a market weave: bouncy bass, sixteenth shaker, syncopated marimba, and a vibraphone call answered by the flute; every phrase turns on a suspended dominant",
+    "high_point": {
+      "section": "b2",
+      "means": "the flute B line at its top C6 with the vibraphone echoing and the ride opening up"
+    },
+    "sections": [
+      {
+        "section": "a1",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.45,
+        "differs": "the first statement: hook on vibes, short flute answers in the gaps"
+      },
+      {
+        "section": "a2",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.5,
+        "differs": "the hook again with its last bar resolving to C, the flute answering higher"
+      },
+      {
+        "section": "b1",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "flute"
+        ],
+        "leads": "flute",
+        "feel": "grid",
+        "intensity": 0.55,
+        "differs": "contrast: the vibraphone rests, the flute sings the B line, ride and tambourine on the kit"
+      },
+      {
+        "section": "a3",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.55,
+        "differs": "the hook back after the contrast, the flute touching the cadence"
+      },
+      {
+        "section": "b2",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "flute",
+          "lead"
+        ],
+        "leads": "flute",
+        "answers": [
+          "lead"
+        ],
+        "feel": "grid",
+        "intensity": 0.7,
+        "differs": "the B line higher with the vibraphone echoing its cadence"
+      },
+      {
+        "section": "turn",
+        "sounds": [
+          "kit",
+          "bass",
+          "keys",
+          "marimba",
+          "shaker",
+          "lead",
+          "flute"
+        ],
+        "leads": "lead",
+        "answers": [
+          "flute"
+        ],
+        "feel": "grid",
+        "intensity": 0.4,
+        "differs": "the hook one last time, thinning to the suspended dominant that turns the loop"
+      }
+    ]
+  },
+  "render_status": "DRAFT_PASS",
+  "arc": {
+    "sections": [
+      {
+        "section": "a1",
+        "intensity": 0.45,
+        "rms_dbfs": -15.972
+      },
+      {
+        "section": "a2",
+        "intensity": 0.5,
+        "rms_dbfs": -16.018
+      },
+      {
+        "section": "b1",
+        "intensity": 0.55,
+        "rms_dbfs": -16.284
+      },
+      {
+        "section": "a3",
+        "intensity": 0.55,
+        "rms_dbfs": -16.039
+      },
+      {
+        "section": "b2",
+        "intensity": 0.7,
+        "rms_dbfs": -16.186
+      },
+      {
+        "section": "turn",
+        "intensity": 0.4,
+        "rms_dbfs": -15.934
+      }
+    ],
+    "high_point": [
+      "b2"
+    ],
+    "louder_than_high_point": [],
+    "not_measured": [],
+    "not_in_piece": [],
+    "margin_db": 1.0,
+    "kind": "description"
+  },
+  "runtime_seconds": 342.43
+}
