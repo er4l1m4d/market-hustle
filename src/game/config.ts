@@ -381,7 +381,7 @@ export const DAILY_TEMPLATE_DEFS = [
 export const SPRINT_START_BANKROLLS = [25, 25_000, 200_000_000] as const;
 
 /** Stage-1 quota per round, before the round ramp and stage multiplier. */
-export const SPRINT_BASE_QUOTAS = [300, 6_500, 1_100_000] as const;
+export const SPRINT_BASE_QUOTAS = [100, 500, 80_000] as const;
 
 /** Within-run quota ramp for rounds 1..3. */
 export const SPRINT_ROUND_RAMP = [1, 1.05, 1.1] as const;

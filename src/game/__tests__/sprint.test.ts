@@ -108,16 +108,16 @@ function playSprint(
 
 describe('sprintQuota', () => {
   it('applies the round ramp to the stage-1 base quotas', () => {
-    expect(sprintQuota(0, 1)).toBe(300);
-    expect(sprintQuota(1, 1)).toBe(6825);
-    expect(sprintQuota(2, 1)).toBe(1_210_000);
+    expect(sprintQuota(0, 1)).toBe(100);
+    expect(sprintQuota(1, 1)).toBe(525);
+    expect(sprintQuota(2, 1)).toBe(88_000);
   });
 
   it('grows additively by 6% per stage', () => {
-    expect(sprintQuota(0, 2)).toBe(Math.ceil(300 * 1 * 1.06));
-    expect(sprintQuota(0, 2)).toBe(318);
-    expect(sprintQuota(2, 10)).toBe(Math.ceil(1_100_000 * 1.1 * (1 + 0.06 * 9)));
-    expect(sprintQuota(2, 10)).toBe(1_863_400);
+    expect(sprintQuota(0, 2)).toBe(Math.ceil(100 * 1 * 1.06));
+    expect(sprintQuota(0, 2)).toBe(106);
+    expect(sprintQuota(2, 10)).toBe(Math.ceil(80_000 * 1.1 * (1 + 0.06 * 9)));
+    expect(sprintQuota(2, 10)).toBe(135_520);
   });
 
   it('is always a whole number', () => {
@@ -386,20 +386,20 @@ describe('expireSprintRound loss', () => {
   it('loses when earned is below quota and only records bestScore', () => {
     const save = makeSave(NOW);
     const before = mainSlices(save);
-    const run = expiring(roundEarned(playingRun(1), 100));
+    const run = expiring(roundEarned(playingRun(1), 90));
 
     const result = expireSprintRound(save, run, NOW);
 
     expect(result.ok).toBe(true);
     expect(result.run.phase).toBe('lost');
     expect(result.run.completedScore).toBe(0);
-    expect(runScore(result.run)).toBe(100);
+    expect(runScore(result.run)).toBe(90);
 
     expect(result.state.sprint).toEqual({
       stage: 1,
       wins: 0,
       roundsPlayed: 1,
-      bestScore: 100,
+      bestScore: 90,
       winningDays: [],
     });
     expect(result.state.daily.counters.sprintRounds).toBe(1);
@@ -408,8 +408,8 @@ describe('expireSprintRound loss', () => {
     expect(result.events).toContainEqual({
       type: 'sprintLose',
       failedRound: 1,
-      score: 100,
-      bestScore: 100,
+      score: 90,
+      bestScore: 90,
     });
 
     // Nothing outside the Sprint/daily-round counters changed.
@@ -441,10 +441,10 @@ describe('expireSprintRound loss', () => {
   });
 
   it('treats earned within 1e-6 of quota as a clear', () => {
-    const justShort = expiring(roundEarned(playingRun(1), 300 - 1e-3));
+    const justShort = expiring(roundEarned(playingRun(1), 100 - 1e-3));
     expect(expireSprintRound(makeSave(NOW), justShort, NOW).run.phase).toBe('lost');
 
-    const withinTolerance = expiring(roundEarned(playingRun(1), 300 - 5e-7));
+    const withinTolerance = expiring(roundEarned(playingRun(1), 100 - 5e-7));
     expect(expireSprintRound(makeSave(NOW), withinTolerance, NOW).run.phase).toBe('round_clear');
   });
 });

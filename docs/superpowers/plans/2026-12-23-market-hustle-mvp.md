@@ -1048,7 +1048,14 @@ git commit -m "test: add E2E coverage, accessibility/responsive review and MVP d
 
 ## Calibration record
 
-_Record only if Task 9 bot bands fail with the spec constants: before/after constants, bot earned/quota per round/stage, and why only allowed constants changed. If no tuning was needed, write “Spec constants passed the required bot bands unchanged.”_
+Task 9 tuning (only `SPRINT_BASE_QUOTAS` changed; `SPRINT_ROUND_RAMP` stayed `[1, 1.05, 1.1]`, and `SPRINT_STAGE_STEP = 0.06`, the bankrolls and the 60s round were untouched):
+
+- Before: `SPRINT_BASE_QUOTAS = [300, 6_500, 1_100_000]` (stage-1 quotas 300 / 6_825 / 1_210_000).
+- After: `SPRINT_BASE_QUOTAS = [100, 500, 80_000]` (stage-1 quotas 100 / 525 / 88_000; stage-5 quotas 124 / 651 / 109_120).
+- Competent bot, 2 taps/s, earned per round (stage-independent): 136.225 / 723.8 / 124_234.5, finalScore 125_094.525. Against the old quotas it failed round 1 (136.225 < 300), so rounds 2-3 were never simulated and the stage-headroom band could not exist.
+- Naive bot, 1 tap/s, stage 1: earned 65.625 in round 1 against quota 100, so it still fails immediately (calibration requires at least one failed round).
+- Stage-5 competent slack: 12.225 / 72.8 / 15_114.5, all positive, so stages 1-5 all clear and the slack strictly shrinks with each stage (quota grows 6% additively per stage while bot earnings are stage-independent).
+- Reason: the spec quotas were unreachable for the brief's fixed bot rules (x1 purchases, 200 buys/step, 120 or 60 taps), so only the allowed quota constants were rescaled; every dependent exact-quota expectation in `sprint.test.ts`, `config.test.ts` and the calibration numbers in `sprintBot.test.ts` were updated.
 
 ## Manual verification record
 

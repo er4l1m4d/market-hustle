@@ -303,7 +303,7 @@ describe('DAILY_TEMPLATE_DEFS', () => {
 describe('sprint and streak constants', () => {
   it('matches the sprint tables', () => {
     expect(SPRINT_START_BANKROLLS).toEqual([25, 25_000, 200_000_000]);
-    expect(SPRINT_BASE_QUOTAS).toEqual([300, 6_500, 1_100_000]);
+    expect(SPRINT_BASE_QUOTAS).toEqual([100, 500, 80_000]);
     expect(SPRINT_ROUND_RAMP).toEqual([1, 1.05, 1.1]);
     expect(SPRINT_STAGE_STEP).toBe(0.06);
   });
