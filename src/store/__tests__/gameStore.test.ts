@@ -795,8 +795,10 @@ describe('onboarding and modals', () => {
 
     forceRuntime(store, { modal: null, sprint: { ...startSprintRun(1), phase: 'playing' } });
     expect(store.getBackDecision()).toEqual({ visible: true, action: 'pause' });
-    forceRuntime(store, { sprint: { ...startSprintRun(1), phase: 'round_intro' } });
-    expect(store.getBackDecision()).toEqual({ visible: false, action: null });
+    for (const phase of ['round_intro', 'round_clear', 'won', 'lost', 'paused'] as const) {
+      forceRuntime(store, { sprint: { ...startSprintRun(1), phase } });
+      expect(store.getBackDecision()).toEqual({ visible: false, action: null });
+    }
 
     forceRuntime(store, { sprint: null, adSession: adSession() });
     expect(store.getBackDecision()).toEqual({ visible: true, action: 'cancel-ad' });

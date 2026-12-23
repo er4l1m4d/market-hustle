@@ -8,16 +8,33 @@
  */
 
 import { SimulatedAdProvider } from '../ads/SimulatedAdProvider';
-import type { AdPresentingProvider, RewardAdProvider } from '../ads/RewardAdProvider';
+import type { AdOutcome, AdPresentingProvider, RewardAdProvider } from '../ads/RewardAdProvider';
 import { claimAchievement } from '../game/achievements';
-import { ACHIEVEMENT_DEFS, CITY_DEFS, STAFF_DEFS, STAFF_SET_DEFS } from '../game/config';
+import { adAvailability, completeAdReward, createAdSession } from '../game/ads';
+import {
+  ACHIEVEMENT_DEFS,
+  CITY_DEFS,
+  CONSTANTS,
+  STAFF_DEFS,
+  STAFF_SET_DEFS,
+} from '../game/config';
 import { claimDailyGoal, claimStreak, ensureCalendarDay } from '../game/daily';
 import { advanceWorld, applyMainTap, buyBusiness, consumeTapWindow } from '../game/economy';
 import { formatCompact, formatDuration } from '../game/format';
 import { collectOfflineHaul, settleOfflineOnLoad, simulateOffline8h } from '../game/offline';
 import { relocate, relocationPreview, resolveCity } from '../game/relocation';
 import { createFreshSave, newGameSave, serializeSave } from '../game/save';
-import { pauseSprintRun, resumeSprintRun } from '../game/sprint';
+import {
+  beginSprintRound as beginSprintRoundRun,
+  expireSprintRound,
+  pauseSprintRun,
+  resumeSprintRun,
+  sprintBuy as buySprintLevels,
+  sprintTap,
+  startNextSprintRound as startNextSprintRoundRun,
+  startSprintRun,
+  tickSprintTimer,
+} from '../game/sprint';
 import { claimStaffSet, reconcileStaffUnlocks } from '../game/staff';
 import type {
   AchievementId,
@@ -145,6 +162,24 @@ export interface GameStore {
   dismissToast(id: number): void;
   handleEscape(now?: number): void;
   getBackDecision(): BackDecision;
+
+  // Hustle Sprint: the run lives in runtime state; only round expiry touches the save.
+  startSprint(now?: number): void;
+  beginSprintRound(now?: number): void;
+  tapSprint(now?: number): void;
+  buySprint(tier: number, mode: BuyMode, now?: number): void;
+  startNextSprintRound(now?: number): void;
+  sprintPause(now?: number): void;
+  sprintResume(now?: number): void;
+  sprintRestart(now?: number): void;
+  sprintQuit(now?: number): void;
+  sprintRetry(now?: number): void;
+  viewSprintAchievements(now?: number): void;
+  exitSprint(now?: number): void;
+
+  // Simulated reward ads.
+  watchAd(now?: number): void;
+  getAdPresenter(): AdPresentingProvider | null;
 }
 
 // --- Implementation -------------------------------------------------------
@@ -165,6 +200,9 @@ class ExternalGameStore implements GameStore {
   private lastTick: number;
   private tapWindow: number[] = [];
   private dirty = false;
+  private ticketSeq = 0;
+  /** Return instant recorded while an ad overlay deferred offline settlement. */
+  private deferredVisibilityAt: number | null = null;
 
   private readonly listeners = new Set<() => void>();
   private readonly eventListeners = new Set<(event: GameEvent) => void>();
@@ -333,14 +371,42 @@ class ExternalGameStore implements GameStore {
       return;
     }
 
-    // The Sprint timer (real delta) is handled by Task 16's actions.
+    const events: GameEvent[] = [];
+    const sprint = this.runtime.sprint;
+    if (sprint !== null && sprint.phase === 'playing') {
+      // Sprint time is real time: simSpeed never applies to its timer.
+      const beforeSeconds = Math.ceil(sprint.timeRemainingMs / 1000);
+      let run = tickSprintTimer(sprint, realDelta);
+      const afterSeconds = Math.ceil(run.timeRemainingMs / 1000);
+
+      // Each of 3/2/1 crossed downward this tick, descending for big jumps.
+      for (const seconds of [3, 2, 1] as const) {
+        if (beforeSeconds > seconds && afterSeconds <= seconds) {
+          events.push({ type: 'sprintCountdown', seconds });
+        }
+      }
+
+      if (run.timeRemainingMs <= 0) {
+        const expired = expireSprintRound(this.save, run, at);
+        run = expired.run;
+        if (expired.ok) {
+          this.save = expired.state;
+          this.dirty = true;
+        }
+        events.push(...expired.events);
+      }
+      if (run !== sprint) this.patchRuntime({ sprint: run });
+    }
+
+    // Main idle income keeps running while any Sprint screen or ad overlay is open.
     const advanced = advanceWorld(this.save, realDelta * this.runtime.simSpeed);
     if (advanced.state !== this.save) {
       this.save = advanced.state;
       this.dirty = true;
-      this.ensureAutosave();
     }
+    if (this.dirty) this.ensureAutosave();
 
+    this.emitEvents(events);
     this.notify();
   }
 
@@ -354,7 +420,8 @@ class ExternalGameStore implements GameStore {
         return;
       }
       if (this.runtime.adSession !== null) {
-        // The ad overlay is still up; Task 16 settles offline time in finishAd.
+        // The ad overlay is still up: settle once finishAd clears it.
+        this.deferredVisibilityAt = now;
         this.notify();
         return;
       }
@@ -366,14 +433,19 @@ class ExternalGameStore implements GameStore {
     if (this.runtime.visible) this.tick(now);
     this.patchRuntime({ visible: false });
     this.lastTick = now;
+    // A new departure supersedes any deferred return settlement.
+    this.deferredVisibilityAt = null;
 
+    // A playing run auto-pauses; it never resumes by itself.
     const sprint = this.runtime.sprint;
     if (sprint !== null && sprint.phase === 'playing') {
       this.patchRuntime({ sprint: pauseSprintRun(sprint), modal: { kind: 'pause' } });
     }
 
     // Store the departure time so hidden time counts as an absence.
-    if (this.runtime.pendingOffline === null) this.persist(now);
+    if (this.runtime.pendingOffline === null && this.persist(now)) {
+      this.cancelAutosave();
+    }
     this.notify();
   }
 
@@ -426,7 +498,8 @@ class ExternalGameStore implements GameStore {
   private runAutosave(): void {
     this.autosaveTimer = undefined;
     if (this.disposed || !this.dirty) return;
-    this.persist(this.now());
+    // While hidden, lastSeenAt is the departure time and must be preserved.
+    this.persist(this.now(), this.runtime.visible);
     this.notify();
   }
 
@@ -707,6 +780,251 @@ class ExternalGameStore implements GameStore {
     this.notify();
   }
 
+  // --- Hustle Sprint ------------------------------------------------------
+
+  /** Move the clock reference forward to `at`; never rewind it. */
+  private syncLastTick(at: number): void {
+    if (Number.isFinite(at) && at > this.lastTick) this.lastTick = at;
+  }
+
+  startSprint(now?: number): void {
+    if (this.runtime.sprint !== null || this.runtime.modal !== null || this.runtime.adSession !== null) {
+      return;
+    }
+    const at = this.resolveNow(now);
+    this.tick(at);
+    // The run is runtime-only: the persistent stage is read, never written.
+    this.patchRuntime({ sprint: startSprintRun(this.save.sprint.stage), tab: 'sprint' });
+    this.syncLastTick(at);
+    this.notify();
+  }
+
+  beginSprintRound(now?: number): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'round_intro') return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: beginSprintRoundRun(sprint) });
+    this.syncLastTick(this.resolveNow(now));
+    this.notify();
+  }
+
+  tapSprint(now?: number): void {
+    const at = this.resolveNow(now);
+    this.tick(at);
+
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'playing') return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    // One rolling window shared with the main game.
+    const limited = consumeTapWindow(this.tapWindow, at);
+    this.tapWindow = limited.history;
+    if (!limited.accepted) return;
+
+    const tapped = sprintTap(sprint);
+    this.patchRuntime({ sprint: tapped.run });
+    this.emitEvents([{ type: 'tap', source: 'sprint', gain: tapped.gain }]);
+    this.notify();
+  }
+
+  buySprint(tier: number, mode: BuyMode, now?: number): void {
+    const at = this.resolveNow(now);
+    this.tick(at);
+
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'playing') return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    const result = buySprintLevels(sprint, tier, mode);
+    if (!result.ok) {
+      this.emitEvents([{ type: 'denied', reason: result.reason ?? 'unaffordable' }]);
+      return;
+    }
+    this.patchRuntime({ sprint: result.run });
+    this.emitEvents([
+      { type: 'purchase', tier, levels: result.levelsBought, cost: result.cost, sprint: true },
+    ]);
+    this.notify();
+  }
+
+  startNextSprintRound(now?: number): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'round_clear') return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: startNextSprintRoundRun(sprint) });
+    this.syncLastTick(this.resolveNow(now));
+    this.notify();
+  }
+
+  sprintPause(now?: number): void {
+    const at = this.resolveNow(now);
+    this.tick(at);
+
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'playing') return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: pauseSprintRun(sprint), modal: { kind: 'pause' } });
+    this.notify();
+  }
+
+  sprintResume(now?: number): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'paused') return;
+    if (this.runtime.modal?.kind !== 'pause' || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: resumeSprintRun(sprint), modal: null });
+    this.syncLastTick(this.resolveNow(now));
+    this.notify();
+  }
+
+  sprintRestart(now?: number): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'paused') return;
+    if (this.runtime.modal?.kind !== 'pause' || this.runtime.adSession !== null) return;
+
+    // Forfeits the run: no records or counters change.
+    this.patchRuntime({ sprint: startSprintRun(this.save.sprint.stage), modal: null });
+    this.syncLastTick(this.resolveNow(now));
+    this.notify();
+  }
+
+  sprintQuit(): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'paused') return;
+    if (this.runtime.modal?.kind !== 'pause' || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: null, modal: null, tab: 'upgrades' });
+    this.notify();
+  }
+
+  sprintRetry(now?: number): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'lost') return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: startSprintRun(this.save.sprint.stage), tab: 'sprint' });
+    this.syncLastTick(this.resolveNow(now));
+    this.notify();
+  }
+
+  viewSprintAchievements(): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || sprint.phase !== 'won') return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: null, modal: null, tab: 'crew', crewSegment: 'achievements' });
+    this.notify();
+  }
+
+  exitSprint(): void {
+    const sprint = this.runtime.sprint;
+    if (sprint === null || (sprint.phase !== 'won' && sprint.phase !== 'lost')) return;
+    if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
+
+    this.patchRuntime({ sprint: null, modal: null, tab: 'upgrades' });
+    this.notify();
+  }
+
+  // --- Simulated ads ------------------------------------------------------
+
+  watchAd(now?: number): void {
+    if (this.runtime.adSession !== null) {
+      const availability = adAvailability(this.save, { adActive: true });
+      this.emitEvents([{ type: 'denied', reason: availability.reason ?? 'ad_active' }]);
+      return;
+    }
+    if (this.runtime.sprint !== null) {
+      this.emitEvents([{ type: 'denied', reason: 'sprint_active' }]);
+      return;
+    }
+    if (this.runtime.modal !== null) {
+      this.emitEvents([{ type: 'denied', reason: 'modal_open' }]);
+      return;
+    }
+
+    // Roll the calendar before checking eligibility on the fresh day.
+    const at = this.resolveNow(now);
+    this.tick(at);
+
+    const availability = adAvailability(this.save, { adActive: false });
+    if (!availability.eligible) {
+      this.emitEvents([{ type: 'denied', reason: availability.reason ?? 'ineligible' }]);
+      return;
+    }
+
+    const ticketId = `t${String(++this.ticketSeq)}`;
+    const created = createAdSession(this.save, ticketId, at, { adActive: false });
+    if (!created.ok || created.session === undefined) {
+      this.emitEvents([
+        {
+          type: 'denied',
+          reason: created.availability.reason ?? availability.reason ?? 'ineligible',
+        },
+      ]);
+      return;
+    }
+
+    this.patchRuntime({ adSession: created.session });
+    this.emitEvents([{ type: 'adStarted', ticketId }]);
+    this.notify();
+
+    try {
+      const promise = this.adProvider.playAd({
+        ticketId,
+        overlayDurationMs: CONSTANTS.AD_COUNTDOWN_MS,
+      });
+      promise.then(
+        (outcome) => {
+          this.finishAd(ticketId, outcome === 'completed' ? 'completed' : 'cancelled');
+        },
+        () => {
+          this.finishAd(ticketId, 'cancelled');
+        },
+      );
+    } catch {
+      // A throwing or malformed provider settles as a cancellation, never rethrown.
+      this.finishAd(ticketId, 'cancelled');
+    }
+  }
+
+  getAdPresenter(): AdPresentingProvider | null {
+    return asPresentingProvider(this.adProvider);
+  }
+
+  /**
+   * The single guarded settlement for every ad completion path. The ticket is
+   * compared (and cleared) before any reward, so duplicate or late callbacks
+   * from a misbehaving provider cannot double-credit.
+   */
+  private finishAd(ticketId: string, outcome: AdOutcome): void {
+    const session = this.runtime.adSession;
+    if (session === null || session.ticketId !== ticketId) return;
+
+    const finishNow = this.now();
+    if (this.runtime.visible) this.tick(finishNow);
+
+    const current = this.runtime.adSession;
+    if (current === null || current.ticketId !== ticketId) return;
+
+    if (outcome === 'completed') {
+      const rewarded = completeAdReward(this.save, current, finishNow);
+      this.patchRuntime({ adSession: null });
+      this.applySave(rewarded.state, rewarded.events);
+    } else {
+      this.patchRuntime({ adSession: null });
+      this.emitEvents([{ type: 'adCancelled', ticketId }]);
+      this.notify();
+    }
+
+    if (this.deferredVisibilityAt !== null && this.runtime.visible) {
+      this.deferredVisibilityAt = null;
+      this.settleReturn(finishNow);
+    }
+  }
+
   // --- Offline ------------------------------------------------------------
 
   simulateEightHours(now?: number): void {
@@ -910,9 +1228,12 @@ class ExternalGameStore implements GameStore {
     this.tick(at);
 
     if (this.runtime.adSession !== null) {
-      const presenter = asPresentingProvider(this.adProvider);
-      if (presenter !== null) presenter.cancel();
-      return;
+      const presenter = this.getAdPresenter();
+      if (presenter !== null) {
+        presenter.cancel();
+        return;
+      }
+      // No presenting provider: fall through to the normal modal/Sprint rules.
     }
 
     const modal = this.runtime.modal;
