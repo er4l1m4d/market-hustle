@@ -6,7 +6,9 @@
  */
 
 import { localDateKey } from '../game/calendar';
+import { parseSave, serializeSave } from '../game/save';
 import type { DailyGoal, SaveV1 } from '../game/types';
+import type { SaveStorage } from '../store/saveStorage';
 
 /** Recursive partial: plain objects merge, arrays and primitives replace. */
 export type DeepPartial<T> = T extends readonly unknown[]
@@ -80,4 +82,56 @@ export function makeSave(now: number, overrides: DeepPartialSave = {}): SaveV1 {
   };
 
   return mergeValue(base, overrides) as SaveV1;
+}
+
+export interface MemoryStorageHandle {
+  storage: SaveStorage;
+  /** Current stored text, or null when nothing has been written. */
+  raw: () => string | null;
+  /** Every successfully persisted save, in order (a call log). */
+  writes: SaveV1[];
+  setRaw: (value: string | null) => void;
+  /** Make the next `count` save calls fail (returns false) before recovering. */
+  failNextSaves: (count: number) => void;
+}
+
+/**
+ * In-memory SaveStorage that mirrors LocalSaveStorage: missing raw text loads
+ * fresh, unparseable text reports `corrupt-reset`, and writes replace the raw
+ * snapshot. `writes` records successful saves so tests can assert exact calls.
+ */
+export function memoryStorage(seedRaw: string | null = null): MemoryStorageHandle {
+  let raw = seedRaw;
+  const writes: SaveV1[] = [];
+  let pendingFailures = 0;
+
+  const storage: SaveStorage = {
+    load(now, makeFresh) {
+      if (raw === null) return { save: makeFresh(), notice: null };
+      const parsed = parseSave(raw, now);
+      if (parsed.ok) return { save: parsed.save, notice: null };
+      return { save: makeFresh(), notice: 'corrupt-reset' };
+    },
+    save(save) {
+      if (pendingFailures > 0) {
+        pendingFailures -= 1;
+        return false;
+      }
+      raw = serializeSave(save);
+      writes.push(save);
+      return true;
+    },
+  };
+
+  return {
+    storage,
+    raw: () => raw,
+    writes,
+    setRaw: (value) => {
+      raw = value;
+    },
+    failNextSaves: (count) => {
+      pendingFailures += count;
+    },
+  };
 }

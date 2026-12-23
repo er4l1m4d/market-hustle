@@ -298,3 +298,44 @@ export type GameEvent =
   | { type: 'saveFailed'; message: string };
 
 export type GameEventType = GameEvent['type'];
+
+// --- Runtime UI state (store) ---------------------------------------------
+
+export type SimSpeed = 1 | 10 | 100;
+
+export type TabId = 'upgrades' | 'daily' | 'sprint' | 'crew' | 'more';
+
+export type CrewSegment = 'staff' | 'achievements';
+
+export type ModalState =
+  | { kind: 'onboarding'; replay: boolean }
+  | { kind: 'relocation' }
+  | { kind: 'new-game' }
+  | { kind: 'offline'; haul: OfflineHaul }
+  | { kind: 'pause' }
+  | null;
+
+export interface Toast {
+  id: number;
+  message: string;
+  tone: 'info' | 'success' | 'warn';
+}
+
+/** Transient UI state that is never persisted. */
+export interface RuntimeState {
+  simSpeed: SimSpeed;
+  tab: TabId;
+  crewSegment: CrewSegment;
+  modal: ModalState;
+  sprint: SprintRun | null;
+  adSession: AdSession | null;
+  pendingOffline: OfflineHaul | null;
+  toasts: Toast[];
+  storageBanner: 'corrupt-reset' | 'storage-unavailable' | null;
+  visible: boolean;
+}
+
+export interface GameSnapshot {
+  save: SaveV1;
+  runtime: RuntimeState;
+}
