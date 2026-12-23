@@ -1020,8 +1020,12 @@ class ExternalGameStore implements GameStore {
     }
 
     if (this.deferredVisibilityAt !== null && this.runtime.visible) {
+      // Settle at the recorded return instant: finishAd already ticked the
+      // return-to-finish interval online above, so settling at finishNow
+      // would credit/burn it a second time as offline time.
+      const returnAt = this.deferredVisibilityAt;
       this.deferredVisibilityAt = null;
-      this.settleReturn(finishNow);
+      this.settleReturn(returnAt);
     }
   }
 

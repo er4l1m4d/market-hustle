@@ -693,6 +693,76 @@ describe('visibility', () => {
     expect(store.getSnapshot().runtime.pendingOffline).not.toBeNull();
     expect(store.getSnapshot().runtime.modal?.kind).toBe('offline');
   });
+
+  it('does not flip a sub-60s deferred absence to pending because the ad finished late', async () => {
+    const ad = deferredAdProvider();
+    const { store } = seedStore(
+      { economy: { levels: [1, 0, 0, 0, 0, 0] } },
+      { adProvider: ad.provider },
+    );
+    store.watchAd(clock);
+
+    clock += 5000;
+    store.handleVisibilityChange(false, clock);
+
+    clock += 55_000;
+    store.handleVisibilityChange(true, clock);
+    expect(store.getSnapshot().runtime.pendingOffline).toBeNull();
+
+    // Still online under the ad overlay for 10s after returning.
+    clock += 10_000;
+    store.tick(clock);
+
+    resolveNextAd(ad, 'cancelled');
+    await flushMicrotasks();
+
+    // 55s absence settles silently; the 10s after return was ticked online once.
+    expect(store.getSnapshot().runtime.adSession).toBeNull();
+    expect(store.getSnapshot().runtime.pendingOffline).toBeNull();
+    expect(store.getSnapshot().runtime.modal).toBeNull();
+    // 0.5 coins/s: 5s before hide + 10s online after return + 55s silent absence.
+    expect(store.getSnapshot().save.economy.coins).toBeCloseTo(35);
+  });
+
+  it('computes a deferred pending haul from hide to return only', async () => {
+    const ad = deferredAdProvider();
+    const { store } = seedStore(
+      {
+        economy: { levels: [1, 0, 0, 0, 0, 0] },
+        boost: { remainingMs: 300_000, cooldownMs: 0 },
+      },
+      { adProvider: ad.provider },
+    );
+    store.watchAd(clock);
+
+    clock += 5000;
+    store.handleVisibilityChange(false, clock);
+
+    clock += 120_000;
+    store.handleVisibilityChange(true, clock);
+
+    // 3s of online time under the still-active ad before it finishes.
+    clock += 3000;
+    store.tick(clock);
+
+    resolveNextAd(ad, 'cancelled');
+    await flushMicrotasks();
+
+    const haul = store.getSnapshot().runtime.pendingOffline;
+    expect(haul).not.toBeNull();
+    expect(haul?.rawElapsedMs).toBe(120_000);
+    expect(haul?.totalCoins).toBeCloseTo(120);
+    expect(haul?.afterBoostMs).toBe(172_000);
+    expect(store.getSnapshot().runtime.modal?.kind).toBe('offline');
+    // Pending settlement leaves the save untouched: only the two online ticks paid out.
+    expect(store.getSnapshot().save.economy.coins).toBeCloseTo(8);
+    expect(store.getSnapshot().save.boost.remainingMs).toBe(292_000);
+
+    store.collectOffline(clock);
+    expect(store.getSnapshot().save.economy.coins).toBeCloseTo(128);
+    expect(store.getSnapshot().save.boost.remainingMs).toBe(172_000);
+    expect(store.getSnapshot().runtime.pendingOffline).toBeNull();
+  });
 });
 
 // --- Ads: ticket flow -----------------------------------------------------
