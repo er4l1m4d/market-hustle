@@ -2,18 +2,15 @@
  * App shell: HUD + stage/tap/relocation column, tabbed console, persistent
  * storage banner, modal host, toasts, and the single global key handler.
  *
- * Task 17 scope: Upgrades is real; Daily/Sprint/Crew/More are labeled
- * placeholders replaced by Tasks 18/19. A Sprint run replaces the whole
- * console with the full-width Sprint placeholder.
+ * Upgrades, Daily, Crew and More are the main-game tabs; Sprint is replaced
+ * by Task 19. A Sprint run replaces the whole console with the full-width
+ * Sprint placeholder.
  */
 
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { AdPresentingProvider } from '../ads/RewardAdProvider';
-import { claimableAchievementIds } from '../game/achievements';
-import { STAFF_SET_DEFS } from '../game/config';
-import { goalStatus } from '../game/daily';
-import { staffSetStatus } from '../game/staff';
-import type { SaveV1, TabId } from '../game/types';
+import type { TabId } from '../game/types';
+import { claimableCountsEqual, selectClaimableCounts } from '../store/selectors';
 import { useGameSelector, useGameStore } from '../store/useGame';
 import { CityStageView } from './CityStageView';
 import { Hud } from './Hud';
@@ -26,6 +23,9 @@ import { AdOverlay } from './modals/AdOverlay';
 import { NewGameModal } from './modals/NewGameModal';
 import { OfflineModal } from './modals/OfflineModal';
 import { RelocationModal } from './modals/RelocationModal';
+import { CrewTab } from './tabs/CrewTab';
+import { DailyTab } from './tabs/DailyTab';
+import { MoreTab } from './tabs/MoreTab';
 import { UpgradesTab } from './tabs/UpgradesTab';
 
 export interface AppShellProps {
@@ -44,26 +44,6 @@ const TAB_LABELS: Record<TabId, string> = {
 const NON_INTERACTIVE_BLOCK =
   'button, a, input, select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [contenteditable]';
 const EDITABLE_BLOCK = 'input, textarea, select, [contenteditable]';
-
-function dailyClaimableCount(save: SaveV1): number {
-  let count = 0;
-  for (const goal of save.daily.goals) {
-    try {
-      if (goalStatus(save, goal.templateId).claimable) count += 1;
-    } catch {
-      // Unknown template ids in a hand-edited save simply do not badge.
-    }
-  }
-  return count;
-}
-
-function crewClaimableCount(save: SaveV1): number {
-  let count = claimableAchievementIds(save).length;
-  for (const set of STAFF_SET_DEFS) {
-    if (staffSetStatus(save, set.id).canClaim) count += 1;
-  }
-  return count;
-}
 
 function TabIcon({ tab }: { tab: TabId }) {
   const common = {
@@ -171,8 +151,9 @@ export function AppShell({ adProvider = null }: AppShellProps) {
   const sprint = useGameSelector((snapshot) => snapshot.runtime.sprint);
   const storageBanner = useGameSelector((snapshot) => snapshot.runtime.storageBanner);
   const reduceMotion = useGameSelector((snapshot) => snapshot.save.settings.reduceMotion);
-  const dailyBadge = useGameSelector((snapshot) => dailyClaimableCount(snapshot.save));
-  const crewBadge = useGameSelector((snapshot) => crewClaimableCount(snapshot.save));
+  const counts = useGameSelector(selectClaimableCounts, claimableCountsEqual);
+  const dailyBadge = counts.goals;
+  const crewBadge = counts.crewTotal;
   const tabButtonRefs = useRef<Map<TabId, HTMLButtonElement | null>>(new Map());
 
   // One window-level handler: portaled dialogs live outside this root, so a
@@ -296,13 +277,13 @@ export function AppShell({ adProvider = null }: AppShellProps) {
                 {tab === 'upgrades' ? (
                   <UpgradesTab />
                 ) : tab === 'daily' ? (
-                  <section aria-label="Daily">Daily — coming next</section>
+                  <DailyTab />
                 ) : tab === 'sprint' ? (
                   <section aria-label="Sprint">Sprint — coming next</section>
                 ) : tab === 'crew' ? (
-                  <section aria-label="Crew">Crew — coming next</section>
+                  <CrewTab />
                 ) : (
-                  <section aria-label="More">More — coming next</section>
+                  <MoreTab />
                 )}
               </div>
             </main>

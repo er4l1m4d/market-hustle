@@ -217,7 +217,7 @@ async function renderShell(handle: TestStoreHandle) {
 }
 
 describe('AppShell tabs and keyboard', () => {
-  it('switches tabs by click and shows placeholder content for unbuilt tabs', async () => {
+  it('switches tabs by click and shows real content for built tabs (Sprint still placeholder)', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     renderWithStore(<AppShell />, handle.store);
     const user = userEvent.setup();
@@ -231,14 +231,20 @@ describe('AppShell tabs and keyboard', () => {
       'panel-daily',
     );
     expect(screen.getByRole('tab', { name: /Upgrades/ })).not.toHaveAttribute('aria-controls');
-    expect(screen.getByText('Daily — coming next')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Daily', level: 2 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Daily Streak' })).toBeTruthy();
+    expect(screen.queryByText('Daily — coming next')).toBeNull();
 
     await user.click(screen.getByRole('tab', { name: /Sprint/ }));
     expect(screen.getByText('Sprint — coming next')).toBeTruthy();
     await user.click(screen.getByRole('tab', { name: /Crew/ }));
-    expect(screen.getByText('Crew — coming next')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Crew', level: 2 })).toBeTruthy();
+    expect(screen.getByText('Cashier')).toBeTruthy();
+    expect(screen.queryByText('Crew — coming next')).toBeNull();
     await user.click(screen.getByRole('tab', { name: /More/ }));
-    expect(screen.getByText('More — coming next')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'More', level: 2 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Records' })).toBeTruthy();
+    expect(screen.queryByText('More — coming next')).toBeNull();
     handle.store.dispose();
   });
 
@@ -249,7 +255,7 @@ describe('AppShell tabs and keyboard', () => {
     fireEvent.keyDown(document.body, { key: '3' });
     expect(screen.getByText('Sprint — coming next')).toBeTruthy();
     fireEvent.keyDown(document.body, { key: '4' });
-    expect(screen.getByText('Crew — coming next')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Crew', level: 2 })).toBeTruthy();
     fireEvent.keyDown(document.body, { key: '1' });
     expect(screen.getByRole('heading', { name: 'Upgrades', level: 2 })).toBeTruthy();
     handle.store.dispose();
