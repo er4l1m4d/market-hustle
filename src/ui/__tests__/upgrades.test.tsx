@@ -93,6 +93,10 @@ describe('UpgradesTab', () => {
       'aria-valuemax',
       '25',
     );
+    // Lv 0 tiers must not claim a next-level income they do not have.
+    const cornerCard = screen.getByRole('article', { name: 'Corner Shop' });
+    expect(cornerCard.textContent).toContain('No income yet');
+    expect(cornerCard.textContent).not.toContain('at next level');
     handle.store.dispose();
   });
 

@@ -14,6 +14,7 @@ import { drawCityStage } from '../../art/cityStage';
 import { CITY_DEFS } from '../../game/config';
 import { formatFull } from '../../game/format';
 import { tapGain } from '../../game/economy';
+import { SimulatedAdProvider } from '../../ads/SimulatedAdProvider';
 import type { SaveStorage } from '../../store/saveStorage';
 import {
   createTestStore,
@@ -164,6 +165,12 @@ let rafSeq = 0;
 let rafCallCount = 0;
 let cancelCallCount = 0;
 
+function runFrame(timestamp: number): void {
+  const callbacks = [...rafPending.values()];
+  rafPending.clear();
+  for (const cb of callbacks) cb(timestamp);
+}
+
 function setVisibility(state: 'visible' | 'hidden'): void {
   Object.defineProperty(document, 'visibilityState', {
     configurable: true,
@@ -218,6 +225,12 @@ describe('AppShell tabs and keyboard', () => {
     expect(screen.getByRole('heading', { name: 'Upgrades', level: 2 })).toBeTruthy();
     await user.click(screen.getByRole('tab', { name: /Daily/ }));
     expect(screen.getByRole('tab', { name: /Daily/ })).toHaveAttribute('aria-selected', 'true');
+    // aria-controls only on the selected tab (no dangling references).
+    expect(screen.getByRole('tab', { name: /Daily/ })).toHaveAttribute(
+      'aria-controls',
+      'panel-daily',
+    );
+    expect(screen.getByRole('tab', { name: /Upgrades/ })).not.toHaveAttribute('aria-controls');
     expect(screen.getByText('Daily — coming next')).toBeTruthy();
 
     await user.click(screen.getByRole('tab', { name: /Sprint/ }));
@@ -267,6 +280,33 @@ describe('AppShell tabs and keyboard', () => {
     expect(handle.store.getSnapshot().runtime.tab).toBe('upgrades');
     input.remove();
     await user.click(screen.getByRole('tab', { name: /Upgrades/ }));
+    handle.store.dispose();
+  });
+
+  it('ignores digits while a simulated ad is active', async () => {
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const provider = new SimulatedAdProvider({ now: handle.clock.now });
+    const adHandle = createTestStore({
+      save: makeSave(NOW),
+      adProvider: provider,
+      now: handle.clock.now,
+    });
+    renderWithStore(<AppShell adProvider={provider} />, adHandle.store);
+    act(() => {
+      adHandle.store.watchAd();
+    });
+    expect(adHandle.store.getSnapshot().runtime.adSession).not.toBeNull();
+    fireEvent.keyDown(document.body, { key: '2' });
+    expect(adHandle.store.getSnapshot().runtime.tab).toBe('upgrades');
+    act(() => {
+      provider.cancel();
+    });
+    await waitFor(() => {
+      expect(adHandle.store.getSnapshot().runtime.adSession).toBeNull();
+    });
+    fireEvent.keyDown(document.body, { key: '2' });
+    expect(adHandle.store.getSnapshot().runtime.tab).toBe('daily');
+    adHandle.store.dispose();
     handle.store.dispose();
   });
 
@@ -347,7 +387,9 @@ describe('AppShell tabs and keyboard', () => {
       handle.store.beginSprintRound();
     });
     renderWithStore(<AppShell />, handle.store);
-    expect(screen.getByRole('region', { name: 'Hustle Sprint' })).toBeTruthy();
+    const sprintSection = screen.getByRole('region', { name: 'Hustle Sprint' });
+    expect(sprintSection.textContent).toBe('Hustle Sprint');
+    expect(screen.queryByRole('img', { name: /Sprint market/ })).toBeNull();
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByRole('button', { name: /Tap to earn/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sound effects' })).toBeNull();
@@ -404,6 +446,9 @@ describe('AppShell tabs and keyboard', () => {
     await renderShell(handle);
     expect(screen.getByTestId('app-grid').className).toContain('lg:grid-cols');
     const tablist = screen.getByRole('tablist', { name: 'Game sections' });
+    // Game-layer stacking: below the modal overlay layer (z-60 in index.css).
+    expect(tablist.className).toContain('z-10');
+    expect(tablist.className).not.toContain('z-[70]');
     expect(tablist.className).toContain('sticky');
     expect(tablist.className).toContain('bottom-0');
     expect(screen.getAllByRole('tab')).toHaveLength(5);
@@ -422,6 +467,9 @@ describe('AppShell storage banners and toasts', () => {
     const banner = document.querySelector('[role="status"].storage-banner');
     expect(banner).not.toBeNull();
     expect(banner).toHaveTextContent('Save was damaged — started fresh');
+    // In-flow sticky banner: occupies layout so it never covers the HUD.
+    expect(banner).toHaveClass('sticky');
+    expect(banner).not.toHaveClass('fixed');
     expect(screen.getByRole('dialog')).toBeTruthy();
     handle.store.dispose();
   });
@@ -436,6 +484,8 @@ describe('AppShell storage banners and toasts', () => {
     const banner = screen.getByRole('alert');
     expect(banner).toHaveTextContent('Storage unavailable — progress won’t be saved this session');
     expect(banner).toHaveClass('storage-banner');
+    expect(banner).toHaveClass('sticky');
+    expect(banner).not.toHaveClass('fixed');
     handle.store.dispose();
   });
 
@@ -478,7 +528,7 @@ describe('Hud', () => {
     });
     renderWithStore(<Hud />, handle.store);
 
-    expect(screen.getByRole('heading', { name: /Brightport — City 1/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Brightport — City 1' })).toBeTruthy();
     expect(screen.getByRole('img', { name: '1,234.5 coins' })).toBeTruthy();
     expect(screen.getByText('Coins', { exact: true })).toBeTruthy();
     expect(screen.getByText(/×2 Boost/)).toBeTruthy();
@@ -534,6 +584,9 @@ describe('CityStageView', () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     renderWithStore(<CityStageView />, handle.store);
     const canvas = await screen.findByRole('img', { name: /market:/ });
+    // Pointerdowns on the wrapper/margins do not count — canvas only.
+    fireEvent.pointerDown(screen.getByTestId('stage-container'));
+    expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(0);
     fireEvent.pointerDown(canvas);
     expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(1);
     handle.store.dispose();
@@ -560,6 +613,14 @@ describe('CityStageView', () => {
     await screen.findByRole('img', { name: /market:/ });
     expect(rafPending.size).toBeGreaterThan(0);
 
+    // Deliver at least one frame before hiding (regression: restart used to
+    // depend on lastTimestamp still being null).
+    act(() => {
+      runFrame(16);
+    });
+    expect(rafPending.size).toBeGreaterThan(0);
+    const drawsBeforeHide = drawCityStageMock.mock.calls.length;
+
     setVisibility('hidden');
     act(() => {
       document.dispatchEvent(new Event('visibilitychange'));
@@ -574,6 +635,11 @@ describe('CityStageView', () => {
     });
     expect(rafCallCount).toBeGreaterThan(callsAfterHide);
     expect(rafPending.size).toBeGreaterThan(0);
+
+    act(() => {
+      runFrame(48);
+    });
+    expect(drawCityStageMock.mock.calls.length).toBeGreaterThan(drawsBeforeHide);
     handle.store.dispose();
   });
 
@@ -614,7 +680,11 @@ describe('CityStageView', () => {
       </>,
       handle.store,
     );
-    expect(await screen.findByText('Stage preview unavailable — controls still work')).toBeTruthy();
+    const fallback = await screen.findByText('Stage preview unavailable — controls still work');
+    expect(fallback).toBeTruthy();
+    // Tapping the fallback panel itself does not tap the market (canvas only).
+    fireEvent.pointerDown(fallback);
+    expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(0);
     expect(screen.queryByRole('img', { name: /market:/ })).toBeNull();
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /Tap to earn/ }));

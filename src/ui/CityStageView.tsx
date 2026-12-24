@@ -261,13 +261,8 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
     const isHidden = (): boolean =>
       !runtimeVisible || document.visibilityState === 'hidden';
 
-    if (reduceMotion) {
-      drawFrame(performance.now(), 0);
-      return;
-    }
-    if (isHidden()) return;
-
     let rafId = 0;
+    let running = false;
     let lastTimestamp: number | null = null;
     const loop = (timestamp: number): void => {
       const delta = lastTimestamp === null ? 0 : Math.min(100, Math.max(0, timestamp - lastTimestamp));
@@ -275,26 +270,46 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
       drawFrame(timestamp, delta);
       rafId = requestAnimationFrame(loop);
     };
-    rafId = requestAnimationFrame(loop);
-
+    const start = (): void => {
+      if (running || reduceMotion || isHidden()) return;
+      running = true;
+      lastTimestamp = null;
+      rafId = requestAnimationFrame(loop);
+    };
+    const stop = (): void => {
+      if (running) {
+        cancelAnimationFrame(rafId);
+        running = false;
+      }
+      lastTimestamp = null;
+    };
     const onVisibility = (): void => {
       if (isHidden()) {
-        cancelAnimationFrame(rafId);
-      } else if (lastTimestamp === null) {
-        lastTimestamp = null;
-        rafId = requestAnimationFrame(loop);
+        stop();
+      } else {
+        start();
       }
     };
+    // Registered regardless of the initial hidden state so a stage mounted
+    // while hidden still starts animating when the document becomes visible.
     document.addEventListener('visibilitychange', onVisibility);
+
+    if (reduceMotion) {
+      drawFrame(performance.now(), 0);
+    } else {
+      start();
+    }
     return () => {
-      cancelAnimationFrame(rafId);
+      stop();
       document.removeEventListener('visibilitychange', onVisibility);
     };
     // drawFrame reads all mutable state through refs, so the loop is keyed
     // only by the inputs that must restart it.
   }, [assets, reduceMotion, runtimeVisible, scale, hero.tier, hero.level, city.cityIndex]);
 
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>): void => {
+  const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>): void => {
+    // Only direct canvas taps count (margins/fallback panel/backgrounds do not).
+    if (event.target !== event.currentTarget) return;
     const target = event.target;
     if (target instanceof Element && target.closest('button, a, input, select, textarea')) {
       return;
@@ -308,11 +323,7 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
 
   return (
     <div ref={containerRef} className="stage-wrap w-full px-0" data-testid="stage-container">
-      <div
-        className="relative mx-auto w-full"
-        style={{ height: STAGE_HEIGHT * scale }}
-        onPointerDown={handlePointerDown}
-      >
+      <div className="relative mx-auto w-full" style={{ height: STAGE_HEIGHT * scale }}>
         {loadFailed ? (
           <div
             role="note"
@@ -327,6 +338,7 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
             height={STAGE_HEIGHT * scale}
             role="img"
             aria-label={stageLabel}
+            onPointerDown={handlePointerDown}
             className="pixelated mx-auto block"
             style={{
               width: STAGE_WIDTH * scale,

@@ -124,6 +124,7 @@ export function Modal({
         tabIndex={-1}
         data-testid={testId}
         className={panelClasses}
+        style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
       >
         {dismissible && onClose !== undefined ? (
           <button

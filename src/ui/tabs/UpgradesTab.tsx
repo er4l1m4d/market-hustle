@@ -135,8 +135,9 @@ export function UpgradesTab() {
                       <span className="chip">{status}</span>
                     </div>
                     <p className="num mt-1 text-sm">
-                      {formatCompact(income)}/s income
-                      {level === 0 ? ' at next level' : ''}
+                      {level > 0
+                        ? `${formatCompact(income)}/s income`
+                        : 'No income yet — buy the first level'}
                     </p>
                     <p className="mt-1 text-sm">
                       Next ×2 at Lv {milestone.level} — {milestone.remaining} levels

@@ -29,7 +29,9 @@ export function Hud() {
           size={2}
           label={`${city.name} — City ${String(save.economy.relocationCount + 1)}`}
         />
-        <span className="num text-sm font-bold">City {save.economy.relocationCount + 1}</span>
+        <span className="num text-sm font-bold" aria-hidden="true">
+          City {save.economy.relocationCount + 1}
+        </span>
       </h1>
 
       <div className="flex items-center gap-2">

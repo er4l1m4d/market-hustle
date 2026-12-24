@@ -116,7 +116,9 @@ describe('RelocationModal', () => {
     });
     renderWithStore(<RelocationModal />, handle.store);
     expect(screen.getByRole('heading', { name: 'Relocate to Amberfield?' })).toBeTruthy();
-    const dialogText = screen.getByRole('dialog').textContent;
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.style.paddingBottom).toContain('safe-area-inset-bottom');
+    const dialogText = dialog.textContent;
     expect(dialogText).toContain('Base ramp');
     expect(dialogText).toContain('+25%');
     expect(dialogText).toContain('Current stay bonus');

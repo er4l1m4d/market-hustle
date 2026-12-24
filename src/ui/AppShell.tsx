@@ -207,7 +207,12 @@ export function AppShell({ adProvider = null }: AppShellProps) {
         !event.metaKey &&
         !event.altKey
       ) {
-        if (runtime.modal !== null || runtime.sprint !== null) return;
+        if (
+          runtime.modal !== null ||
+          runtime.sprint !== null ||
+          runtime.adSession !== null
+        )
+          return;
         if (target?.closest(EDITABLE_BLOCK) !== null && target !== null) return;
         const nextTab = TAB_IDS[Number(event.key) - 1];
         if (nextTab === undefined) return;
@@ -254,24 +259,21 @@ export function AppShell({ adProvider = null }: AppShellProps) {
       {storageBanner === 'storage-unavailable' ? (
         <div
           role="alert"
-          className="storage-banner fixed inset-x-0 top-0 z-[80] border-b-[3px] border-ink bg-brick px-3 py-2 text-center font-bold text-paper"
+          className="storage-banner sticky top-0 z-[80] border-b-[3px] border-ink bg-brick px-3 py-2 text-center font-bold text-paper"
         >
           Storage unavailable — progress won’t be saved this session
         </div>
       ) : storageBanner === 'corrupt-reset' ? (
         <div
           role="status"
-          className="storage-banner fixed inset-x-0 top-0 z-[80] border-b-[3px] border-ink bg-gold px-3 py-2 text-center font-bold text-ink"
+          className="storage-banner sticky top-0 z-[80] border-b-[3px] border-ink bg-gold px-3 py-2 text-center font-bold text-ink"
         >
           Save was damaged — started fresh
         </div>
       ) : null}
 
       {sprint !== null ? (
-        <section aria-label="Hustle Sprint" className="px-3 py-3 sm:px-4">
-          <h1 className="text-xl font-extrabold">Hustle Sprint</h1>
-          <CityStageView mode="sprint" />
-        </section>
+        <section aria-label="Hustle Sprint">Hustle Sprint</section>
       ) : (
         <>
           <Hud />
@@ -309,7 +311,7 @@ export function AppShell({ adProvider = null }: AppShellProps) {
           <nav
             role="tablist"
             aria-label="Game sections"
-            className="tabbar fixed inset-x-0 bottom-0 z-[70] flex border-t-[3px] border-ink bg-paper lg:sticky lg:bottom-auto"
+            className="tabbar fixed inset-x-0 bottom-0 z-10 flex border-t-[3px] border-ink bg-paper lg:sticky lg:bottom-auto"
             onKeyDown={handleTablistKeyDown}
           >
             {TAB_IDS.map((id) => {
@@ -325,7 +327,7 @@ export function AppShell({ adProvider = null }: AppShellProps) {
                   role="tab"
                   id={`tab-${id}`}
                   aria-selected={selected}
-                  aria-controls={`panel-${id}`}
+                  aria-controls={selected ? `panel-${id}` : undefined}
                   tabIndex={selected ? 0 : -1}
                   className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs font-bold sm:text-sm ${
                     selected ? 'bg-gold' : 'bg-paper'
