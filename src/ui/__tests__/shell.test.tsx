@@ -217,7 +217,7 @@ async function renderShell(handle: TestStoreHandle) {
 }
 
 describe('AppShell tabs and keyboard', () => {
-  it('switches tabs by click and shows real content for built tabs (Sprint still placeholder)', async () => {
+  it('switches tabs by click and shows real content for built tabs', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     renderWithStore(<AppShell />, handle.store);
     const user = userEvent.setup();
@@ -236,7 +236,8 @@ describe('AppShell tabs and keyboard', () => {
     expect(screen.queryByText('Daily — coming next')).toBeNull();
 
     await user.click(screen.getByRole('tab', { name: /Sprint/ }));
-    expect(screen.getByText('Sprint — coming next')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Hustle Sprint', level: 2 })).toBeTruthy();
+    expect(screen.queryByText('Sprint — coming next')).toBeNull();
     await user.click(screen.getByRole('tab', { name: /Crew/ }));
     expect(screen.getByRole('heading', { name: 'Crew', level: 2 })).toBeTruthy();
     expect(screen.getByText('Cashier')).toBeTruthy();
@@ -253,7 +254,7 @@ describe('AppShell tabs and keyboard', () => {
     await renderShell(handle);
 
     fireEvent.keyDown(document.body, { key: '3' });
-    expect(screen.getByText('Sprint — coming next')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Hustle Sprint', level: 2 })).toBeTruthy();
     fireEvent.keyDown(document.body, { key: '4' });
     expect(screen.getByRole('heading', { name: 'Crew', level: 2 })).toBeTruthy();
     fireEvent.keyDown(document.body, { key: '1' });
@@ -386,7 +387,7 @@ describe('AppShell tabs and keyboard', () => {
     handle.store.dispose();
   });
 
-  it('renders the Sprint placeholder instead of HUD controls and tabs during a run', () => {
+  it('renders SprintMode instead of HUD controls and tabs during a run', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     act(() => {
       handle.store.startSprint();
@@ -394,10 +395,11 @@ describe('AppShell tabs and keyboard', () => {
     });
     renderWithStore(<AppShell />, handle.store);
     const sprintSection = screen.getByRole('region', { name: 'Hustle Sprint' });
-    expect(sprintSection.textContent).toBe('Hustle Sprint');
-    expect(screen.queryByRole('img', { name: /Sprint market/ })).toBeNull();
+    expect(sprintSection).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Market Hustle', level: 1 })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /Sprint market/ })).toBeTruthy();
     expect(screen.queryByRole('tablist')).toBeNull();
-    expect(screen.queryByRole('button', { name: /Tap to earn/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Tap to earn/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Sound effects' })).toBeNull();
 
     const sprintCoinsBefore = handle.store.getSnapshot().runtime.sprint?.round.coins ?? -1;

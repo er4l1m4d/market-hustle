@@ -1,0 +1,152 @@
+/**
+ * Optional Telegram Mini App shell.
+ *
+ * Reads `window.Telegram.WebApp` defensively, calls ready/expand and the
+ * theme colors where available, publishes safe-area insets as CSS vars, and
+ * mirrors the store's back decision onto the Telegram BackButton. Every
+ * platform call is wrapped so a missing or throwing platform can never break
+ * the web game. No SDK or network is loaded; the app palette is never
+ * overridden (themeParams/theme are only read).
+ */
+
+import type { GameStore } from '../store/gameStore';
+
+export interface TelegramBackButtonLike {
+  show(): void;
+  hide(): void;
+  onClick(cb: () => void): void;
+  offClick?(cb: () => void): void;
+}
+
+export interface TelegramWebAppLike {
+  ready?(): void;
+  expand?(): void;
+  setHeaderColor?(c: string): void;
+  setBackgroundColor?(c: string): void;
+  themeParams?: Record<string, string>;
+  theme?: Record<string, string>;
+  safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  BackButton?: TelegramBackButtonLike;
+}
+
+type TelegramStore = Pick<
+  GameStore,
+  'getSnapshot' | 'subscribe' | 'handleEscape' | 'setTab' | 'getBackDecision'
+>;
+
+export function getTelegramWebApp(): TelegramWebAppLike | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    const webApp = (window as unknown as { Telegram?: { WebApp?: TelegramWebAppLike } }).Telegram
+      ?.WebApp;
+    return webApp ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function safeCall(fn: (() => void) | undefined): void {
+  if (typeof fn !== 'function') return;
+  try {
+    fn();
+  } catch {
+    // A throwing platform must never break the game.
+  }
+}
+
+export function initTelegramShell(store: TelegramStore): () => void {
+  const webApp = getTelegramWebApp();
+  if (webApp === null) return () => undefined;
+
+  safeCall(() => {
+    webApp.ready?.();
+  });
+  safeCall(() => {
+    webApp.expand?.();
+  });
+  safeCall(() => {
+    webApp.setHeaderColor?.('#F4B740');
+  });
+  safeCall(() => {
+    webApp.setBackgroundColor?.('#FFF6E6');
+  });
+
+  // Safe-area insets become CSS vars. Theme params are never applied to the
+  // app palette, so there is nothing to do with them here.
+  try {
+    const inset = webApp.safeAreaInset;
+    if (inset !== undefined) {
+      const root = document.documentElement;
+      root.style.setProperty('--tg-safe-top', `${String(inset.top)}px`);
+      root.style.setProperty('--tg-safe-bottom', `${String(inset.bottom)}px`);
+      root.style.setProperty('--tg-safe-left', `${String(inset.left)}px`);
+      root.style.setProperty('--tg-safe-right', `${String(inset.right)}px`);
+    }
+  } catch {
+    // CSS var publishing is best-effort only.
+  }
+
+  const backButton = webApp.BackButton;
+
+  const syncBackButton = (): void => {
+    if (backButton === undefined) return;
+    let visible = false;
+    try {
+      visible = store.getBackDecision().visible;
+    } catch {
+      visible = false;
+    }
+    safeCall(() => {
+      if (visible) backButton.show();
+      else backButton.hide();
+    });
+  };
+
+  const onBackClick = (): void => {
+    let action: ReturnType<TelegramStore['getBackDecision']>['action'] = null;
+    let visible = false;
+    try {
+      const decision = store.getBackDecision();
+      visible = decision.visible;
+      action = decision.action;
+    } catch {
+      return;
+    }
+    if (!visible || action === null) return;
+    try {
+      if (action === 'return-upgrades') store.setTab('upgrades');
+      else store.handleEscape();
+    } catch {
+      // Store actions are guarded internally; never rethrow to the platform.
+    }
+  };
+
+  if (backButton !== undefined) {
+    safeCall(() => {
+      backButton.onClick(onBackClick);
+    });
+  }
+
+  // Initial sync, then keep it in step with every snapshot.
+  syncBackButton();
+  const unsubscribe = store.subscribe(syncBackButton);
+
+  let cleaned = false;
+  return () => {
+    if (cleaned) return;
+    cleaned = true;
+    try {
+      unsubscribe();
+    } catch {
+      // Unsubscribe must be safe even if the store is gone.
+    }
+    if (backButton !== undefined) {
+      safeCall(() => {
+        backButton.offClick?.(onBackClick);
+      });
+      safeCall(() => {
+        backButton.hide();
+      });
+    }
+  };
+}

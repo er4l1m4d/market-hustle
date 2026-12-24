@@ -1,7 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { createGameStore } from './store/gameStore';
 import './index.css';
+
+const store = createGameStore();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -10,6 +13,6 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <App store={store} />
   </StrictMode>,
 );

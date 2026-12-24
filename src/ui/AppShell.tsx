@@ -2,9 +2,9 @@
  * App shell: HUD + stage/tap/relocation column, tabbed console, persistent
  * storage banner, modal host, toasts, and the single global key handler.
  *
- * Upgrades, Daily, Crew and More are the main-game tabs; Sprint is replaced
- * by Task 19. A Sprint run replaces the whole console with the full-width
- * Sprint placeholder.
+ * Upgrades, Daily, Sprint, Crew and More are the main-game tabs. A Sprint
+ * run replaces the whole console with the full-width SprintMode screen under
+ * a slim brand bar, which also owns the Sprint pause dialog.
  */
 
 import { useEffect, useRef, type KeyboardEvent } from 'react';
@@ -14,8 +14,8 @@ import { claimableCountsEqual, selectClaimableCounts } from '../store/selectors'
 import { useGameSelector, useGameStore } from '../store/useGame';
 import { CityStageView } from './CityStageView';
 import { Hud } from './Hud';
-import { Modal } from './Modal';
 import { Onboarding } from './Onboarding';
+import { SprintMode } from './SprintMode';
 import { RelocationBar } from './RelocationBar';
 import { TapControls } from './TapControls';
 import { ToastViewport } from './ToastViewport';
@@ -26,6 +26,7 @@ import { RelocationModal } from './modals/RelocationModal';
 import { CrewTab } from './tabs/CrewTab';
 import { DailyTab } from './tabs/DailyTab';
 import { MoreTab } from './tabs/MoreTab';
+import { SprintTab } from './tabs/SprintTab';
 import { UpgradesTab } from './tabs/UpgradesTab';
 
 export interface AppShellProps {
@@ -93,57 +94,6 @@ function TabIcon({ tab }: { tab: TabId }) {
   }
 }
 
-function PauseModal() {
-  const store = useGameStore();
-  return (
-    <Modal
-      titleId="pause-heading"
-      dismissible
-      closeLabel="Close dialog"
-      onClose={() => {
-        store.sprintResume();
-      }}
-      footer={
-        <>
-          <button
-            type="button"
-            className="btn btn-gold"
-            data-autofocus
-            onClick={() => {
-              store.sprintResume();
-            }}
-          >
-            Resume
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              store.sprintRestart();
-            }}
-          >
-            Restart
-          </button>
-          <button
-            type="button"
-            className="btn btn-brick"
-            onClick={() => {
-              store.sprintQuit();
-            }}
-          >
-            Quit
-          </button>
-        </>
-      }
-    >
-      <h2 id="pause-heading" className="m-0 text-xl font-extrabold">
-        Paused
-      </h2>
-      <p className="mt-2 text-sm">The Sprint clock is stopped.</p>
-    </Modal>
-  );
-}
-
 export function AppShell({ adProvider = null }: AppShellProps) {
   const store = useGameStore();
   const tab = useGameSelector((snapshot) => snapshot.runtime.tab);
@@ -176,7 +126,7 @@ export function AppShell({ adProvider = null }: AppShellProps) {
         event.preventDefault();
         if (runtime.sprint?.phase === 'playing') {
           store.tapSprint();
-        } else {
+        } else if (runtime.sprint === null) {
           store.tapMain(undefined, 'keyboard');
         }
         return;
@@ -254,7 +204,12 @@ export function AppShell({ adProvider = null }: AppShellProps) {
       ) : null}
 
       {sprint !== null ? (
-        <section aria-label="Hustle Sprint">Hustle Sprint</section>
+        <>
+          <header className="flex items-center px-3 py-2 sm:px-4">
+            <h1 className="m-0 text-lg font-extrabold">Market Hustle</h1>
+          </header>
+          <SprintMode />
+        </>
       ) : (
         <>
           <Hud />
@@ -279,7 +234,7 @@ export function AppShell({ adProvider = null }: AppShellProps) {
                 ) : tab === 'daily' ? (
                   <DailyTab />
                 ) : tab === 'sprint' ? (
-                  <section aria-label="Sprint">Sprint — coming next</section>
+                  <SprintTab />
                 ) : tab === 'crew' ? (
                   <CrewTab />
                 ) : (
@@ -339,7 +294,6 @@ export function AppShell({ adProvider = null }: AppShellProps) {
         {modal?.kind === 'relocation' ? <RelocationModal /> : null}
         {modal?.kind === 'new-game' ? <NewGameModal /> : null}
         {modal?.kind === 'offline' ? <OfflineModal haul={modal.haul} /> : null}
-        {modal?.kind === 'pause' ? <PauseModal /> : null}
         <AdOverlay provider={adProvider} />
       </div>
 

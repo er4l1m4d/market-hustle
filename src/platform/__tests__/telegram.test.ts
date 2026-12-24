@@ -1,0 +1,293 @@
+/**
+ * Telegram shell: defensive WebApp access, init calls, safe-area CSS vars and
+ * BackButton visibility/click mapping. No SDK or network is loaded.
+ */
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SimulatedAdProvider } from '../../ads/SimulatedAdProvider';
+import { createTestStore, makeSave, type TestStoreHandle } from '../../test/fixtures';
+import {
+  getTelegramWebApp,
+  initTelegramShell,
+  type TelegramBackButtonLike,
+  type TelegramWebAppLike,
+} from '../telegram';
+
+const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
+const RELOCATION_TARGET = 20_000_000_000;
+
+interface MockBackButton {
+  show: ReturnType<typeof vi.fn>;
+  hide: ReturnType<typeof vi.fn>;
+  onClick: ReturnType<typeof vi.fn>;
+  offClick: ReturnType<typeof vi.fn>;
+  click: () => void;
+}
+
+function makeWebAppMock(overrides: Partial<TelegramWebAppLike> = {}): {
+  webApp: TelegramWebAppLike;
+  back: MockBackButton;
+  ready: ReturnType<typeof vi.fn>;
+  expand: ReturnType<typeof vi.fn>;
+  setHeaderColor: ReturnType<typeof vi.fn>;
+  setBackgroundColor: ReturnType<typeof vi.fn>;
+} {
+  let handler: (() => void) | null = null;
+  const back: MockBackButton = {
+    show: vi.fn(),
+    hide: vi.fn(),
+    onClick: vi.fn((cb: () => void) => {
+      handler = cb;
+    }),
+    offClick: vi.fn(() => {
+      handler = null;
+    }),
+    click: () => {
+      handler?.();
+    },
+  };
+  const ready = vi.fn();
+  const expand = vi.fn();
+  const setHeaderColor = vi.fn();
+  const setBackgroundColor = vi.fn();
+  const webApp: TelegramWebAppLike = {
+    ready,
+    expand,
+    setHeaderColor,
+    setBackgroundColor,
+    themeParams: { bg_color: '#111111' },
+    safeAreaInset: { top: 10, bottom: 20, left: 1, right: 2 },
+    BackButton: back as unknown as TelegramBackButtonLike,
+    ...overrides,
+  };
+  return { webApp, back, ready, expand, setHeaderColor, setBackgroundColor };
+}
+
+function installTelegram(webApp: TelegramWebAppLike): void {
+  Object.defineProperty(window, 'Telegram', {
+    configurable: true,
+    value: { WebApp: webApp },
+  });
+}
+
+function removeTelegram(): void {
+  Object.defineProperty(window, 'Telegram', { configurable: true, value: undefined });
+}
+
+beforeEach(() => {
+  removeTelegram();
+  for (const name of ['--tg-safe-top', '--tg-safe-bottom', '--tg-safe-left', '--tg-safe-right']) {
+    document.documentElement.style.removeProperty(name);
+  }
+});
+
+afterEach(() => {
+  removeTelegram();
+  vi.restoreAllMocks();
+});
+
+describe('getTelegramWebApp', () => {
+  it('returns null when Telegram is absent', () => {
+    expect(getTelegramWebApp()).toBeNull();
+  });
+
+  it('returns the WebApp when present', () => {
+    const { webApp } = makeWebAppMock();
+    installTelegram(webApp);
+    expect(getTelegramWebApp()).toBe(webApp);
+  });
+
+  it('returns null defensively when access throws', () => {
+    Object.defineProperty(window, 'Telegram', {
+      configurable: true,
+      get: () => {
+        throw new Error('blocked');
+      },
+    });
+    expect(getTelegramWebApp()).toBeNull();
+    removeTelegram();
+  });
+});
+
+describe('initTelegramShell', () => {
+  it('returns a noop cleanup when there is no WebApp', () => {
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const cleanup = initTelegramShell(handle.store);
+    expect(() => {
+      cleanup();
+      cleanup();
+    }).not.toThrow();
+    handle.store.dispose();
+  });
+
+  it('calls ready/expand/colors and sets safe-area CSS vars on init', () => {
+    const { webApp, ready, expand, setHeaderColor, setBackgroundColor } = makeWebAppMock();
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const cleanup = initTelegramShell(handle.store);
+
+    expect(ready).toHaveBeenCalledTimes(1);
+    expect(expand).toHaveBeenCalledTimes(1);
+    expect(setHeaderColor).toHaveBeenCalledWith('#F4B740');
+    expect(setBackgroundColor).toHaveBeenCalledWith('#FFF6E6');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-top')).toBe('10px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-bottom')).toBe('20px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-left')).toBe('1px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-right')).toBe('2px');
+    cleanup();
+    handle.store.dispose();
+  });
+
+  it('syncs BackButton visibility from the initial snapshot and every change, and unsubscribes on cleanup', () => {
+    const { webApp, back } = makeWebAppMock();
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const cleanup = initTelegramShell(handle.store);
+
+    expect(back.hide).toHaveBeenCalled();
+    expect(back.show).not.toHaveBeenCalled();
+
+    act(() => {
+      handle.store.setTab('daily');
+    });
+    expect(back.show).toHaveBeenCalled();
+
+    act(() => {
+      handle.store.setTab('upgrades');
+    });
+    expect(back.hide).toHaveBeenCalledTimes(2);
+
+    back.show.mockClear();
+    back.hide.mockClear();
+    cleanup();
+    expect(back.offClick).toHaveBeenCalledTimes(1);
+    expect(back.hide).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      handle.store.setTab('daily');
+    });
+    expect(back.show).not.toHaveBeenCalled();
+    handle.store.dispose();
+  });
+
+  it('BackButton click on a non-Upgrades tab returns to Upgrades', () => {
+    const { webApp, back } = makeWebAppMock();
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const cleanup = initTelegramShell(handle.store);
+    act(() => {
+      handle.store.setTab('daily');
+    });
+    act(() => {
+      back.click();
+    });
+    expect(handle.store.getSnapshot().runtime.tab).toBe('upgrades');
+    cleanup();
+    handle.store.dispose();
+  });
+
+  it('BackButton stays hidden and click is a no-op for non-dismissible onboarding', () => {
+    const { webApp, back } = makeWebAppMock();
+    installTelegram(webApp);
+    const handle = createTestStore({
+      save: makeSave(NOW, { onboarding: { completed: false } }),
+    });
+    expect(handle.store.getSnapshot().runtime.modal?.kind).toBe('onboarding');
+    const cleanup = initTelegramShell(handle.store);
+    expect(back.show).not.toHaveBeenCalled();
+    expect(back.hide).toHaveBeenCalled();
+    act(() => {
+      back.click();
+    });
+    expect(handle.store.getSnapshot().runtime.modal?.kind).toBe('onboarding');
+    cleanup();
+    handle.store.dispose();
+  });
+
+  it('BackButton click dismisses the relocation modal', () => {
+    const { webApp, back } = makeWebAppMock();
+    installTelegram(webApp);
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { cityLifetimeCoins: RELOCATION_TARGET } }),
+    });
+    const cleanup = initTelegramShell(handle.store);
+    act(() => {
+      handle.store.openRelocation();
+    });
+    expect(back.show).toHaveBeenCalled();
+    act(() => {
+      back.click();
+    });
+    expect(handle.store.getSnapshot().runtime.modal).toBeNull();
+    cleanup();
+    handle.store.dispose();
+  });
+
+  it('BackButton click pauses a playing Sprint', () => {
+    const { webApp, back } = makeWebAppMock();
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const cleanup = initTelegramShell(handle.store);
+    act(() => {
+      handle.store.startSprint();
+      handle.store.beginSprintRound();
+    });
+    expect(back.show).toHaveBeenCalled();
+    act(() => {
+      back.click();
+    });
+    expect(handle.store.getSnapshot().runtime.sprint?.phase).toBe('paused');
+    cleanup();
+    handle.store.dispose();
+  });
+
+  it('BackButton click cancels a simulated ad', async () => {
+    const { webApp, back } = makeWebAppMock();
+    installTelegram(webApp);
+    const provider = new SimulatedAdProvider();
+    const handle: TestStoreHandle = createTestStore({ save: makeSave(NOW), adProvider: provider });
+    const cleanup = initTelegramShell(handle.store);
+    act(() => {
+      handle.store.watchAd();
+    });
+    expect(handle.store.getSnapshot().runtime.adSession).not.toBeNull();
+    act(() => {
+      back.click();
+    });
+    expect(provider.getOverlaySnapshot().visible).toBe(false);
+    await vi.waitFor(() => {
+      expect(handle.store.getSnapshot().runtime.adSession).toBeNull();
+    });
+    cleanup();
+    handle.store.dispose();
+  });
+
+  it('never throws when platform methods throw', () => {
+    const throwing = vi.fn(() => {
+      throw new Error('platform boom');
+    });
+    const { webApp, back } = makeWebAppMock({
+      ready: throwing,
+      expand: throwing,
+      setHeaderColor: throwing,
+      setBackgroundColor: throwing,
+    });
+    back.show.mockImplementation(() => {
+      throw new Error('show boom');
+    });
+    back.onClick.mockImplementation(() => {
+      throw new Error('onClick boom');
+    });
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    let cleanup: (() => void) | null = null;
+    expect(() => {
+      cleanup = initTelegramShell(handle.store);
+      handle.store.setTab('daily');
+    }).not.toThrow();
+    expect(() => {
+      cleanup?.();
+    }).not.toThrow();
+    handle.store.dispose();
+  });
+});
