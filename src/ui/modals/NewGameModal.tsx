@@ -40,8 +40,9 @@ export function NewGameModal() {
         Start a new game?
       </h2>
       <p className="mt-3 text-sm">
-        This resets coins, business levels, cities, Preview RP and all progress. Only your
-        settings are kept — settings only.
+        This resets coins, businesses, cities, Preview RP, Sprint/daily records, staff,
+        achievements, onboarding and the save seed. Your SFX, Music and Reduce Motion
+        settings are kept.
       </p>
     </Modal>
   );

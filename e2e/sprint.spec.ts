@@ -15,7 +15,6 @@
 import { expect, test } from '@playwright/test';
 import {
   FAKE_NOW,
-  bodyTextHas,
   collectConsoleErrors,
   domClickButton,
   expectNoConsoleErrors,

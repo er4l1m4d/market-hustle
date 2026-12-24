@@ -166,7 +166,7 @@ describe('NewGameModal', () => {
     });
     renderWithStore(<NewGameModal />, handle.store);
     expect(screen.getByRole('heading', { name: 'Start a new game?' })).toBeTruthy();
-    expect(screen.getByText(/settings only/)).toBeTruthy();
+    expect(screen.getByText(/settings are kept/)).toBeTruthy();
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(handle.store.getSnapshot().runtime.modal).toBeNull();

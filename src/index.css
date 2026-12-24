@@ -182,20 +182,10 @@ button:disabled {
   box-shadow: 4px 4px 0 #241d1a;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .btn:active:not(:disabled) {
-    transform: none;
-  }
-}
+/* prefers-reduced-motion is applied only as the first-run default in the save
+   (store seeds settings.reduceMotion from matchMedia). The persisted setting
+   drives `.reduce-motion` on the shell, so an explicit "off" override works
+   even when the OS requests reduced motion. */
 
 @keyframes stage-wipe-in {
   from {

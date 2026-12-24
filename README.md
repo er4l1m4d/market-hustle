@@ -69,7 +69,7 @@ main wallet). Progress is stored in your browser's `localStorage` only.
 
 ```bash
 npm install
-npm run dev        # http://127.0.0.1:5173 (Vite)
+npm run dev        # http://127.0.0.1:4173 (Vite; dev and preview share this port)
 npm run build      # production build to dist/
 npm run preview    # preview the production build
 ```
@@ -166,9 +166,9 @@ to load.
   (the upstream design's server authority is out of scope for this MVP).
 - **Telegram is cosmetic**: no deep links, payments, or BotFather integration.
 - **Sprint quotas are calibrated constants** (`SPRINT_BASE_QUOTAS = [100, 500, 80_000]`
-  at stage 1, +6% per stage): the spec's original quotas were unreachable for the
-  reference bot, so only the quota constants were rescaled during Task 9 — see the
-  calibration record in the plan.
+  × round ramp `[1, 1.05, 1.10]` → stage-1 quotas 100 / 525 / 88,000, +6% per stage): the
+  spec's original quotas were unreachable for the reference bot, so only the quota
+  constants were rescaled during Task 9 — see the calibration record in the plan.
 - Manual *listening* verification of the music/SFX mix (layer balance, crossfades, no
   clipping by ear) is pending a human pass; assets are verified to load (HTTP 200,
   non-empty) and decode in-browser by `e2e/resilience.spec.ts`.

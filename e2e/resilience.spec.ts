@@ -352,13 +352,22 @@ test('S10 reduced-motion emulation plus setting toggle drives the reduce-motion 
   ).toBe(true);
   const shell = page.getByTestId('app-shell');
   await expect(shell).not.toHaveClass(/reduce-motion/);
+  const btnTransitionSeconds = (): Promise<number> =>
+    page.evaluate(() => {
+      const el = document.querySelector('.btn');
+      return el ? Number.parseFloat(getComputedStyle(el).transitionDuration) : -1;
+    });
+  // Persisted "Reduce Motion = Off" must win over the OS preference.
+  expect(await btnTransitionSeconds()).toBeGreaterThan(0.05);
 
   await page.getByRole('tab', { name: /More/ }).click();
   const reduceSwitch = page.getByRole('switch', { name: 'Reduce Motion' });
   await reduceSwitch.click();
   await expect(reduceSwitch).toHaveAttribute('aria-checked', 'true');
   await expect(shell).toHaveClass(/reduce-motion/);
+  expect(await btnTransitionSeconds()).toBeLessThan(0.01);
 
   await reduceSwitch.click();
   await expect(shell).not.toHaveClass(/reduce-motion/);
+  expect(await btnTransitionSeconds()).toBeGreaterThan(0.05);
 });
