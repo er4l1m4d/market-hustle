@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { claimableAchievementIds } from '../game/achievements';
-import { ACHIEVEMENT_DEFS, BUSINESS_BASE_INCOME, CITY_DEFS } from '../game/config';
+import { ACHIEVEMENT_DEFS, CITY_DEFS } from '../game/config';
 import { canAfford } from '../game/economy';
 import { formatCompact, formatFull } from '../game/format';
 import { resolveCity } from '../game/relocation';
@@ -16,6 +16,7 @@ import {
   runScore,
   sprintBulkCost,
   sprintIncomePerSec,
+  sprintIncomePerTier,
   sprintMaxAffordableLevels,
   sprintNextCost,
 } from '../game/sprint';
@@ -33,6 +34,18 @@ const SPRINT_ACHIEVEMENT_IDS: readonly AchievementId[] = [
   'hustle-badge',
 ];
 
+/** Next round index after `index`, or null past the final round (no cast). */
+function nextRoundIndexOf(index: 0 | 1 | 2): 1 | 2 | null {
+  switch (index) {
+    case 0:
+      return 1;
+    case 1:
+      return 2;
+    case 2:
+      return null;
+  }
+}
+
 function formatClock(timeRemainingMs: number): { text: string; seconds: number } {
   const seconds = Math.max(0, Math.ceil(timeRemainingMs / 1000));
   const minutes = Math.floor(seconds / 60);
@@ -48,6 +61,23 @@ export function SprintMode() {
   const run = useGameSelector((snapshot) => snapshot.runtime.sprint);
   const modal = useGameSelector((snapshot) => snapshot.runtime.modal);
   const [buyMode, setBuyMode] = useState<BuyMode>(1);
+  // Whether Mechanic was still locked during this run. While the phase is
+  // anything but `won`, latch the current lock state (adjusting state during
+  // render, per the React docs pattern for deriving state from changing
+  // inputs); at `won` the latch holds the last pre-win value. Null when
+  // SprintMode first appears already in `won`, so the render falls back to
+  // the first-win count check below.
+  const [mechanicLockedBeforeWin, setMechanicLockedBeforeWin] = useState<boolean | null>(null);
+  const runPhase = run?.phase ?? null;
+  const mechanicUnlockedNow = save.staff.unlockedIds.includes('mechanic');
+  const mechanicLockedNow = !mechanicUnlockedNow;
+  if (
+    runPhase !== null &&
+    runPhase !== 'won' &&
+    mechanicLockedBeforeWin !== mechanicLockedNow
+  ) {
+    setMechanicLockedBeforeWin(mechanicLockedNow);
+  }
 
   if (run === null) return null;
 
@@ -61,9 +91,16 @@ export function SprintMode() {
   const quota = run.round.quota;
   const quotaPct = quota > 0 ? Math.min(100, (Math.min(earned, quota) / quota) * 100) : 0;
 
-  const nextRoundIndex = (run.roundIndex + 1) as 0 | 1 | 2;
+  const nextIndex = nextRoundIndexOf(run.roundIndex);
   const nextRound =
-    run.phase === 'round_clear' ? createSprintRound(nextRoundIndex, run.stage) : null;
+    run.phase === 'round_clear' && nextIndex !== null
+      ? createSprintRound(nextIndex, run.stage)
+      : null;
+
+  const mechanicNewlyUnlocked =
+    mechanicUnlockedNow &&
+    (mechanicLockedBeforeWin === true ||
+      (mechanicLockedBeforeWin === null && save.sprint.wins === 1));
 
   const claimableSprintAchievements =
     run.phase === 'won'
@@ -161,9 +198,7 @@ export function SprintMode() {
           <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
             {cityDef.businessNames.map((name, tier) => {
               const level = run.round.levels[tier] ?? 0;
-              const baseIncome = BUSINESS_BASE_INCOME[tier] ?? 0;
-              const income =
-                level > 0 ? baseIncome * level * 2 ** Math.floor(level / 25) : 0;
+              const income = sprintIncomePerTier(run, tier);
               const nextCost = sprintNextCost(run, tier);
               const maxLevels = sprintMaxAffordableLevels(run, tier);
               const isMax = buyMode === 'max';
@@ -370,7 +405,7 @@ export function SprintMode() {
             {`Best score: ${formatFull(save.sprint.bestScore)}`}
           </p>
           <p className="num m-0 mt-1 text-sm font-semibold">{`New Stage: ${String(save.sprint.stage)}`}</p>
-          {save.staff.unlockedIds.includes('mechanic') ? (
+          {mechanicNewlyUnlocked ? (
             <p className="m-0 mt-2 text-sm font-bold">Mechanic unlocked</p>
           ) : null}
           {claimableSprintAchievements.length > 0 ? (

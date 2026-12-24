@@ -609,6 +609,57 @@ describe('SprintMode results', () => {
     handle.store.dispose();
   });
 
+  it('announces Mechanic unlocked only on the win that newly unlocks it, not on a repeat win', async () => {
+    const user = userEvent.setup();
+
+    // First win from a save where Mechanic is locked, driven through real
+    // store actions while SprintMode is mounted: the line appears.
+    const first = createTestStore({ save: makeSave(NOW) });
+    expect(first.store.getSnapshot().save.staff.unlockedIds).not.toContain('mechanic');
+    const firstView = renderWithStore(<AppShell />, first.store);
+    act(() => {
+      first.store.startSprint();
+      first.store.beginSprintRound();
+    });
+    act(() => {
+      drivePlaying(first, true);
+    });
+    expect(first.store.getSnapshot().runtime.sprint?.phase).toBe('won');
+    expect(first.store.getSnapshot().save.sprint.wins).toBe(1);
+    expect(first.store.getSnapshot().save.staff.unlockedIds).toContain('mechanic');
+    const firstDialog = screen.getByRole('dialog');
+    expect(within(firstDialog).getByRole('heading', { name: 'Sprint Won!' })).toBeTruthy();
+    expect(within(firstDialog).getByText('Mechanic unlocked')).toBeTruthy();
+    await user.click(within(firstDialog).getByRole('button', { name: 'Back to City' }));
+    expect(first.store.getSnapshot().runtime.sprint).toBeNull();
+    firstView.unmount();
+    first.store.dispose();
+
+    // Repeat win with Mechanic already unlocked (consistent prior-win save):
+    // the line must not reappear.
+    const repeat = createTestStore({
+      save: makeSave(NOW, {
+        sprint: { wins: 1 },
+        staff: { unlockedIds: ['mechanic'] },
+      }),
+    });
+    expect(repeat.store.getSnapshot().save.staff.unlockedIds).toContain('mechanic');
+    renderWithStore(<AppShell />, repeat.store);
+    act(() => {
+      repeat.store.startSprint();
+      repeat.store.beginSprintRound();
+    });
+    act(() => {
+      drivePlaying(repeat, true);
+    });
+    expect(repeat.store.getSnapshot().runtime.sprint?.phase).toBe('won');
+    expect(repeat.store.getSnapshot().save.sprint.wins).toBe(2);
+    const secondDialog = screen.getByRole('dialog');
+    expect(within(secondDialog).getByRole('heading', { name: 'Sprint Won!' })).toBeTruthy();
+    expect(within(secondDialog).queryByText('Mechanic unlocked')).toBeNull();
+    repeat.store.dispose();
+  });
+
   it('won View Achievements lands on Crew achievements and Back to City lands on Upgrades', async () => {
     const wonHandle = (): TestStoreHandle => {
       const handle = createTestStore({ save: makeSave(NOW) });

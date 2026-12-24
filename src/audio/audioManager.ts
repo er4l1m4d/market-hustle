@@ -5,7 +5,8 @@
  * snapshot updates the SFX gate and the music layer state. Game events map
  * through `sfxForEvent`. Music/SFX unlock on the first pointer/key gesture
  * (capture, once); cleanup unsubscribes and disposes only engines this
- * manager constructed itself — injected engines are never disposed.
+ * manager constructed itself — injected engines are never disposed. After a
+ * cleanup disposed owned engines, a later attach recreates them.
  */
 
 import type { GameSnapshot } from '../game/types';
@@ -31,13 +32,15 @@ function safeUnlock(engine: { unlock(): Promise<void> }): void {
 
 export class AudioManager {
   private readonly store: GameStore;
-  private readonly music: MusicEngine;
-  private readonly sfx: SfxEngine;
+  private music: MusicEngine;
+  private sfx: SfxEngine;
   private readonly doc: Document;
   private readonly win: Window;
   private readonly ownMusic: boolean;
   private readonly ownSfx: boolean;
   private cleanup: (() => void) | null = null;
+  /** Set when cleanup disposed owned engines; the next attach recreates them. */
+  private ownedEnginesDisposed = false;
 
   constructor(deps: AudioManagerDeps) {
     this.store = deps.store;
@@ -51,6 +54,14 @@ export class AudioManager {
 
   attach(): () => void {
     if (this.cleanup !== null) return this.cleanup;
+
+    // A previous cleanup disposed any owned engines; build fresh ones so a
+    // reattach never reuses disposed instances. Injected engines are kept.
+    if (this.ownedEnginesDisposed) {
+      if (this.ownMusic) this.music = new MusicEngine();
+      if (this.ownSfx) this.sfx = new SfxEngine();
+      this.ownedEnginesDisposed = false;
+    }
 
     const store = this.store;
     const doc = this.doc;
@@ -103,6 +114,7 @@ export class AudioManager {
       unsubscribeEvents();
       if (!gestureDone) removeGestureListeners();
       if (this.ownMusic) {
+        this.ownedEnginesDisposed = true;
         try {
           music.dispose();
         } catch {
@@ -110,6 +122,7 @@ export class AudioManager {
         }
       }
       if (this.ownSfx) {
+        this.ownedEnginesDisposed = true;
         try {
           sfx.dispose();
         } catch {

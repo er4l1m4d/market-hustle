@@ -86,7 +86,13 @@ export function initTelegramShell(store: TelegramStore): () => void {
     // CSS var publishing is best-effort only.
   }
 
-  const backButton = webApp.BackButton;
+  // Even reading the BackButton property can throw on a hostile platform.
+  let backButton: TelegramBackButtonLike | undefined;
+  try {
+    backButton = webApp.BackButton;
+  } catch {
+    backButton = undefined;
+  }
 
   const syncBackButton = (): void => {
     if (backButton === undefined) return;

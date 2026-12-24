@@ -220,6 +220,34 @@ describe('AudioManager', () => {
     handle.store.dispose();
   });
 
+  it('reattach after cleanup recreates owned engines instead of reusing disposed ones', () => {
+    const updateSpy = vi.spyOn(MusicEngine.prototype, 'update');
+    const disposeMusicSpy = vi.spyOn(MusicEngine.prototype, 'dispose');
+    const setEnabledSpy = vi.spyOn(SfxEngine.prototype, 'setEnabled');
+    const disposeSfxSpy = vi.spyOn(SfxEngine.prototype, 'dispose');
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const { win } = fakeWindow();
+    const manager = new AudioManager({ store: handle.store, win });
+
+    const firstCleanup = manager.attach();
+    firstCleanup();
+    expect(disposeMusicSpy).toHaveBeenCalledTimes(1);
+    expect(disposeSfxSpy).toHaveBeenCalledTimes(1);
+
+    // Reattach must build fresh owned engines (new instances), not reuse the
+    // disposed ones from the first attach.
+    const secondCleanup = manager.attach();
+    expect(new Set(updateSpy.mock.instances).size).toBe(2);
+    expect(new Set(setEnabledSpy.mock.instances).size).toBe(2);
+
+    secondCleanup();
+    expect(disposeMusicSpy).toHaveBeenCalledTimes(2);
+    expect(disposeSfxSpy).toHaveBeenCalledTimes(2);
+    expect(new Set(disposeMusicSpy.mock.instances).size).toBe(2);
+    expect(new Set(disposeSfxSpy.mock.instances).size).toBe(2);
+    handle.store.dispose();
+  });
+
   it('cleanup disposes only engines it constructed itself', () => {
     const disposeMusic = vi.spyOn(MusicEngine.prototype, 'dispose');
     const disposeSfx = vi.spyOn(SfxEngine.prototype, 'dispose');

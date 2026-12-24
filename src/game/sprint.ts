@@ -136,13 +136,19 @@ function isValidTier(tier: number): boolean {
   return Number.isInteger(tier) && tier >= 0 && tier < TIER_COUNT;
 }
 
+/** Temporary income/s for one tier: base x level x milestone doubling, no main-game multipliers. */
+export function sprintIncomePerTier(run: SprintRun, tier: number): number {
+  const base = BUSINESS_BASE_INCOME[tier];
+  const level = levelOf(run, tier);
+  if (base === undefined || level <= 0) return 0;
+  return base * level * 2 ** Math.floor(level / MILESTONE_STEP);
+}
+
 /** Temporary income/s: base x level x milestone doubling, with no main-game multipliers. */
 export function sprintIncomePerSec(run: SprintRun): number {
   let total = 0;
-  run.round.levels.forEach((level, tier) => {
-    const base = BUSINESS_BASE_INCOME[tier];
-    if (base === undefined || level <= 0) return;
-    total += base * level * 2 ** Math.floor(level / MILESTONE_STEP);
+  run.round.levels.forEach((_level, tier) => {
+    total += sprintIncomePerTier(run, tier);
   });
   return total;
 }

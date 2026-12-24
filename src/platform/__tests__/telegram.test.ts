@@ -262,6 +262,28 @@ describe('initTelegramShell', () => {
     handle.store.dispose();
   });
 
+  it('never throws when the BackButton property getter throws', () => {
+    const { webApp, ready } = makeWebAppMock();
+    Object.defineProperty(webApp, 'BackButton', {
+      configurable: true,
+      get: () => {
+        throw new Error('BackButton getter boom');
+      },
+    });
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    let cleanup: (() => void) | null = null;
+    expect(() => {
+      cleanup = initTelegramShell(handle.store);
+      handle.store.setTab('daily');
+    }).not.toThrow();
+    expect(ready).toHaveBeenCalledTimes(1);
+    expect(() => {
+      cleanup?.();
+    }).not.toThrow();
+    handle.store.dispose();
+  });
+
   it('never throws when platform methods throw', () => {
     const throwing = vi.fn(() => {
       throw new Error('platform boom');
