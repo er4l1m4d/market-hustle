@@ -44,7 +44,9 @@ export function formatCompact(n: number): string {
   const abs = Math.abs(n);
 
   if (abs < 1000) {
-    return sign + String(abs);
+    // Round to three significant digits like the suffixed path below, so
+    // float tails (e.g. 53.50250105473703) never reach the UI.
+    return sign + trimTrailingZeros(Number(abs.toPrecision(3)).toString());
   }
 
   let index = Math.min(Math.floor(Math.log10(abs) / 3), LAST_SUFFIX_INDEX);

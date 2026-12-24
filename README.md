@@ -52,3 +52,123 @@ market-hustle/
 **Oluwadamilare** · December 20, 2026
 
 > Working title. All numbers marked *(proposed)* are starting values to be tuned with real data.
+
+---
+
+## Playable MVP (local browser build)
+
+The upstream design document above describes the full product vision. This repository also
+contains a **playable, local-only browser MVP** implementing the core loop from that vision:
+tap to earn coins, buy six businesses per city, relocate through six cities for permanent
+bonuses, collect **Preview RP** from daily goals, streaks, crew sets and achievements, watch
+*simulated* preview ads for a ×2 boost, and play the standalone **Hustle Sprint** mode
+(three 60-second rounds against coin quotas, Sprint coins are temporary and never touch the
+main wallet). Progress is stored in your browser's `localStorage` only.
+
+### Quick start
+
+```bash
+npm install
+npm run dev        # http://127.0.0.1:5173 (Vite)
+npm run build      # production build to dist/
+npm run preview    # preview the production build
+```
+
+### Tests
+
+```bash
+npm run verify     # typecheck + lint + unit/component tests + build
+npm run test:e2e   # Playwright browser E2E (gameplay, Sprint, resilience, accessibility)
+```
+
+E2E uses the locally installed system Chrome by default (`channel: 'chrome'`, no browser
+downloads). If Chrome is unavailable, use Edge instead:
+
+```powershell
+$env:PW_CHANNEL='msedge'; npm run test:e2e   # PowerShell
+PW_CHANNEL=msedge npm run test:e2e            # Git Bash / POSIX
+```
+
+### Controls
+
+- **Tap** the big gold button, tap the city stage canvas, or press **Space/Enter** (with no
+  button focused, the key handler taps; on a focused button it activates that button once).
+- **1–5** switch the Upgrades / Daily / Sprint / Crew / More tabs; **←/→/Home/End** move
+  between tabs when the tab bar is focused.
+- **Esc** closes dismissible dialogs, cancels a simulated ad, resumes a paused Sprint, or
+  pauses a playing Sprint round. Blocking dialogs (offline earnings, Sprint round
+  intro/clear/won/lost, first-run onboarding) have no Esc/close path by design.
+- Buy amounts (**×1 / ×10 / ×100 / Max**) are shared per screen (Upgrades and Sprint).
+
+### Features
+
+- Six businesses per city across six cities (Brightport → Amberfield → Neon Heights →
+  Pinevale → Duskhaven → Frostmere, then Frostmere II, III, …), milestone income doublings
+  every 25 levels, relocation stay bonuses, and offline earnings (8h base cap, up to 11h
+  with staff).
+- Daily goals + 7-day streak ladder, six unlockable staff with two set bonuses, and ten
+  achievements — all paying Preview RP into a visible ledger.
+- Simulated reward ads: 5-second preview overlay, +10 Preview RP and +60 minutes of ×2
+  boost per completed ad (+10 minutes with the Performer), 20s cooldown, 3h boost cap,
+  daily caps (8 before first relocation, 20 after).
+- Hustle Sprint: persistent stage/best score/wins/winning days, quota scaling, pause on
+  tab-hide, and a Hustle Badge tap-power bonus after winning on 5 unique days.
+- Preview Tools (More tab): ×1/×10/×100 sim speed (main world only) and “Simulate 8h away”.
+- Accessibility: full keyboard play, focus-trapped dialogs with focus restoration,
+  reduced-motion setting + `prefers-reduced-motion` emulation support, and axe-checked
+  WCAG 2.0/2.1 AA surfaces.
+- **New Game** (More tab) resets coins, levels, cities, RP, staff, achievements, Sprint
+  records, daily progress, onboarding and the save seed — but **keeps your SFX / Music /
+  Reduce Motion settings**.
+
+### Preview-only disclaimers (read before drawing conclusions)
+
+- **Preview RP has no cash value.** There are no withdrawals, redemptions, payouts, or
+  real-money anything in this build.
+- **Reward ads are simulated previews.** No real ad network is loaded and no ad revenue
+  exists; the “ad” is a 5-second in-game overlay.
+- **No backend, accounts, or cloud saves.** The save lives under the localStorage key
+  `market-hustle:save:v1` on this device/browser only. Clearing site data deletes it;
+  a corrupt save is backed up to `market-hustle:save:corrupt` and the game starts fresh.
+- **Telegram support is a cosmetic shell only**: when opened inside Telegram the app calls
+  `ready`/`expand`, sets header/background colors, publishes safe-area insets, and mirrors
+  the BackButton to in-game back actions. It loads no Telegram SDK and sends nothing
+  anywhere. Outside Telegram it is a silent no-op.
+
+### Audio & music
+
+- Four original Ogg loops live in `public/audio/music/` (`base.ogg`, `groove.ogg`, `lift.ogg`
+  are sample-aligned layers of the main theme; `sprint.ogg` is the Sprint loop). Provenance,
+  tooling (music-skill, MIT), layer mapping and decode checks are documented in
+  [`music/README.md`](./music/README.md). Audio starts only after your first
+  click/keypress (browser autoplay rules), the music bus runs through a limiter for
+  headroom, and Sprint crossfades down/up around runs.
+- Toggle music/SFX from the HUD buttons or the switches in **More → Settings**; settings
+  persist in the local save. SFX are synthesized in-browser; no audio samples are shipped.
+
+### Art
+
+City/customer/staff sprite atlases in `public/art/` come from the CC0 pixel-art pack in
+`market_hustle_art.zip`, copied **unmodified** into `public/art/`. The stage renders them
+at integer scale (×2/×3, nearest-neighbour) with a readable fallback panel if art fails
+to load.
+
+### Docs
+
+- MVP design spec: [`docs/superpowers/specs/2026-12-23-market-hustle-mvp-design.md`](./docs/superpowers/specs/2026-12-23-market-hustle-mvp-design.md)
+- Implementation plan (incl. the Sprint calibration record): [`docs/superpowers/plans/2026-12-23-market-hustle-mvp.md`](./docs/superpowers/plans/2026-12-23-market-hustle-mvp.md)
+- Music provenance: [`music/README.md`](./music/README.md)
+
+### Known limitations
+
+- **No real ads, no real RP value, no payouts** — see disclaimers above.
+- **Local-only save**: one save per browser profile; no sync, no accounts, no anti-cheat
+  (the upstream design's server authority is out of scope for this MVP).
+- **Telegram is cosmetic**: no deep links, payments, or BotFather integration.
+- **Sprint quotas are calibrated constants** (`SPRINT_BASE_QUOTAS = [100, 500, 80_000]`
+  at stage 1, +6% per stage): the spec's original quotas were unreachable for the
+  reference bot, so only the quota constants were rescaled during Task 9 — see the
+  calibration record in the plan.
+- Manual *listening* verification of the music/SFX mix (layer balance, crossfades, no
+  clipping by ear) is pending a human pass; assets are verified to load (HTTP 200,
+  non-empty) and decode in-browser by `e2e/resilience.spec.ts`.

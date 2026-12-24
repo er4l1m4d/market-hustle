@@ -1019,27 +1019,27 @@ git commit -m "feat: add Hustle Sprint UI, audio wiring, Telegram shell and App 
 - Browser E2E note: any flaky real-time cooldown/timer tests must use `page.clock` or seeded fixtures, never long sleeps. Run serial/fullyParallel false only where clock/localStorage conflicts require; prefer isolated contexts per test.
 
 **Steps:**
-- [ ] **Step 1: Write E2E helpers and specs first**
+- [x] **Step 1: Write E2E helpers and specs first**
 
 Implement all scenarios listed above with accessible role/name locators (`getByRole`, `getByLabel`) and stable `data-testid` only where unavoidable. Make tests independent and fast; use Playwright clock/fixtures. Capture `page.on('console')` and `page.on('pageerror')` in each test and assert no errors after filtering known non-app noise. Set `test.describe.configure({mode:'serial'})` only per file if needed; ensure localStorage seeded via `addInitScript` before `goto('/')`.
 
-- [ ] **Step 2: Run E2E and fix product/test issues**
+- [x] **Step 2: Run E2E and fix product/test issues**
 
 Run: `npm run test:e2e`. Expected: initially failures reveal selector/behavior gaps; fix product code (preserve spec) or test timing until all pass. For Chrome channel failure, run `PW_CHANNEL=msedge npm run test:e2e` (PowerShell `$env:PW_CHANNEL='msedge'; npm run test:e2e`) and document the chosen system browser. Ensure the Vite dev server produces no console errors; add an inline SVG favicon to avoid a favicon 404, and filter only known non-app noise (never app errors).
 
-- [ ] **Step 3: Review screenshots and manual audio**
+- [x] **Step 3: Review screenshots and manual audio**
 
 Inspect screenshots at `tests/screenshots/` with the image reading tool: check layout, hierarchy, contrast, no overlap/truncation, pixelated art at integer scale, warm cream/gold/teal/brick style, no generic dashboard look; adjust CSS and re-run E2E so screenshots are current. Play music/SFX manually via `npm run dev` in Chrome/Edge (and/or inspect audio with `ffplay`/browser): confirm all four Oggs load/decode, main layers start in sync, groove/lift activation states (base only, +groove, +lift), Sprint crossfade down/up, no clipping at bus limiter, SFX sounds distinct and toggles mute, reduced-motion disables movement. Record manual check as performed by the executing agent/human partner (do not claim listening if not actually heard; if audio cannot be auditioned in the environment, flag it explicitly for the user to listen and mark as pending rather than passed).
 
-- [ ] **Step 4: Update README with Playable MVP section**
+- [x] **Step 4: Update README with Playable MVP section**
 
 Append a clearly marked “## Playable MVP (local browser build)” section after upstream intro/context (keep upstream concept/design sections intact): what the game is / current scope; quick start `npm install`, `npm run dev`, build/preview; test commands `npm run verify`, `npm run test:e2e` and browser channel note; controls (tap button/stage/Space/Enter, 1–5 tabs, arrows, Esc modal rules); features list; explicit preview-only disclaimers (“Preview RP has no cash value/withdrawals/redemption; reward ads are simulated previews with no real ad network; no backend/accounts/cloud saves/real payouts; local save key and localStorage behavior; New Game resets progress keeping SFX/Music/Reduce Motion”); Telegram optional cosmetic shell note; music provenance (`music/README.md`, music-skill MIT, original tracks, Ogg mapping, bus limiter) and art provenance (CC0 pack from `market_hustle_art.zip` copied unmodified to `public/art/`); links to `docs/superpowers/specs/2026-12-23-market-hustle-mvp-design.md`, `music/README.md`, `docs/superpowers/plans/2026-12-23-market-hustle-mvp.md`; known limitations (no real ads/RP value, local-only save, Telegram cosmetic, Sprint calibration constants if tuned). Also mention `audio/music` starts after first gesture, music/SFX toggles in HUD/More.
 
-- [ ] **Step 5: Final quality gate and evidence**
+- [x] **Step 5: Final quality gate and evidence**
 
 Run: `npm run verify` then `npm run test:e2e`. Expected: both pass with zero failures; collect counts/timing and screenshot list. Verify `git status --short` has no unintended files, original zips unchanged/ignored, no test artifacts/screenshots staged, public assets present. Run `npm run preview` smoke (`npm run build` already done; optionally curl/preview once) and `npm run dev` manual smoke. Check `git diff --stat` for accidental edits to upstream docs/spec (spec untouched). Record final verification results in the completion response (not as claims without command evidence), including any manual audio/listening pending items, and note known limitations. Ensure `music/README.md` and root README links valid. Add any Sprint tuning evidence to the “Calibration record” below if constants changed.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add README.md e2e playwright.config.ts src package.json public music docs/superpowers/plans/2026-12-23-market-hustle-mvp.md
@@ -1061,4 +1061,14 @@ Task 9 tuning (only `SPRINT_BASE_QUOTAS` changed; `SPRINT_ROUND_RAMP` stayed `[1
 
 ## Manual verification record
 
-_Record during Task 20: commands run and pass/fail counts; screenshots reviewed; manual music/SFX/visual checks performed or explicitly marked pending for the human partner (with reason); known limitations._
+Record during Task 20: commands run and pass/fail counts; screenshots reviewed; manual music/SFX/visual checks performed or explicitly marked pending for the human partner (with reason); known limitations.
+
+**Task 20 execution record (2026-12-24):**
+
+- `npm run verify` → PASS (typecheck, lint, unit/component **667 tests / 40 files**, production build). One pre-existing visual defect found by screenshot review was fixed: `formatCompact` rendered raw float tails for values < 1000 (e.g. `53.50250105473703 coins`); sub-1000 values now round to 3 significant digits (`src/game/format.ts`).
+- `npm run test:e2e` → PASS **58/58** (gameplay 22, sprint 8, resilience 13, accessibility 15) on the system **Chrome** channel (`PW_CHANNEL` override to `msedge` supported but not needed). First full parallel run had 2 load flakes (retry/total timeouts), fixed via a 60s default test timeout and tighter assertions; final run is clean.
+- Axe (WCAG 2.0/2.1 AA) across onboarding, Upgrades, Daily, Crew (both segments), More, Sprint intro, and relocation/offline/ad/pause modals: **0 violations of any impact** on all 11 screens.
+- Screenshots captured to `tests/screenshots/` (gitignored, not committed): viewports 360x640, 390x844, 768x1024, 1280x800, 1440x900 plus Desktop Upgrades and Sprint intro; every capture was visually inspected by the executing agent. Found and fixed the float-tail formatting defect; re-captured after the fix. Transient staff-unlock toasts are waited out before capture so shots are not taken under overlays. Remaining visual notes: the stage has a large empty sky area above the building (by design/integer scaling), everything else laid out without overlap or truncation at all five viewports.
+- Audio: all four Oggs verified over HTTP (200, non-empty) and by in-browser `decodeAudioData` (positive durations); HUD/More toggles and persistence are E2E-covered. **Manual listening (layer balance, crossfades, limiter clipping by ear) is PENDING for the human partner** — the agent cannot audition audio in this environment and does not claim to have heard it.
+- Production `npm run preview` smoke: index 200 with app title, `base.ogg` 200 (2,055,808 bytes); server stopped afterwards.
+- Known limitations unchanged from the README: no real ads/RP value, local-only save, Telegram cosmetic shell, calibrated Sprint quotas (stage-1 100/525/88,000).

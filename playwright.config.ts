@@ -1,17 +1,25 @@
 import { defineConfig } from '@playwright/test';
 
+// @types/node is not installed; only `env` is needed for the channel override.
+declare const process: { env: Record<string, string | undefined> };
+
 // Uses the locally installed Google Chrome channel by default; no browser
 // download is required. If Chrome is unavailable on a machine, switch
 // `use.channel` to 'msedge' (Microsoft Edge) as the fallback.
 export default defineConfig({
   testDir: './e2e',
+  // Generous default so parallel local runs don't flake on CPU contention;
+  // the Sprint win loops raise this further per test.
+  timeout: 60_000,
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    channel: 'chrome',
+    // System browser channel (no Playwright browser downloads). Chrome by
+    // default; set PW_CHANNEL=msedge if Chrome is unavailable.
+    channel: process.env.PW_CHANNEL || 'chrome',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
