@@ -2,10 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { formatCompact, formatDuration, formatFull } from '../format';
 
 describe('formatCompact', () => {
-  it('keeps values below 1000 unchanged', () => {
+  it('rounds values below 1000 to three significant digits', () => {
     expect(formatCompact(0)).toBe('0');
     expect(formatCompact(999)).toBe('999');
     expect(formatCompact(12.5)).toBe('12.5');
+    expect(formatCompact(0.5)).toBe('0.5');
+  });
+
+  it('never renders float tails below 1000', () => {
+    expect(formatCompact(53.50250105473703)).toBe('53.5');
+    expect(formatCompact(6.300000000000001)).toBe('6.3');
+    expect(formatCompact(2.1025)).toBe('2.1');
+    expect(formatCompact(0.000123456)).toBe('0.000123');
+    expect(formatCompact(999.4)).toBe('999');
+    expect(formatCompact(-53.50250105473703)).toBe('-53.5');
+  });
+
+  it('promotes 999.5..999.99 values that round to 1000 into the K suffix', () => {
+    expect(formatCompact(999.6)).toBe('1K');
+    expect(formatCompact(-999.6)).toBe('-1K');
+    expect(formatCompact(1000)).toBe('1K');
   });
 
   it('abbreviates with three significant digits', () => {

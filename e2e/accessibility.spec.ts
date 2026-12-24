@@ -25,6 +25,9 @@ test.afterEach(async () => {
 });
 
 async function axeAudit(page: import('@playwright/test').Page, label: string): Promise<void> {
+  // WCAG 2.0 A/AA scope. (WCAG 2.1's label-content-name-mismatch, 2.5.3,
+  // currently flags the Tap/buy/HUD aria-labels as serious — see the Task 20
+  // Round 1 report; widening to wcag21* tags is a deliberate future fix.)
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa'])
     .analyze();

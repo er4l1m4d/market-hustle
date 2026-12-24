@@ -116,7 +116,7 @@ PW_CHANNEL=msedge npm run test:e2e            # Git Bash / POSIX
 - Preview Tools (More tab): ×1/×10/×100 sim speed (main world only) and “Simulate 8h away”.
 - Accessibility: full keyboard play, focus-trapped dialogs with focus restoration,
   reduced-motion setting + `prefers-reduced-motion` emulation support, and axe-checked
-  WCAG 2.0/2.1 AA surfaces.
+  WCAG 2.0 A/AA surfaces (no violations in the E2E axe run).
 - **New Game** (More tab) resets coins, levels, cities, RP, staff, achievements, Sprint
   records, daily progress, onboarding and the save seed — but **keeps your SFX / Music /
   Reduce Motion settings**.

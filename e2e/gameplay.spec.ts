@@ -214,9 +214,8 @@ test('S2 sim speed x100 grows income far faster than x1', async ({ page }) => {
       economy: { coins: 0, levels: [10, 0, 0, 0, 0, 0] },
     }),
   );
-  await expect
-    .poll(async () => hudCoins(page))
-    .toBeGreaterThanOrEqual(0);
+  // Seeded Lv10 Street Stand = 5 coins/s before any ticking matters.
+  await expect(page.getByLabel('5 coins per second')).toBeVisible();
 
   // Baseline at x1 for ~1.1s: about 5 coins (5/s), far below 20.
   const beforeSlow = await hudCoins(page);
@@ -237,17 +236,19 @@ test('S2 sim speed x100 grows income far faster than x1', async ({ page }) => {
 test('S2 Simulate 8h away opens the Preview simulation modal paused; Collect credits the haul', async ({
   page,
 }) => {
-  const now = Date.now();
+  // Paused fake clock at the seed instant: no tick can fire unless time is
+  // explicitly advanced, so the paused-world check below is exact — a single
+  // unpaused tick while the modal is open would move the balance and fail.
   await gotoSeeded(
     page,
-    makeE2eSave(now, {
+    makeE2eSave(FAKE_NOW, {
       economy: { coins: 1_000, levels: [10, 0, 0, 0, 0, 0] },
     }),
+    { clockTime: FAKE_NOW },
   );
   await page.getByRole('tab', { name: /More/ }).click();
-  // Read immediately before opening the modal so pre-modal ticking (tab
-  // navigation, parallel-load latency) cannot leak into the paused check.
   const coinsBefore = await hudCoins(page);
+  expect(coinsBefore).toBe(1_000);
   await page.getByRole('button', { name: 'Simulate 8h away' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -256,18 +257,23 @@ test('S2 Simulate 8h away opens the Preview simulation modal paused; Collect cre
   // 8h at 5/s with no boost = 144,000 coins.
   await expect(dialog.getByText('144,000')).toBeVisible();
 
-  // World is paused behind the modal: balance does not move (only the few
-  // hundred ms of ticking between the read and the modal opening may land).
-  await page.waitForTimeout(600);
+  // World is paused behind the modal: advancing fake time 5s (which would
+  // credit ~25 coins at 5/s if the world were not frozen) changes nothing.
+  const coinsAtOpen = await hudCoins(page);
+  expect(coinsAtOpen).toBe(coinsBefore);
+  await page.clock.runFor(5_000);
   const coinsDuring = await hudCoins(page);
-  expect(Math.abs(coinsDuring - coinsBefore)).toBeLessThan(10);
+  expect(coinsDuring).toBe(coinsAtOpen);
+
+  await page.clock.runFor(2_500);
+  expect(await hudCoins(page)).toBe(coinsAtOpen);
 
   await dialog.getByRole('button', { name: 'Collect' }).click();
   await expect(dialog).toBeHidden();
-  await expect
-    .poll(async () => hudCoins(page), { timeout: 5_000 })
-    .toBeGreaterThanOrEqual(coinsBefore + 144_000);
-  await waitForSaved(page, (save) => save.economy.counters.offlineHauls === 1);
+  // Frozen clock: collect credits exactly the 144,000 haul on top of 1,000.
+  expect(await hudCoins(page)).toBe(145_000);
+  const saved = await waitForSaved(page, (save) => save.economy.counters.offlineHauls === 1);
+  expect(Math.abs(saved.economy.coins - 145_000)).toBeLessThan(0.01);
 });
 
 test('S2 seeded active boost shows x2 in HUD and burns down', async ({ page }) => {

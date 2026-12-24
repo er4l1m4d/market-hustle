@@ -98,15 +98,45 @@ async function buyAffordable(page: import('@playwright/test').Page): Promise<num
   });
 }
 
+/** One evaluate doing a 10-tap batch then Max-buys (tiers 3→0), in order. */
+async function tapAndBuy(page: import('@playwright/test').Page): Promise<void> {
+  await page.evaluate(() => {
+    const tap = [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.getAttribute('aria-label')?.startsWith('Tap to earn'),
+    );
+    if (tap && !tap.disabled) {
+      for (let i = 0; i < 10; i += 1) tap.click();
+    }
+    for (let pass = 0; pass < 6; pass += 1) {
+      let clicked = false;
+      const all = [
+        ...document.querySelectorAll<HTMLButtonElement>('button[aria-label^="Buy "]'),
+      ];
+      for (const tier of [3, 2, 1, 0]) {
+        const button = all[tier];
+        if (button && !button.disabled) {
+          button.click();
+          clicked = true;
+        }
+      }
+      if (!clicked) break;
+    }
+  });
+}
+
 async function driveRound(
   page: import('@playwright/test').Page,
 ): Promise<Exclude<SprintPhaseSeen, 'playing'>> {
+  // A round only settles at expiry (60 fake seconds), so drive a fixed 60
+  // one-second steps and read the phase once at the end (with a small safety
+  // overrun if anything unexpected kept the round in `playing`).
   for (let step = 0; step < 75; step += 1) {
-    const phase = await sprintPhase(page);
-    if (phase !== 'playing') return phase;
-    await tapBatch(page);
-    await buyAffordable(page);
+    await tapAndBuy(page);
     await page.clock.runFor(1_000);
+    if (step >= 59) {
+      const phase = await sprintPhase(page);
+      if (phase !== 'playing') return phase;
+    }
   }
   throw new Error('Sprint round did not settle within 75 fake seconds');
 }
@@ -177,6 +207,9 @@ test('S6 win: clears all three rounds, stage 2 + Mechanic, isolated from main ga
     makeE2eSave(FAKE_NOW, { economy: { coins: 0, levels: [0, 0, 0, 0, 0, 0] } }),
     { clockTime: FAKE_NOW },
   );
+  // Full persisted save before touching Sprint (isolation baseline).
+  const beforeSave = await readSave(page);
+  expect(beforeSave).not.toBeNull();
   await startPlayingRound1(page);
 
   expect(await driveRound(page)).toBe('clear');
@@ -209,18 +242,34 @@ test('S6 win: clears all three rounds, stage 2 + Mechanic, isolated from main ga
   const finalScore = Number((scoreMatch as RegExpMatchArray)[1].replace(/,/g, ''));
   expect(Math.abs(saved.sprint.bestScore - finalScore)).toBeLessThan(0.01);
 
-  // Exact isolation (zero-main-income fixture): outside Sprint/daily-Sprint
-  // records and the Mechanic unlock, no main field changed.
-  expect(saved.economy.coins).toBe(0);
-  expect(saved.economy.levels).toEqual([0, 0, 0, 0, 0, 0]);
-  expect(saved.economy.permanentBonusPct).toBe(0);
-  expect(saved.economy.counters.taps).toBe(0);
-  expect(rpSum(saved)).toBe(0);
-  expect(saved.boost).toEqual({ remainingMs: 0, cooldownMs: 0 });
-  expect(saved.achievements.claimedIds).toEqual([]);
-  expect(saved.daily.counters.taps).toBe(0);
-  expect(saved.daily.counters.coinsEarned).toBe(0);
+  // Exact isolation (brief §sprint.spec): deep-compare the FULL persisted
+  // saves, stripping ONLY `meta.lastSavedAt`/`meta.lastSeenAt`, the whole
+  // `sprint` record, `daily.counters.sprintRounds`/`sprintWins`, and the
+  // allowed Mechanic auto-unlock. (Achievement-ready state is derived, not
+  // stored, so no achievement field needs stripping — claimedIds must match.)
+  // Any other main-field mutation during Sprint play fails this comparison.
+  const normalizeForIsolation = (save: Record<string, unknown>) => {
+    const copy = structuredClone(save) as Record<string, any>;
+    copy.meta.lastSavedAt = 0;
+    copy.meta.lastSeenAt = 0;
+    delete copy.sprint;
+    delete copy.daily.counters.sprintRounds;
+    delete copy.daily.counters.sprintWins;
+    copy.staff.unlockedIds = (copy.staff.unlockedIds as string[]).filter(
+      (id) => id !== 'mechanic',
+    );
+    return copy;
+  };
+  expect(normalizeForIsolation(saved)).toEqual(
+    normalizeForIsolation(beforeSave as Record<string, unknown>),
+  );
+  // The stripped fields really did change as expected (non-vacuous diff):
+  // Mechanic newly unlocked, Sprint record advanced, RP/achievements untouched.
+  expect(beforeSave?.staff.unlockedIds).toEqual([]);
   expect(saved.staff.unlockedIds).toEqual(['mechanic']);
+  expect(saved.sprint).toMatchObject({ stage: 2, wins: 1, roundsPlayed: 3 });
+  expect(rpSum(saved)).toBe(0);
+  expect(saved.achievements.claimedIds).toEqual([]);
 
   // View Achievements lands on Crew -> Achievements with First Win claimable.
   await won.getByRole('button', { name: 'View Achievements' }).click();
@@ -383,7 +432,12 @@ test('S6 positive main income during Sprint accrues only idle time, never Sprint
     return Number(bar?.getAttribute('aria-valuenow') ?? '0');
   });
   expect(sprintEarned).toBeGreaterThanOrEqual(100);
-  expect(await bodyTextHas(page, 'temporary Sprint store')).toBe(false);
+  // We really are looking at the temporary Sprint store stage (its label is
+  // an aria attribute, not body text) while Sprint earnings stay quarantined.
+  const stageLabel = await page.evaluate(() =>
+    document.querySelector('canvas.pixelated')?.getAttribute('aria-label'),
+  );
+  expect(stageLabel).toContain('(temporary Sprint store)');
 
   // Persist at the frozen instant without extra ticking, then compare.
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));

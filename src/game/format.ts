@@ -45,8 +45,13 @@ export function formatCompact(n: number): string {
 
   if (abs < 1000) {
     // Round to three significant digits like the suffixed path below, so
-    // float tails (e.g. 53.50250105473703) never reach the UI.
-    return sign + trimTrailingZeros(Number(abs.toPrecision(3)).toString());
+    // float tails (e.g. 53.50250105473703) never reach the UI. Values in
+    // [999.5, 1000) round to 1000: fall through so they render as '1K',
+    // matching exactly 1000 instead of a bare '1000'.
+    const rounded = Number(abs.toPrecision(3));
+    if (rounded < 1000) {
+      return sign + trimTrailingZeros(rounded.toString());
+    }
   }
 
   let index = Math.min(Math.floor(Math.log10(abs) / 3), LAST_SUFFIX_INDEX);
