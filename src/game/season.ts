@@ -5,7 +5,20 @@
  * `nowMs`; every boundary is computed from the raw UTC epoch milliseconds.
  */
 
-import type { SaveSeason, SeasonGoalDef, SeasonGoalId, SeasonTierDef, SeasonTierId } from './types';
+import { rankForSeason, rankRewardRp } from './ranking';
+import { appendRp } from './rp';
+import type {
+  GameEvent,
+  SaveSeason,
+  SaveV1,
+  SeasonAction,
+  SeasonCounters,
+  SeasonGoalDef,
+  SeasonGoalId,
+  SeasonHistoryEntry,
+  SeasonTierDef,
+  SeasonTierId,
+} from './types';
 
 export type { SeasonGoalDef, SeasonTierDef } from './types';
 
@@ -115,5 +128,238 @@ export function createSeasonState(seasonIndex: number): SaveSeason {
     claimedTierIds: [],
     counters: { dailyGoals: 0, sprintRounds: 0, achievements: 0, relocations: 0 },
     history: [],
+  };
+}
+
+// --- Season transitions ---------------------------------------------------
+
+export const SEASON_ACTION_POINTS: Record<SeasonAction, number> = {
+  daily_goal: 5,
+  daily_streak: 10,
+  sprint_round_clear: 10,
+  sprint_win: 30,
+  achievement_claim: 15,
+  relocation: 25,
+};
+
+const ACTION_COUNTER_KEYS: Partial<Record<SeasonAction, keyof SeasonCounters>> = {
+  daily_goal: 'dailyGoals',
+  sprint_round_clear: 'sprintRounds',
+  achievement_claim: 'achievements',
+  relocation: 'relocations',
+};
+
+const GOAL_COUNTER_KEYS: Record<SeasonGoalId, keyof SeasonCounters> = {
+  daily_goals: 'dailyGoals',
+  sprint_rounds: 'sprintRounds',
+  achievements: 'achievements',
+  relocations: 'relocations',
+};
+
+/** 1-based season number shown to players. */
+export function seasonNumber(seasonIndex: number): number {
+  return Math.max(0, Math.floor(seasonIndex)) + 1;
+}
+
+export interface SeasonGoalProgress {
+  def: SeasonGoalDef;
+  progress: number;
+  claimed: boolean;
+  claimable: boolean;
+}
+
+export interface SeasonTierProgress {
+  def: SeasonTierDef;
+  claimed: boolean;
+  reached: boolean;
+  claimable: boolean;
+}
+
+/** Progress for the season's active goals, in rotation order. */
+export function seasonGoalProgress(save: SaveV1): SeasonGoalProgress[] {
+  const season = save.season;
+  return activeSeasonGoals(season.seasonIndex).map((def) => {
+    const progress = season.counters[GOAL_COUNTER_KEYS[def.id]];
+    const claimed = season.claimedGoalIds.includes(def.id);
+    return { def, progress, claimed, claimable: !claimed && progress >= def.target };
+  });
+}
+
+/** Progress for every reward tier, in SEASON_TIER_DEFS order. */
+export function seasonTierProgress(save: SaveV1): SeasonTierProgress[] {
+  const season = save.season;
+  let earlierClaimed = true;
+  return SEASON_TIER_DEFS.map((def) => {
+    const claimed = season.claimedTierIds.includes(def.id);
+    const reached = season.points >= def.threshold;
+    const claimable = reached && !claimed && earlierClaimed;
+    earlierClaimed = earlierClaimed && claimed;
+    return { def, claimed, reached, claimable };
+  });
+}
+
+export interface SeasonTransitionResult {
+  state: SaveV1;
+  ok: boolean;
+  reason?: 'not-active' | 'not-reached' | 'already-claimed' | 'out-of-order';
+  events: GameEvent[];
+}
+
+function failSeasonTransition(
+  save: SaveV1,
+  reason: 'not-active' | 'not-reached' | 'already-claimed' | 'out-of-order',
+): SeasonTransitionResult {
+  return { state: save, ok: false, reason, events: [] };
+}
+
+/**
+ * Record one player action against the current season. Pure and always
+ * succeeds; never mutates `save`.
+ */
+export function recordSeasonAction(save: SaveV1, action: SeasonAction): SaveV1 {
+  const season = save.season;
+  const counters: SeasonCounters = { ...season.counters };
+  const counterKey = ACTION_COUNTER_KEYS[action];
+  if (counterKey !== undefined) counters[counterKey] += 1;
+  return {
+    ...save,
+    season: {
+      ...season,
+      points: season.points + SEASON_ACTION_POINTS[action],
+      counters,
+    },
+  };
+}
+
+/** Claim one active goal for RP and bonus season points. */
+export function claimSeasonGoal(
+  save: SaveV1,
+  goalId: SeasonGoalId,
+  nowMs: number,
+): SeasonTransitionResult {
+  const season = save.season;
+  if (!activeSeasonGoals(season.seasonIndex).some((goal) => goal.id === goalId)) {
+    return failSeasonTransition(save, 'not-active');
+  }
+  if (season.claimedGoalIds.includes(goalId)) {
+    return failSeasonTransition(save, 'already-claimed');
+  }
+  const def = SEASON_GOAL_DEFS[goalId];
+  const progress = season.counters[GOAL_COUNTER_KEYS[goalId]];
+  if (progress < def.target) {
+    return failSeasonTransition(save, 'not-reached');
+  }
+  const withRp = appendRp(save, {
+    type: 'engagement',
+    amount: def.rp,
+    source: `Season ${String(seasonNumber(season.seasonIndex))} goal ${goalId}`,
+    at: nowMs,
+  });
+  const state: SaveV1 = {
+    ...withRp,
+    season: {
+      ...season,
+      points: season.points + def.bonusPoints,
+      claimedGoalIds: [...season.claimedGoalIds, goalId],
+    },
+  };
+  return {
+    state,
+    ok: true,
+    events: [
+      { type: 'seasonGoalClaimed', goalId, rp: def.rp, bonusPoints: def.bonusPoints },
+    ],
+  };
+}
+
+/** Claim one reached tier for RP, in table order. */
+export function claimSeasonTier(
+  save: SaveV1,
+  tierId: SeasonTierId,
+  nowMs: number,
+): SeasonTransitionResult {
+  const season = save.season;
+  if (season.claimedTierIds.includes(tierId)) {
+    return failSeasonTransition(save, 'already-claimed');
+  }
+  const tierIndex = SEASON_TIER_DEFS.findIndex((tier) => tier.id === tierId);
+  const def = SEASON_TIER_DEFS[tierIndex];
+  if (tierIndex < 0 || def === undefined) {
+    // Unreachable for a valid SeasonTierId; keeps the indexed lookup total.
+    return failSeasonTransition(save, 'not-active');
+  }
+  if (season.points < def.threshold) {
+    return failSeasonTransition(save, 'not-reached');
+  }
+  const earlierUnclaimed = SEASON_TIER_DEFS.slice(0, tierIndex).some(
+    (tier) => !season.claimedTierIds.includes(tier.id),
+  );
+  if (earlierUnclaimed) {
+    return failSeasonTransition(save, 'out-of-order');
+  }
+  const withRp = appendRp(save, {
+    type: 'engagement',
+    amount: def.rp,
+    source: `Season ${String(seasonNumber(season.seasonIndex))} tier ${tierId}`,
+    at: nowMs,
+  });
+  const state: SaveV1 = {
+    ...withRp,
+    season: {
+      ...season,
+      claimedTierIds: [...season.claimedTierIds, tierId],
+    },
+  };
+  return {
+    state,
+    ok: true,
+    events: [{ type: 'seasonTierClaimed', tierId, rp: def.rp }],
+  };
+}
+
+export interface SeasonRolloverResult {
+  state: SaveV1;
+  rolled: boolean;
+  archived: SeasonHistoryEntry | null;
+  events: GameEvent[];
+}
+
+/**
+ * Roll the stored season into history and reset to the season containing
+ * `nowMs`. No-op (same `save` reference) when the clock has not passed the
+ * stored season, including a stored season that is ahead of the clock.
+ */
+export function rolloverSeason(save: SaveV1, nowMs: number): SeasonRolloverResult {
+  const stored = save.season;
+  const storedIndex = stored.seasonIndex;
+  const target = seasonIndexForDay(nowMs);
+  if (target <= storedIndex) {
+    return { state: save, rolled: false, archived: null, events: [] };
+  }
+  const rank = rankForSeason(stored.points, storedIndex, 1);
+  const rewardRp = rankRewardRp(rank);
+  const archived: SeasonHistoryEntry = {
+    seasonIndex: storedIndex,
+    points: stored.points,
+    rank,
+    rewardRp,
+  };
+  const history = [...stored.history, archived].slice(-SEASON_HISTORY_LIMIT);
+  const nextSeason: SaveSeason = { ...createSeasonState(target), history };
+  const rolledSave: SaveV1 = { ...save, season: nextSeason };
+  const state =
+    rewardRp > 0
+      ? appendRp(rolledSave, {
+          type: 'engagement',
+          amount: rewardRp,
+          source: `Season ${String(seasonNumber(storedIndex))} rank #${String(rank)}`,
+          at: nowMs,
+        })
+      : rolledSave;
+  return {
+    state,
+    rolled: true,
+    archived,
+    events: [{ type: 'seasonRolled', seasonIndex: target, previous: archived }],
   };
 }
