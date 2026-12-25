@@ -186,6 +186,71 @@ describe('initTelegramShell', () => {
     handle.store.dispose();
   });
 
+  it('BackButton click on a More sub-view closes only the sub-view and mirrors visibility', () => {
+    const { webApp, back } = makeWebAppMock();
+    installTelegram(webApp);
+    const closeMoreView = vi.fn();
+    const handleEscape = vi.fn();
+    const setTab = vi.fn();
+    let decision: { visible: boolean; action: 'return-more-hub' | 'return-upgrades' | null } = {
+      visible: true,
+      action: 'return-more-hub',
+    };
+    let notify: () => void = () => undefined;
+    const fakeStore = {
+      getSnapshot: () => ({ save: makeSave(NOW), runtime: {} }),
+      subscribe: (listener: () => void) => {
+        notify = listener;
+        return () => undefined;
+      },
+      handleEscape,
+      setTab,
+      closeMoreView,
+      getBackDecision: () => decision,
+    };
+    const cleanup = initTelegramShell(
+      fakeStore as unknown as Parameters<typeof initTelegramShell>[0],
+    );
+
+    expect(back.show).toHaveBeenCalledTimes(1);
+    expect(back.hide).not.toHaveBeenCalled();
+
+    act(() => {
+      back.click();
+    });
+    expect(closeMoreView).toHaveBeenCalledTimes(1);
+    expect(handleEscape).not.toHaveBeenCalled();
+    expect(setTab).not.toHaveBeenCalled();
+
+    decision = { visible: false, action: null };
+    act(() => {
+      notify();
+    });
+    expect(back.hide).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      back.click();
+    });
+    expect(closeMoreView).toHaveBeenCalledTimes(1);
+    expect(handleEscape).not.toHaveBeenCalled();
+    expect(setTab).not.toHaveBeenCalled();
+
+    decision = { visible: true, action: 'return-upgrades' };
+    act(() => {
+      notify();
+    });
+    expect(back.show).toHaveBeenCalledTimes(2);
+    act(() => {
+      back.click();
+    });
+    expect(setTab).toHaveBeenCalledTimes(1);
+    expect(setTab).toHaveBeenCalledWith('upgrades');
+    expect(closeMoreView).toHaveBeenCalledTimes(1);
+    expect(handleEscape).not.toHaveBeenCalled();
+
+    cleanup();
+  });
+
   it('BackButton stays hidden and click is a no-op for non-dismissible onboarding', () => {
     const { webApp, back } = makeWebAppMock();
     installTelegram(webApp);

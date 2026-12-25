@@ -25,6 +25,12 @@ import { collectOfflineHaul, settleOfflineOnLoad, simulateOffline8h } from '../g
 import { relocate, relocationPreview, resolveCity } from '../game/relocation';
 import { createFreshSave, newGameSave, serializeSave } from '../game/save';
 import {
+  claimSeasonGoal as claimSeasonGoalRule,
+  claimSeasonTier as claimSeasonTierRule,
+  recordSeasonAction,
+  rolloverSeason,
+} from '../game/season';
+import {
   beginSprintRound as beginSprintRoundRun,
   expireSprintRound,
   pauseSprintRun,
@@ -36,6 +42,7 @@ import {
   tickSprintTimer,
 } from '../game/sprint';
 import { claimStaffSet, reconcileStaffUnlocks } from '../game/staff';
+import { markChapterRead } from '../game/story';
 import type {
   AchievementId,
   BuyMode,
@@ -44,10 +51,14 @@ import type {
   GameEvent,
   GameSnapshot,
   ModalState,
+  MoreView,
   RuntimeState,
   SaveV1,
+  SeasonGoalId,
+  SeasonTierId,
   SimSpeed,
   StaffSetId,
+  StoryChapterId,
   TabId,
   Toast,
 } from '../game/types';
@@ -123,7 +134,14 @@ export interface GameStoreDeps {
 
 export interface BackDecision {
   visible: boolean;
-  action: 'cancel-ad' | 'resume-pause' | 'dismiss-modal' | 'pause' | 'return-upgrades' | null;
+  action:
+    | 'cancel-ad'
+    | 'resume-pause'
+    | 'dismiss-modal'
+    | 'pause'
+    | 'return-more-hub'
+    | 'return-upgrades'
+    | null;
 }
 
 export interface GameStore {
@@ -148,7 +166,12 @@ export interface GameStore {
   claimStreak(now?: number): void;
   claimStaffSet(setId: StaffSetId, now?: number): void;
   claimAchievement(id: AchievementId, now?: number): void;
+  claimSeasonGoal(goalId: SeasonGoalId, now?: number): void;
+  claimSeasonTier(tierId: SeasonTierId, now?: number): void;
   setTab(tab: TabId): void;
+  openMoreView(view: Exclude<MoreView, 'hub' | 'chapter'>, now?: number): void;
+  openStoryChapter(chapterId: StoryChapterId, now?: number): void;
+  closeMoreView(): void;
   setCrewSegment(segment: CrewSegment): void;
   setSimSpeed(speed: SimSpeed): void;
   updateSettings(
@@ -268,7 +291,11 @@ class ExternalGameStore implements GameStore {
     }
 
     const settled = settleOfflineOnLoad(staff.state, now);
-    this.save = settled.state;
+    const rolled = rolloverSeason(settled.state, now);
+    this.save = rolled.state;
+    if (rolled.rolled) {
+      for (const event of rolled.events) this.toastForEvent(event);
+    }
     if (settled.mode === 'pending' && settled.haul !== undefined) {
       this.patchRuntime({ pendingOffline: settled.haul, modal: { kind: 'offline', haul: settled.haul } });
     }
@@ -367,6 +394,9 @@ class ExternalGameStore implements GameStore {
     if (calendar.state !== this.save) this.save = calendar.state;
     this.emitEvents(calendar.events);
 
+    const seasonRoll = rolloverSeason(this.save, at);
+    if (seasonRoll.rolled) this.applySave(seasonRoll.state, seasonRoll.events);
+
     if (this.runtime.pendingOffline !== null) {
       // A pending absence freezes the world; only the clock reference moves.
       this.notify();
@@ -392,7 +422,7 @@ class ExternalGameStore implements GameStore {
         const expired = expireSprintRound(this.save, run, at);
         run = expired.run;
         if (expired.ok) {
-          this.save = expired.state;
+          this.save = this.recordSprintSeason(expired.state, expired.events);
           this.dirty = true;
         }
         events.push(...expired.events);
@@ -663,6 +693,25 @@ class ExternalGameStore implements GameStore {
           'success',
         );
         break;
+      case 'seasonGoalClaimed':
+        this.pushToast(
+          `Season goal claimed: +${String(event.rp)} Preview RP, +${String(event.bonusPoints)} season points`,
+          'success',
+        );
+        break;
+      case 'seasonTierClaimed':
+        this.pushToast(`Season reward claimed: +${String(event.rp)} Preview RP`, 'success');
+        break;
+      case 'seasonRolled': {
+        const previous = event.previous;
+        this.pushToast(
+          previous.rewardRp > 0
+            ? `Season ${String(previous.seasonIndex + 1)} ended — rank #${String(previous.rank)}: +${String(previous.rewardRp)} Preview RP`
+            : `Season ${String(previous.seasonIndex + 1)} ended — rank #${String(previous.rank)}`,
+          'info',
+        );
+        break;
+      }
       default:
         break;
     }
@@ -683,6 +732,17 @@ class ExternalGameStore implements GameStore {
     if (!this.save.onboarding.completed) return { kind: 'onboarding', replay: false };
     if (this.runtime.sprint?.phase === 'paused') return { kind: 'pause' };
     return null;
+  }
+
+  /** Record the season action for a Sprint round settlement, at most once. */
+  private recordSprintSeason(state: SaveV1, events: readonly GameEvent[]): SaveV1 {
+    if (events.some((event) => event.type === 'sprintWin')) {
+      return recordSeasonAction(state, 'sprint_win');
+    }
+    if (events.some((event) => event.type === 'sprintRoundClear')) {
+      return recordSeasonAction(state, 'sprint_round_clear');
+    }
+    return state;
   }
 
   // --- Main actions -------------------------------------------------------
@@ -740,7 +800,7 @@ class ExternalGameStore implements GameStore {
     const result = relocate(this.save, at);
     if (!result.ok) return;
     this.patchRuntime({ modal: null });
-    this.applySave(result.state, result.events);
+    this.applySave(recordSeasonAction(result.state, 'relocation'), result.events);
   }
 
   openNewGame(now?: number): void {
@@ -1092,7 +1152,7 @@ class ExternalGameStore implements GameStore {
 
     const result = claimDailyGoal(this.save, templateId, at);
     if (!result.ok) return;
-    this.applySave(result.state, result.events);
+    this.applySave(recordSeasonAction(result.state, 'daily_goal'), result.events);
   }
 
   claimStreak(now?: number): void {
@@ -1102,7 +1162,7 @@ class ExternalGameStore implements GameStore {
 
     const result = claimStreak(this.save, at);
     if (!result.ok) return;
-    this.applySave(result.state, result.events);
+    this.applySave(recordSeasonAction(result.state, 'daily_streak'), result.events);
   }
 
   claimStaffSet(setId: StaffSetId, now?: number): void {
@@ -1122,6 +1182,24 @@ class ExternalGameStore implements GameStore {
 
     const result = claimAchievement(this.save, id, at);
     if (!result.ok) return;
+    this.applySave(recordSeasonAction(result.state, 'achievement_claim'), result.events);
+  }
+
+  claimSeasonGoal(goalId: SeasonGoalId, now?: number): void {
+    const at = this.resolveNow(now);
+    this.tick(at);
+
+    const result = claimSeasonGoalRule(this.save, goalId, at);
+    if (!result.ok) return;
+    this.applySave(result.state, result.events);
+  }
+
+  claimSeasonTier(tierId: SeasonTierId, now?: number): void {
+    const at = this.resolveNow(now);
+    this.tick(at);
+
+    const result = claimSeasonTierRule(this.save, tierId, at);
+    if (!result.ok) return;
     this.applySave(result.state, result.events);
   }
 
@@ -1130,8 +1208,46 @@ class ExternalGameStore implements GameStore {
   setTab(tab: TabId): void {
     if (this.runtime.sprint !== null) return;
     if (!TAB_IDS.includes(tab)) return;
-    if (this.runtime.tab === tab) return;
-    this.patchRuntime({ tab });
+    if (this.runtime.tab === tab) {
+      if (
+        tab === 'more' &&
+        (this.runtime.moreView !== 'hub' || this.runtime.storyChapterId !== null)
+      ) {
+        this.patchRuntime({ moreView: 'hub', storyChapterId: null });
+        this.notify();
+      }
+      return;
+    }
+    this.patchRuntime({ tab, moreView: 'hub', storyChapterId: null });
+    this.notify();
+  }
+
+  openMoreView(view: Exclude<MoreView, 'hub' | 'chapter'>, now?: number): void {
+    if (this.runtime.sprint !== null || this.runtime.tab !== 'more') return;
+    if (view === 'season') {
+      const at = this.resolveNow(now);
+      const rolled = rolloverSeason(this.save, at);
+      if (rolled.rolled) this.applySave(rolled.state, rolled.events);
+    }
+    this.patchRuntime({ moreView: view, storyChapterId: null });
+    this.notify();
+  }
+
+  openStoryChapter(chapterId: StoryChapterId, now?: number): void {
+    if (this.runtime.sprint !== null || this.runtime.tab !== 'more') return;
+    void this.resolveNow(now);
+    const result = markChapterRead(this.save, chapterId);
+    if (!result.ok) return;
+    if (result.state !== this.save || result.events.length > 0) {
+      this.applySave(result.state, result.events);
+    }
+    this.patchRuntime({ moreView: 'chapter', storyChapterId: chapterId });
+    this.notify();
+  }
+
+  closeMoreView(): void {
+    if (this.runtime.moreView === 'hub' && this.runtime.storyChapterId === null) return;
+    this.patchRuntime({ moreView: 'hub', storyChapterId: null });
     this.notify();
   }
 
@@ -1265,6 +1381,11 @@ class ExternalGameStore implements GameStore {
     if (sprint !== null && sprint.phase === 'playing') {
       this.patchRuntime({ sprint: pauseSprintRun(sprint), modal: { kind: 'pause' } });
       this.notify();
+      return;
+    }
+    if (this.runtime.tab === 'more' && this.runtime.moreView !== 'hub') {
+      this.patchRuntime({ moreView: 'hub', storyChapterId: null });
+      this.notify();
     }
   }
 
@@ -1283,6 +1404,9 @@ class ExternalGameStore implements GameStore {
         : { visible: false, action: null };
     }
 
+    if (this.runtime.tab === 'more' && this.runtime.moreView !== 'hub') {
+      return { visible: true, action: 'return-more-hub' };
+    }
     if (this.runtime.tab !== 'upgrades') return { visible: true, action: 'return-upgrades' };
     return { visible: false, action: null };
   }

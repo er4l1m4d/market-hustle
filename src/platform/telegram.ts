@@ -31,7 +31,7 @@ export interface TelegramWebAppLike {
 
 type TelegramStore = Pick<
   GameStore,
-  'getSnapshot' | 'subscribe' | 'handleEscape' | 'setTab' | 'getBackDecision'
+  'getSnapshot' | 'subscribe' | 'handleEscape' | 'setTab' | 'closeMoreView' | 'getBackDecision'
 >;
 
 export function getTelegramWebApp(): TelegramWebAppLike | null {
@@ -120,7 +120,8 @@ export function initTelegramShell(store: TelegramStore): () => void {
     }
     if (!visible || action === null) return;
     try {
-      if (action === 'return-upgrades') store.setTab('upgrades');
+      if (action === 'return-more-hub') store.closeMoreView();
+      else if (action === 'return-upgrades') store.setTab('upgrades');
       else store.handleEscape();
     } catch {
       // Store actions are guarded internally; never rethrow to the platform.
