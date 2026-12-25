@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SaveV1, StoryChapterId } from '../types';
-import { STORY_CHAPTER_IDS, markChapterRead, storyStatus } from '../story';
+import { STORY_CHAPTER_DEFS, STORY_CHAPTER_IDS, markChapterRead, storyStatus } from '../story';
 import { makeSave } from '../../test/fixtures';
 
 /** Fixed local noon; chapter unlocks never read the clock. */
@@ -27,6 +27,60 @@ describe('storyStatus', () => {
     expect(status.slice(1).every((chapter) => !chapter.unlocked && !chapter.read && !chapter.isNew)).toBe(
       true,
     );
+  });
+
+  it('pins the exact title, number, unlock hint and paragraph copy of all six chapters', () => {
+    expect(
+      STORY_CHAPTER_DEFS.map(({ number, title, unlockHint, paragraph }) => ({
+        number,
+        title,
+        unlockHint,
+        paragraph,
+      })),
+    ).toEqual([
+      {
+        number: 1,
+        title: 'Empty Pocket',
+        unlockHint: '',
+        paragraph:
+          'You have a few coins, one stall, and a city full of people who need something. Tap the market, make your first sale, and see what a little hustle can build.',
+      },
+      {
+        number: 2,
+        title: 'First Stall',
+        unlockHint: 'Buy your first business level.',
+        paragraph:
+          'One level on the board means the market knows your name. Keep serving customers, stack up coins, and get ready for the next upgrade.',
+      },
+      {
+        number: 3,
+        title: 'First Hire',
+        unlockHint: 'Unlock your first crew member.',
+        paragraph:
+          'Your first hire walks in with a perk and a plan. A good crew makes every sale go further, so check in with them from the Crew tab.',
+      },
+      {
+        number: 4,
+        title: 'Moving Day',
+        unlockHint: 'Relocate to your next city.',
+        paragraph:
+          'The next city is open for business. A new market means new prices and fresh faces, while the progress you already earned comes along for the ride.',
+      },
+      {
+        number: 5,
+        title: 'First Branch',
+        unlockHint: 'Own the fourth business (tier 3) in any city.',
+        paragraph:
+          'A fourth business in one city is more than a side project. You are running a real branch now, and the skyline is starting to notice.',
+      },
+      {
+        number: 6,
+        title: 'Skyline',
+        unlockHint: 'Own an HQ Tower (tier 5) in any city.',
+        paragraph:
+          'An HQ Tower in your name changes the view. You built a market from an empty pocket into a skyline. Keep hustling at your own pace.',
+      },
+    ]);
   });
 
   it.each<[StoryChapterId, SaveV1, boolean]>([

@@ -284,6 +284,21 @@ describe('story and season slices', () => {
     );
   });
 
+  it('clamps well-formed history entries: rank at least 1, values non-negative integers', () => {
+    const history = [
+      { seasonIndex: 2.9, points: -4, rank: 0, rewardRp: -2 },
+      { seasonIndex: 3, points: 12.7, rank: -3, rewardRp: 5.9 },
+    ];
+    const save = normalizeSave(
+      { ...makeSave(NOW), season: { ...createSeasonState(0), history } },
+      NOW,
+    );
+    expect(save?.season.history).toEqual([
+      { seasonIndex: 2, points: 0, rank: 1, rewardRp: 0 },
+      { seasonIndex: 3, points: 12, rank: 1, rewardRp: 5 },
+    ]);
+  });
+
   it('round-trips a migrated save with repaired false', () => {
     const save = makeSave(NOW, {
       story: { readIds: ['empty_pocket'] },
