@@ -70,6 +70,18 @@ describe('seasonBoard', () => {
       expect(entry.score).toBe(0);
     }
     expect(board.playerRank).toBe(10);
+    expect(board.entries.map((entry) => entry.id)).toEqual([
+      'season_rival_1',
+      'season_rival_2',
+      'season_rival_3',
+      'season_rival_4',
+      'season_rival_5',
+      'season_rival_6',
+      'season_rival_7',
+      'season_rival_8',
+      'season_rival_9',
+      'player',
+    ]);
     expect(board.entries.map((entry) => entry.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(board.entries[9]).toEqual({
       id: 'player',
@@ -85,9 +97,12 @@ describe('seasonBoard', () => {
     const early = seasonBoard(0, 7, 0.25);
     const mid = seasonBoard(0, 7, 0.5);
     for (const rival of seasonRivals(7)) {
-      const earlyScore = early.entries.find((entry) => entry.id === rival.id)?.score ?? -1;
-      const midScore = mid.entries.find((entry) => entry.id === rival.id)?.score ?? -1;
-      expect(midScore).toBeGreaterThanOrEqual(earlyScore);
+      const earlyEntry = early.entries.find((entry) => entry.id === rival.id);
+      const midEntry = mid.entries.find((entry) => entry.id === rival.id);
+      if (earlyEntry === undefined || midEntry === undefined) {
+        throw new Error(`rival ${rival.id} missing from a board`);
+      }
+      expect(midEntry.score).toBeGreaterThanOrEqual(earlyEntry.score);
     }
   });
 

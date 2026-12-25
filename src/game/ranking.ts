@@ -63,7 +63,6 @@ interface ScoredRival {
   score: number;
 }
 
-const SEASON_RIVAL_COUNT = 9;
 const SEASON_RIVAL_BASE_TARGET = 80;
 const SEASON_RIVAL_TARGET_SPREAD = 420;
 
@@ -87,11 +86,11 @@ function compareIds(left: string, right: string): number {
 export function seasonRivals(seasonIndex: number): SeasonRival[] {
   const rng = mulberry32(hashString(`season:${String(Math.max(0, Math.floor(seasonIndex)))}`));
   const rivals: SeasonRival[] = [];
-  for (let n = 1; n <= SEASON_RIVAL_COUNT; n += 1) {
+  for (const [index, name] of SEASON_RIVAL_NAMES.entries()) {
     const target = SEASON_RIVAL_BASE_TARGET + Math.floor(rng() * SEASON_RIVAL_TARGET_SPREAD);
     rivals.push({
-      id: `season_rival_${String(n)}`,
-      name: SEASON_RIVAL_NAMES[n - 1] as string,
+      id: `season_rival_${String(index + 1)}`,
+      name,
       target,
     });
   }
@@ -127,7 +126,8 @@ function buildBoard(rivals: readonly ScoredRival[], playerPoints: number): Ranke
     rank: index + 1,
   }));
   const player = entries.find((entry) => entry.isPlayer);
-  return { entries, playerRank: player?.rank ?? entries.length };
+  if (player === undefined) throw new Error('ranking board is missing the player entry');
+  return { entries, playerRank: player.rank };
 }
 
 /** Season leaderboard with rival scores pro-rated by elapsed season fraction. */
@@ -156,11 +156,11 @@ export function rankForSeason(
 
 /** Sprint leaderboard against the fixed sprint rivals. */
 export function sprintBoard(playerBestScore: number): RankedBoard {
-  const rivals: ScoredRival[] = SPRINT_RIVAL_SCORES.map((score, index) => ({
-    id: `sprint_rival_${String(index + 1)}`,
-    name: SPRINT_RIVAL_NAMES[index] as string,
-    score,
-  }));
+  const rivals: ScoredRival[] = SPRINT_RIVAL_SCORES.map((score, index) => {
+    const name = SPRINT_RIVAL_NAMES[index];
+    if (name === undefined) throw new Error('sprint rival name table is shorter than its scores');
+    return { id: `sprint_rival_${String(index + 1)}`, name, score };
+  });
   return buildBoard(rivals, playerBestScore);
 }
 
