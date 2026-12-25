@@ -117,30 +117,30 @@ function useAsyncData<T, P>(
       }));
     };
 
-    let request: Promise<T>;
     try {
-      request = load(provider, save, now());
+      const request = load(provider, save, now());
+      // A provider that throws synchronously or returns a non-thenable
+      // (a contract violation) still lands in the error state.
+      if (typeof (request as { then?: unknown } | null | undefined)?.then !== 'function') {
+        throw new TypeError('provider did not return a promise');
+      }
+      request.then(
+        (data) => {
+          if (cancelled) return;
+          setState((previous) => ({
+            ...previous,
+            status: 'ready',
+            data,
+            error: null,
+          }));
+        },
+        (reason: unknown) => {
+          fail(reason);
+        },
+      );
     } catch (reason) {
       fail(reason);
-      return () => {
-        cancelled = true;
-      };
     }
-
-    request.then(
-      (data) => {
-        if (cancelled) return;
-        setState((previous) => ({
-          ...previous,
-          status: 'ready',
-          data,
-          error: null,
-        }));
-      },
-      (reason: unknown) => {
-        fail(reason);
-      },
-    );
 
     return () => {
       cancelled = true;
