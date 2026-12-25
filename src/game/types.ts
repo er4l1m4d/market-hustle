@@ -256,6 +256,73 @@ export interface SaveAchievements {
   claimedIds: string[];
 }
 
+export type StoryChapterId =
+  | 'empty_pocket'
+  | 'first_stall'
+  | 'first_hire'
+  | 'moving_day'
+  | 'first_branch'
+  | 'skyline';
+
+export interface SaveStory {
+  readIds: string[];
+}
+
+export type SeasonGoalId = 'daily_goals' | 'sprint_rounds' | 'achievements' | 'relocations';
+
+export type SeasonTierId =
+  | 'tier_20'
+  | 'tier_50'
+  | 'tier_100'
+  | 'tier_175'
+  | 'tier_275'
+  | 'tier_400';
+
+export type SeasonAction =
+  | 'daily_goal'
+  | 'daily_streak'
+  | 'sprint_round_clear'
+  | 'sprint_win'
+  | 'achievement_claim'
+  | 'relocation';
+
+export interface SeasonCounters {
+  dailyGoals: number;
+  sprintRounds: number;
+  achievements: number;
+  relocations: number;
+}
+
+export interface SeasonGoalDef {
+  id: SeasonGoalId;
+  title: string;
+  target: number;
+  rp: number;
+  bonusPoints: number;
+}
+
+export interface SeasonTierDef {
+  id: SeasonTierId;
+  threshold: number;
+  rp: number;
+}
+
+export interface SeasonHistoryEntry {
+  seasonIndex: number;
+  points: number;
+  rank: number;
+  rewardRp: number;
+}
+
+export interface SaveSeason {
+  seasonIndex: number;
+  points: number;
+  claimedGoalIds: string[];
+  claimedTierIds: string[];
+  counters: SeasonCounters;
+  history: SeasonHistoryEntry[];
+}
+
 export interface SaveV1 {
   version: 1;
   meta: SaveMeta;
@@ -270,6 +337,8 @@ export interface SaveV1 {
   sprint: SaveSprint;
   staff: SaveStaff;
   achievements: SaveAchievements;
+  story: SaveStory;
+  season: SaveSeason;
 }
 
 // --- Events ---------------------------------------------------------------
@@ -295,7 +364,11 @@ export type GameEvent =
   | { type: 'dayRolled'; dayKey: string }
   | { type: 'offlineCollected'; amount: number; simulated: boolean }
   | { type: 'denied'; reason: string }
-  | { type: 'saveFailed'; message: string };
+  | { type: 'saveFailed'; message: string }
+  | { type: 'chapterRead'; chapterId: StoryChapterId }
+  | { type: 'seasonGoalClaimed'; goalId: SeasonGoalId; rp: number; bonusPoints: number }
+  | { type: 'seasonTierClaimed'; tierId: SeasonTierId; rp: number }
+  | { type: 'seasonRolled'; seasonIndex: number; previous: SeasonHistoryEntry };
 
 export type GameEventType = GameEvent['type'];
 
@@ -306,6 +379,15 @@ export type SimSpeed = 1 | 10 | 100;
 export type TabId = 'upgrades' | 'daily' | 'sprint' | 'crew' | 'more';
 
 export type CrewSegment = 'staff' | 'achievements';
+
+export type MoreView =
+  | 'hub'
+  | 'story'
+  | 'chapter'
+  | 'season'
+  | 'rankings'
+  | 'preview-tools'
+  | 'settings';
 
 export type ModalState =
   | { kind: 'onboarding'; replay: boolean }
@@ -326,6 +408,8 @@ export interface RuntimeState {
   simSpeed: SimSpeed;
   tab: TabId;
   crewSegment: CrewSegment;
+  moreView: MoreView;
+  storyChapterId: StoryChapterId | null;
   modal: ModalState;
   sprint: SprintRun | null;
   adSession: AdSession | null;

@@ -83,6 +83,8 @@ describe('construction and load', () => {
       simSpeed: 1,
       tab: 'upgrades',
       crewSegment: 'staff',
+      moreView: 'hub',
+      storyChapterId: null,
       modal: { kind: 'onboarding', replay: false },
       sprint: null,
       adSession: null,

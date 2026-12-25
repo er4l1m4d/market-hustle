@@ -11,6 +11,12 @@ import {
   serializeSave,
 } from '../save';
 import type { DailyGoal, DailyTemplateId, SaveV1 } from '../types';
+import {
+  SEASON_DURATION_MS,
+  SEASON_HISTORY_LIMIT,
+  createSeasonState,
+  seasonIndexForDay,
+} from '../season';
 import { makeSave } from '../../test/fixtures';
 
 /** Noon local time avoids DST edges. */
@@ -84,6 +90,8 @@ describe('createFreshSave', () => {
     });
     expect(fresh.staff).toEqual({ unlockedIds: [], claimedSetIds: [] });
     expect(fresh.achievements).toEqual({ claimedIds: [] });
+    expect(fresh.story).toEqual({ readIds: [] });
+    expect(fresh.season).toEqual(createSeasonState(seasonIndexForDay(NOW)));
     expect(fresh.daily.dayKey).toBe(TODAY);
     expect(fresh.daily.counters).toEqual(ZERO_DAILY_COUNTERS);
     expect(fresh.daily.claimedTemplateIds).toEqual([]);
@@ -106,6 +114,210 @@ describe('createFreshSave', () => {
     expect(fresh.daily.bracketAtRoll).toBe(rolled.bracketAtRoll);
     expect(fresh.daily.goals).toHaveLength(3);
     expect(new Set(fresh.daily.goals.map((entry) => entry.templateId)).size).toBe(3);
+  });
+});
+
+describe('story and season slices', () => {
+  function legacySave(): { legacy: Record<string, unknown>; claimedTemplateId: string } {
+    const fresh = createFreshSave(NOW, {
+      seed: 42,
+      settings: { sfx: false, music: false, reduceMotion: true },
+    });
+    const claimedTemplateId = fresh.daily.goals[0]?.templateId ?? 'taps';
+    const legacy: Record<string, unknown> = { ...fresh };
+    delete legacy.story;
+    delete legacy.season;
+    return {
+      claimedTemplateId,
+      legacy: {
+        ...legacy,
+        onboarding: { completed: true, tipsSeen: ['tap-hint'] },
+        economy: {
+          ...fresh.economy,
+          coins: 1234,
+          bestLevelByTier: [2, 1, 0, 0, 0, 0],
+          relocationCount: 1,
+          counters: { ...fresh.economy.counters, taps: 55 },
+        },
+        rp: {
+          nextEntryId: 2,
+          entries: [{ id: 1, at: NOW, type: 'ad', amount: 10, source: 'ad:1' }],
+        },
+        daily: { ...fresh.daily, claimedTemplateIds: [claimedTemplateId] },
+        streak: { lastClaimDate: TODAY, cycleDay: 3 },
+        staff: { unlockedIds: ['cashier'], claimedSetIds: [] },
+        achievements: { claimedIds: ['hustle-badge'] },
+        sprint: { ...fresh.sprint, bestScore: 777 },
+      },
+    };
+  }
+
+  it('migrates a legacy save: preserves every existing field and adds defaults', () => {
+    const { legacy, claimedTemplateId } = legacySave();
+    const migrated = normalizeSave(legacy, NOW);
+    expect(migrated).not.toBeNull();
+    const save = migrated as SaveV1;
+
+    expect(save.economy.coins).toBe(1234);
+    expect(save.economy.bestLevelByTier).toEqual([2, 1, 0, 0, 0, 0]);
+    expect(save.economy.relocationCount).toBe(1);
+    expect(save.economy.counters.taps).toBe(55);
+    expect(save.rp).toEqual({
+      nextEntryId: 2,
+      entries: [{ id: 1, at: NOW, type: 'ad', amount: 10, source: 'ad:1' }],
+    });
+    expect(save.daily.claimedTemplateIds).toEqual([claimedTemplateId]);
+    expect(save.streak).toEqual({ lastClaimDate: TODAY, cycleDay: 3 });
+    expect(save.staff.unlockedIds).toEqual(['cashier']);
+    expect(save.achievements.claimedIds).toEqual(['hustle-badge']);
+    expect(save.sprint.bestScore).toBe(777);
+    expect(save.settings).toEqual({ sfx: false, music: false, reduceMotion: true });
+    expect(save.onboarding).toEqual({ completed: true, tipsSeen: ['tap-hint'] });
+
+    expect(save.story).toEqual({ readIds: [] });
+    expect(save.season).toEqual(createSeasonState(seasonIndexForDay(NOW)));
+
+    const raw = JSON.stringify(legacy);
+    const parsed = parseSave(raw, NOW);
+    expect(parsed).toEqual({ ok: true, repaired: true, save });
+  });
+
+  it('gives a legacy save a season slice aligned to the clock at migration time', () => {
+    const { legacy } = legacySave();
+    const later = NOW + 30 * 86_400_000;
+    const migrated = normalizeSave(legacy, later);
+    expect(migrated).not.toBeNull();
+    const save = migrated as SaveV1;
+    expect(save.season).toEqual(createSeasonState(seasonIndexForDay(later)));
+    expect(save.season.seasonIndex).toBe(seasonIndexForDay(NOW) + 1);
+    expect(save.story).toEqual({ readIds: [] });
+    expect(save.economy.coins).toBe(1234);
+    expect(save.onboarding).toEqual({ completed: true, tipsSeen: ['tap-hint'] });
+    expect(save.sprint.bestScore).toBe(777);
+  });
+
+  it('keeps a custom slice when only the other slice is missing', () => {
+    const fresh = createFreshSave(NOW, { seed: 42 });
+    const customSeason = { ...createSeasonState(3), points: 42 };
+
+    const withoutStory: Record<string, unknown> = { ...fresh };
+    delete withoutStory.story;
+    const withSeason = normalizeSave({ ...withoutStory, season: customSeason }, NOW);
+    expect(withSeason?.story).toEqual({ readIds: [] });
+    expect(withSeason?.season).toEqual(customSeason);
+
+    const withoutSeason: Record<string, unknown> = { ...fresh };
+    delete withoutSeason.season;
+    const withStory = normalizeSave({ ...withoutSeason, story: { readIds: ['empty_pocket'] } }, NOW);
+    expect(withStory?.story).toEqual({ readIds: ['empty_pocket'] });
+    expect(withStory?.season).toEqual(createSeasonState(seasonIndexForDay(NOW)));
+  });
+
+  it('sanitizes invalid story and season values', () => {
+    const base = makeSave(NOW);
+    const clockInSeason2 = Date.UTC(2026, 0, 1) + 2 * SEASON_DURATION_MS + 1000;
+    const sanitized = normalizeSave(
+      {
+        ...base,
+        season: {
+          seasonIndex: -5,
+          points: 'x',
+          claimedGoalIds: ['daily_goals', 'bogus', 'daily_goals'],
+          claimedTierIds: ['tier_20', 'tier_999'],
+          counters: { dailyGoals: 'x', sprintRounds: -1 },
+          history: 'nope',
+        },
+        story: { readIds: ['skyline', 'nope', 'skyline'] },
+      },
+      clockInSeason2,
+    );
+    expect(sanitized).not.toBeNull();
+    expect(sanitized?.season).toEqual({
+      seasonIndex: seasonIndexForDay(clockInSeason2),
+      points: 0,
+      claimedGoalIds: ['daily_goals'],
+      claimedTierIds: ['tier_20'],
+      counters: { dailyGoals: 0, sprintRounds: 0, achievements: 0, relocations: 0 },
+      history: [],
+    });
+    expect(sanitized?.story).toEqual({ readIds: ['skyline'] });
+
+    const negativePoints = normalizeSave(
+      { ...base, season: { ...createSeasonState(0), points: -3 } },
+      clockInSeason2,
+    );
+    expect(negativePoints?.season.points).toBe(0);
+
+    const storedAhead = normalizeSave(
+      { ...base, season: { ...createSeasonState(7), points: 10 } },
+      clockInSeason2,
+    );
+    expect(storedAhead?.season.seasonIndex).toBe(7);
+  });
+
+  it('caps season history to the last 12 valid entries', () => {
+    const valid = Array.from({ length: 20 }, (_, index) => ({
+      seasonIndex: index,
+      points: index * 10,
+      rank: index + 1,
+      rewardRp: index,
+    }));
+    const history = [
+      { seasonIndex: 'x', points: 1, rank: 1, rewardRp: 1 },
+      'junk',
+      null,
+      { seasonIndex: 1, points: 2, rank: 0, rewardRp: 'nope' },
+      ...valid,
+    ];
+    const save = normalizeSave(
+      { ...makeSave(NOW), season: { ...createSeasonState(0), history } },
+      NOW,
+    );
+    expect(save?.season.history).toHaveLength(SEASON_HISTORY_LIMIT);
+    expect(save?.season.history).toEqual(
+      valid.slice(-SEASON_HISTORY_LIMIT).map((entry) => ({
+        seasonIndex: entry.seasonIndex,
+        points: entry.points,
+        rank: entry.rank,
+        rewardRp: entry.rewardRp,
+      })),
+    );
+  });
+
+  it('round-trips a migrated save with repaired false', () => {
+    const save = makeSave(NOW, {
+      story: { readIds: ['empty_pocket'] },
+      season: {
+        ...createSeasonState(2),
+        points: 50,
+        claimedGoalIds: ['daily_goals'],
+        claimedTierIds: ['tier_20'],
+        history: [{ seasonIndex: 1, points: 120, rank: 2, rewardRp: 60 }],
+      },
+    });
+    expect(parseSave(serializeSave(save), NOW)).toEqual({
+      ok: true,
+      repaired: false,
+      save,
+    });
+  });
+
+  it('New Game resets story and season while keeping settings', () => {
+    const prev = makeSave(NOW, {
+      settings: { sfx: false, music: true, reduceMotion: true },
+      story: { readIds: ['empty_pocket', 'first_stall'] },
+      season: {
+        ...createSeasonState(0),
+        points: 99,
+        claimedGoalIds: ['daily_goals'],
+        claimedTierIds: ['tier_20'],
+        history: [{ seasonIndex: 0, points: 50, rank: 2, rewardRp: 60 }],
+      },
+    });
+    const next = newGameSave(prev.settings, NOW, 7);
+    expect(next.story).toEqual({ readIds: [] });
+    expect(next.season).toEqual(createSeasonState(seasonIndexForDay(NOW)));
+    expect(next.settings).toEqual(prev.settings);
   });
 });
 

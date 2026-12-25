@@ -105,6 +105,17 @@ export function makeE2eSave(now: number, overrides: AnyObj = {}): AnyObj {
     sprint: { stage: 1, wins: 0, roundsPlayed: 0, bestScore: 0, winningDays: [] },
     staff: { unlockedIds: [], claimedSetIds: [] },
     achievements: { claimedIds: [] },
+    story: { readIds: [] },
+    // Mirrors src/game/season.ts#seasonIndexForDay (28-day seasons since
+    // 2026-01-01 UTC); inlined to keep this helper self-contained.
+    season: {
+      seasonIndex: Math.max(0, Math.floor((now - Date.UTC(2026, 0, 1)) / (28 * 86_400_000))),
+      points: 0,
+      claimedGoalIds: [],
+      claimedTierIds: [],
+      counters: { dailyGoals: 0, sprintRounds: 0, achievements: 0, relocations: 0 },
+      history: [],
+    },
   };
   return mergeValue(base, overrides) as AnyObj;
 }

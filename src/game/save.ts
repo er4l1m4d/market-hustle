@@ -15,6 +15,14 @@ import {
   STAFF_SET_DEFS,
 } from './config';
 import { rollDailyGoals } from './daily';
+import {
+  SEASON_GOAL_IDS,
+  SEASON_HISTORY_LIMIT,
+  SEASON_TIER_IDS,
+  createSeasonState,
+  seasonIndexForDay,
+} from './season';
+import { STORY_CHAPTER_IDS } from './story';
 import type {
   DailyCounters,
   DailyGoal,
@@ -30,11 +38,15 @@ import type {
   SaveMeta,
   SaveOnboarding,
   SaveRp,
+  SaveSeason,
   SaveSettings,
   SaveSprint,
   SaveStaff,
+  SaveStory,
   SaveStreak,
   SaveV1,
+  SeasonCounters,
+  SeasonHistoryEntry,
 } from './types';
 
 export const SAVE_VERSION = 1;
@@ -180,6 +192,8 @@ export function createFreshSave(now: number, opts: CreateFreshSaveOptions): Save
     sprint: { stage: 1, wins: 0, roundsPlayed: 0, bestScore: 0, winningDays: [] },
     staff: { unlockedIds: [], claimedSetIds: [] },
     achievements: { claimedIds: [] },
+    story: { readIds: [] },
+    season: createSeasonState(seasonIndexForDay(now)),
   };
 
   const rolled = rollDailyGoals(base, dayKey);
@@ -227,6 +241,31 @@ function normalizeLedgerEntries(value: unknown): RpEntry[] {
     entries.push({ id, at, type: type as RpEntryType, amount, source });
   }
   return entries;
+}
+
+/** Keep well-formed entries only, newest last, capped to the history limit. */
+function seasonHistory(value: unknown): SeasonHistoryEntry[] {
+  if (!Array.isArray(value)) return [];
+  const entries: SeasonHistoryEntry[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const { seasonIndex, points, rank, rewardRp } = item;
+    if (
+      !Number.isFinite(seasonIndex) ||
+      !Number.isFinite(points) ||
+      !Number.isFinite(rank) ||
+      !Number.isFinite(rewardRp)
+    ) {
+      continue;
+    }
+    entries.push({
+      seasonIndex: nonNegInt(seasonIndex),
+      points: nonNegInt(points),
+      rank: Math.max(1, nonNegInt(rank)),
+      rewardRp: nonNegInt(rewardRp),
+    });
+  }
+  return entries.slice(-SEASON_HISTORY_LIMIT);
 }
 
 /** Exactly three distinct known templates with sane numeric goal fields. */
@@ -382,6 +421,33 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
     claimedIds: knownDeduped(achievementsRaw.claimedIds, ACHIEVEMENT_IDS),
   };
 
+  // Story / season ---------------------------------------------------------
+  const storyRaw = isRecord(raw.story) ? raw.story : {};
+  const story: SaveStory = {
+    readIds: knownDeduped(storyRaw.readIds, STORY_CHAPTER_IDS),
+  };
+
+  const currentSeasonIndex = seasonIndexForDay(now);
+  const seasonRaw = isRecord(raw.season) ? raw.season : {};
+  const seasonCountersRaw: Rec = isRecord(seasonRaw.counters) ? seasonRaw.counters : {};
+  const seasonCounters: SeasonCounters = {
+    dailyGoals: nonNegInt(seasonCountersRaw.dailyGoals),
+    sprintRounds: nonNegInt(seasonCountersRaw.sprintRounds),
+    achievements: nonNegInt(seasonCountersRaw.achievements),
+    relocations: nonNegInt(seasonCountersRaw.relocations),
+  };
+  const season: SaveSeason = isRecord(raw.season)
+    ? {
+        // A stored index higher than the clock's current index is preserved.
+        seasonIndex: nonNegInt(seasonRaw.seasonIndex, currentSeasonIndex),
+        points: nonNegInt(seasonRaw.points),
+        claimedGoalIds: knownDeduped(seasonRaw.claimedGoalIds, SEASON_GOAL_IDS),
+        claimedTierIds: knownDeduped(seasonRaw.claimedTierIds, SEASON_TIER_IDS),
+        counters: seasonCounters,
+        history: seasonHistory(seasonRaw.history),
+      }
+    : createSeasonState(currentSeasonIndex);
+
   // Daily goals ------------------------------------------------------------
   const dailyRaw = isRecord(raw.daily) ? raw.daily : {};
   const storedDailyDayKeyValid =
@@ -420,6 +486,8 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
     sprint,
     staff,
     achievements,
+    story,
+    season,
   };
 
   const storedGoals = validDailyGoals(dailyRaw.goals);
@@ -466,6 +534,8 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
     sprint,
     staff,
     achievements,
+    story,
+    season,
   };
 }
 

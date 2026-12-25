@@ -9,6 +9,7 @@ import { createElement, type ReactElement } from 'react';
 import { render, type RenderResult } from '@testing-library/react';
 import type { RewardAdProvider } from '../ads/RewardAdProvider';
 import { localDateKey } from '../game/calendar';
+import { createSeasonState, seasonIndexForDay } from '../game/season';
 import { parseSave, serializeSave } from '../game/save';
 import type { DailyGoal, SaveV1 } from '../game/types';
 import { createGameStore, type GameStore } from '../store/gameStore';
@@ -84,6 +85,8 @@ export function makeSave(now: number, overrides: DeepPartialSave = {}): SaveV1 {
     sprint: { stage: 1, wins: 0, roundsPlayed: 0, bestScore: 0, winningDays: [] },
     staff: { unlockedIds: [], claimedSetIds: [] },
     achievements: { claimedIds: [] },
+    story: { readIds: [] },
+    season: createSeasonState(seasonIndexForDay(now)),
   };
 
   return mergeValue(base, overrides) as SaveV1;
