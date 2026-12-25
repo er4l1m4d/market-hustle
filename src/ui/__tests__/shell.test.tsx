@@ -569,9 +569,9 @@ describe('CityStageView', () => {
     expect(canvas).toBeInstanceOf(HTMLCanvasElement);
     const stage = canvas as HTMLCanvasElement;
     expect(stage.width).toBe(360);
-    expect(stage.height).toBe(416);
+    expect(stage.height).toBe(640);
     expect(stage.style.width).toBe('360px');
-    expect(stage.style.height).toBe('416px');
+    expect(stage.style.height).toBe('640px');
     expect(stage.style.maxWidth).toBe('');
     expect(stage.style.imageRendering).toBe('pixelated');
 
@@ -583,7 +583,7 @@ describe('CityStageView', () => {
       FakeResizeObserver.latest?.trigger(540);
     });
     expect(stage.width).toBe(540);
-    expect(stage.height).toBe(624);
+    expect(stage.height).toBe(960);
     expect(stage.style.width).toBe('540px');
     handle.store.dispose();
   });

@@ -16,7 +16,7 @@ export const BACKGROUND_LAYERS = ['bg_sky', 'bg_skyline', 'bg_midground', 'bg_gr
 
 /** Logical stage size in art pixels. */
 export const STAGE_WIDTH = 180;
-export const STAGE_HEIGHT = 208;
+export const STAGE_HEIGHT = 320;
 
 /** Hero building anchor on the stage. */
 export const HERO_X = 58;
@@ -40,6 +40,11 @@ export interface StageContext {
   fillStyle: string | CanvasGradient | CanvasPattern;
   globalCompositeOperation: GlobalCompositeOperation;
   globalAlpha: number;
+  /** Optional transform hooks; real 2D contexts provide all of them. */
+  save?(): void;
+  restore?(): void;
+  translate?(x: number, y: number): void;
+  scale?(x: number, y: number): void;
 }
 
 export interface HeroTier {
@@ -70,6 +75,8 @@ export interface CityStageInput {
   sim: CustomerSim;
   banner?: { text: string; alpha: number };
   particles?: StageParticle[];
+  /** Relocation wipe overlay frame; omitted when no wipe is running. */
+  wipe?: { frame: number };
 }
 
 export type PixelTextColor = 'ink' | 'gold' | 'cream' | 'teal' | 'brick';
@@ -139,11 +146,14 @@ export function drawSprite(
   );
 }
 
-/** Draw the full 180x208 stage: background, hero building, customers, effects. */
-export function drawCityStage(ctx: StageContext, input: CityStageInput): void {
-  const { common, city, sim } = input;
+/** Draw the four parallax background layers from the city atlas at the scene origin. */
+export function drawCityBackground(ctx: StageContext, input: CityStageInput): void {
+  for (const layer of BACKGROUND_LAYERS) drawSprite(ctx, input.city, layer, 0, 0);
+}
 
-  for (const layer of BACKGROUND_LAYERS) drawSprite(ctx, common, layer, 0, 0);
+/** Draw the hero building, customers, pay particles and welcome banner. */
+export function drawCityDynamic(ctx: StageContext, input: CityStageInput): void {
+  const { common, city, sim } = input;
 
   const cityDef = CITY_DEFS[input.cityIndex] ?? CITY_DEFS[0];
   const names = heroSpriteNames(cityDef.id, input.heroTier, input.heroOwned);
@@ -168,6 +178,120 @@ export function drawCityStage(ctx: StageContext, input: CityStageInput): void {
   }
 
   if (input.banner) drawBanner(ctx, common, input.banner, sim.reduceMotion);
+}
+
+/** Draw the full 180x320 inline stage: background, hero building, customers, effects. */
+export function drawCityStage(ctx: StageContext, input: CityStageInput): void {
+  drawCityBackground(ctx, input);
+  drawCityDynamic(ctx, input);
+  if (input.wipe !== undefined && !input.sim.reduceMotion) {
+    drawSprite(ctx, input.common, 'city_wipe', 0, 0, { frame: input.wipe.frame });
+  }
+}
+
+export interface BackdropLayout {
+  scale: 2 | 3;
+  /** Viewport width of one 180px-wide scene column. */
+  tileWidth: number;
+  /** Viewport height of one 320px-tall scene column. */
+  tileHeight: number;
+  columns: number;
+  offsetX: number;
+  offsetY: number;
+  centerColumn: number;
+  viewportWidth: number;
+  viewportHeight: number;
+}
+
+/**
+ * Fit the 180x320 scene to a viewport with integer 2x/3x scaling. Columns are
+ * centred horizontally; the scene is pinned to the bottom edge of the viewport
+ * (negative offsetY crops the sky, positive leaves a gap filled with sky tiles).
+ */
+export function fitBackdrop(viewportWidth: number, viewportHeight: number): BackdropLayout {
+  const width = Number.isFinite(viewportWidth) ? Math.max(0, viewportWidth) : 0;
+  const height = Number.isFinite(viewportHeight) ? Math.max(0, viewportHeight) : 0;
+  const scale: 2 | 3 = width < 540 ? 2 : 3;
+  const tileWidth = STAGE_WIDTH * scale;
+  const tileHeight = STAGE_HEIGHT * scale;
+  const columns = Math.max(1, Math.ceil(width / tileWidth));
+  const offsetX = Math.floor((width - columns * tileWidth) / 2);
+  const offsetY = height - tileHeight;
+  const centerColumn = Math.min(
+    Math.max(Math.floor((width / 2 - offsetX) / tileWidth), 0),
+    columns - 1,
+  );
+  return {
+    scale,
+    tileWidth,
+    tileHeight,
+    columns,
+    offsetX,
+    offsetY,
+    centerColumn,
+    viewportWidth: width,
+    viewportHeight: height,
+  };
+}
+
+function inTile(
+  ctx: StageContext,
+  x: number,
+  y: number,
+  scale: number,
+  draw: () => void,
+): void {
+  ctx.save?.();
+  ctx.translate?.(x, y);
+  ctx.scale?.(scale, scale);
+  try {
+    draw();
+  } finally {
+    ctx.restore?.();
+  }
+}
+
+/**
+ * Draw the full-viewport backdrop: sky tiles above a tall viewport, one scene
+ * column per tile (backgrounds from the city atlas only), the dynamic scene
+ * once in the centre column, and the relocation wipe across every column.
+ */
+export function drawBackdrop(
+  ctx: StageContext,
+  input: CityStageInput,
+  layout: BackdropLayout,
+): void {
+  const { scale, tileWidth, tileHeight, columns, offsetX, offsetY, centerColumn } = layout;
+  const gapTiles = Math.ceil(Math.max(0, offsetY) / tileHeight);
+
+  for (let col = 0; col < columns; col += 1) {
+    const colX = offsetX + col * tileWidth;
+    for (let k = 1; k <= gapTiles; k += 1) {
+      const y = offsetY - k * tileHeight;
+      inTile(ctx, colX, y, scale, () => {
+        drawSprite(ctx, input.city, 'bg_sky', 0, 0);
+      });
+    }
+  }
+
+  for (let col = 0; col < columns; col += 1) {
+    inTile(ctx, offsetX + col * tileWidth, offsetY, scale, () => {
+      drawCityBackground(ctx, input);
+    });
+  }
+
+  inTile(ctx, offsetX + centerColumn * tileWidth, offsetY, scale, () => {
+    drawCityDynamic(ctx, input);
+  });
+
+  if (input.wipe !== undefined && !input.sim.reduceMotion) {
+    const wipe = input.wipe;
+    for (let col = 0; col < columns; col += 1) {
+      inTile(ctx, offsetX + col * tileWidth, offsetY, scale, () => {
+        drawSprite(ctx, input.common, 'city_wipe', 0, 0, { frame: wipe.frame });
+      });
+    }
+  }
 }
 
 /** Draw uppercase pixel text from the common atlas, tinted per glyph. */
