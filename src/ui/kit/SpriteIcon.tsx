@@ -1,5 +1,5 @@
 /**
- * One pixel-art sprite from an atlas, rendered at an integer 2x/3x scale.
+ * One pixel-art sprite from an atlas, rendered at an integer 1x/2x/3x scale.
  * Decorative only: the wrapper is aria-hidden and the canvas exposes no role.
  */
 

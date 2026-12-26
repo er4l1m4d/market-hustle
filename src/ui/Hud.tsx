@@ -31,51 +31,60 @@ export function Hud() {
 
   return (
     <header className="relative z-10 flex flex-wrap items-center gap-2 px-3 py-2 sm:px-4">
-      <SpritePanel padded={false} className="flex items-center gap-2 px-3 py-1.5">
-        <h1 className="m-0 flex items-center gap-2 text-xl">
-          <PixelText
-            text={city.name.toUpperCase()}
-            size={2}
-            color="cream"
-            label={`${city.name} — City ${String(save.economy.relocationCount + 1)}`}
-          />
-          <span className="num text-sm font-bold" aria-hidden="true">
-            City {save.economy.relocationCount + 1}
-          </span>
-        </h1>
+      <SpritePanel padded={false} className="px-3 py-1.5">
+        <div className="flex items-center gap-2">
+          <h1 className="m-0 flex items-center gap-2 text-xl">
+            <PixelText
+              text={city.name.toUpperCase()}
+              size={2}
+              color="cream"
+              label={`${city.name} — City ${String(save.economy.relocationCount + 1)}`}
+            />
+            <span className="num text-sm font-bold" aria-hidden="true">
+              City {save.economy.relocationCount + 1}
+            </span>
+          </h1>
+        </div>
       </SpritePanel>
 
-      <SpritePanel padded={false} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
-        <SpriteIcon name="coin" />
-        <span className="text-sm font-bold uppercase tracking-wide">Coins</span>
-        <PixelText
-          text={formatCompact(coins)}
-          size={2}
-          color="gold"
-          label={`${formatFull(coins)} coins`}
-        />
-        <span className="num text-sm" aria-label={`${formatFull(income)} coins per second`}>
-          {formatCompact(income)}/s
-        </span>
-        {boosted ? (
-          <span className="chip" data-testid="boost-indicator">
-            <SpriteIcon name="boost_x2" />
-            <SpriteIcon name="boost_hours" frame={boostHoursFrame(save.boost.remainingMs)} />
-            ×2 Boost
+      <SpritePanel padded={false} className="px-3 py-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <SpriteIcon name="coin" />
+          <span className="text-sm font-bold uppercase tracking-wide">Coins</span>
+          <PixelText
+            text={formatCompact(coins)}
+            size={2}
+            color="gold"
+            label={`${formatFull(coins)} coins`}
+          />
+          <span className="num text-sm" aria-label={`${formatFull(income)} coins per second`}>
+            {formatCompact(income)}/s
           </span>
-        ) : null}
+          {boosted ? (
+            <span
+              className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-cream px-2 py-0.5 text-xs font-bold text-ink"
+              data-testid="boost-indicator"
+            >
+              <SpriteIcon name="boost_x2" />
+              <SpriteIcon name="boost_hours" frame={boostHoursFrame(save.boost.remainingMs)} />
+              ×2 Boost
+            </span>
+          ) : null}
+        </div>
       </SpritePanel>
 
       <SpritePanel
         padded={false}
-        className="flex items-center gap-2 px-3 py-1.5"
+        className="px-3 py-1.5"
         aria-label={`${String(rp)} Preview RP, preview only`}
       >
-        <SpriteIcon name="rp" />
-        <SpriteIcon name="icon_wallet" />
-        <span className="text-sm font-bold">Preview RP</span>
-        <span className="num text-sm font-bold">{rp}</span>
-        <span className="text-xs font-semibold">(preview only)</span>
+        <div className="flex items-center gap-2">
+          <SpriteIcon name="rp" />
+          <SpriteIcon name="icon_wallet" />
+          <span className="text-sm font-bold">Preview RP</span>
+          <span className="num text-sm font-bold">{rp}</span>
+          <span className="text-xs font-semibold">(preview only)</span>
+        </div>
       </SpritePanel>
 
       <div className="ml-auto flex flex-wrap items-center gap-2">

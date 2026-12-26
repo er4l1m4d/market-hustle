@@ -167,22 +167,20 @@ export function AppShell({ adProvider = null }: AppShellProps) {
 
       {storageBanner === 'storage-unavailable' ? (
         <div role="alert" className="storage-banner sticky top-0 z-[80] px-2 py-2">
-          <SpritePanel
-            padded={false}
-            className="mx-auto flex max-w-3xl items-center justify-center gap-2 px-3 py-2 text-center font-bold"
-          >
-            <SpriteIcon name="toast_warn" scale={2} />
-            <span>Storage unavailable — progress won’t be saved this session</span>
+          <SpritePanel padded={false} className="mx-auto max-w-3xl px-3 py-2">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-center font-bold">
+              <SpriteIcon name="toast_warn" scale={2} />
+              <span>Storage unavailable — progress won’t be saved this session</span>
+            </div>
           </SpritePanel>
         </div>
       ) : storageBanner === 'corrupt-reset' ? (
         <div role="status" className="storage-banner sticky top-0 z-[80] px-2 py-2">
-          <SpritePanel
-            padded={false}
-            className="mx-auto flex max-w-3xl items-center justify-center gap-2 px-3 py-2 text-center font-bold"
-          >
-            <SpriteIcon name="toast_warn" scale={2} />
-            <span>Save was damaged — started fresh</span>
+          <SpritePanel padded={false} className="mx-auto max-w-3xl px-3 py-2">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-center font-bold">
+              <SpriteIcon name="toast_warn" scale={2} />
+              <span>Save was damaged — started fresh</span>
+            </div>
           </SpritePanel>
         </div>
       ) : null}
