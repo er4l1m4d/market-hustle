@@ -11,10 +11,13 @@ import { drawNineSlice } from './nineSlice';
 
 export interface SpriteModalProps extends ComponentPropsWithRef<'div'> {
   children: ReactNode;
+  /** Classes for the padded content wrapper (default `p-4 sm:p-5`). */
+  contentClassName?: string;
 }
 
 export function SpriteModal({
   className,
+  contentClassName,
   children,
   ref,
   ...rest
@@ -36,7 +39,7 @@ export function SpriteModal({
           );
         }}
       />
-      <div className="relative z-10 p-4 sm:p-5">{children}</div>
+      <div className={`relative z-10 ${contentClassName ?? 'p-4 sm:p-5'}`}>{children}</div>
     </div>
   );
 }

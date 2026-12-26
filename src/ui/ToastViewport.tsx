@@ -22,12 +22,12 @@ export function ToastViewport() {
     >
       {visible.map((toast) => (
         <div key={toast.id} role="status" className="pointer-events-auto w-full max-w-md">
-          <SpriteToast tone={toast.tone} className="w-full max-w-md">
+          <SpriteToast tone={toast.tone} className="w-full">
             <span className="flex-1 text-sm font-semibold">{toast.message}</span>
             <SpriteButton
               size="sm"
               aria-label="Dismiss notification"
-              className="shrink-0 px-2"
+              className="shrink-0"
               onClick={() => {
                 store.dismissToast(toast.id);
               }}

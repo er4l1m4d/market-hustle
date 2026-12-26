@@ -147,8 +147,8 @@ describe('SpriteIcon', () => {
     expect(canvas.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(container).toHaveTextContent('');
 
-    const ctx = recordingContext(canvas);
     await waitFor(() => {
+      const ctx = recordingContext(canvas);
       expect(ctx.drawImageCalls).toHaveLength(1);
       expect(ctx.drawImageCalls[0]).toMatchObject({
         image: atlas.image,

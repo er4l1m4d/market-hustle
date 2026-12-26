@@ -3,7 +3,7 @@
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Atlas, AtlasSprite } from '../../art/atlas';
 import { loadAtlas } from '../../art/atlas';
 import { ErrorBoundary } from '../ErrorBoundary';
@@ -15,6 +15,7 @@ vi.mock('../../art/atlas', async (importOriginal) => {
 });
 
 const loadAtlasMock = vi.mocked(loadAtlas);
+let drawImageCalls: unknown[][] = [];
 
 function sprite(name: string, x: number, w: number, h: number): AtlasSprite {
   return { name, x, y: 0, w, h, frames: 1, fps: 0 };
@@ -41,6 +42,7 @@ function ThrowingChild(): never {
 
 beforeEach(() => {
   clearAtlasHookCache();
+  drawImageCalls = [];
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   loadAtlasMock.mockResolvedValue(ATLAS);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
@@ -48,13 +50,40 @@ beforeEach(() => {
     fillStyle: '',
     globalAlpha: 1,
     globalCompositeOperation: 'source-over',
-    drawImage: () => undefined,
+    drawImage: (...args: unknown[]) => {
+      drawImageCalls.push(args);
+    },
     fillRect: () => undefined,
     clearRect: () => undefined,
     setTransform: () => undefined,
     save: () => undefined,
     restore: () => undefined,
   } as unknown as CanvasRenderingContext2D);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class implements ResizeObserver {
+      private readonly callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+      }
+      observe(): void {
+        this.callback(
+          [{ contentRect: { width: 320, height: 120 } } as unknown as ResizeObserverEntry],
+          this,
+        );
+      }
+      unobserve(): void {
+        return undefined;
+      }
+      disconnect(): void {
+        return undefined;
+      }
+    },
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe('ErrorBoundary', () => {
@@ -84,6 +113,13 @@ describe('ErrorBoundary', () => {
     await waitFor(() => {
       expect(reload.querySelector('canvas')).not.toBeNull();
       expect(reset.querySelector('canvas')).not.toBeNull();
+      // Each surface actually paints its nine-slice: panel_9slice (x=0),
+      // button_normal (x=256, Reset) and button_glow (x=1024, Reload).
+      expect(drawImageCalls.length).toBeGreaterThanOrEqual(27);
+      const sources = drawImageCalls.map((args) => args[1]);
+      expect(sources).toContain(0);
+      expect(sources).toContain(256);
+      expect(sources).toContain(1024);
     });
   });
 

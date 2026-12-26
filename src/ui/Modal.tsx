@@ -129,6 +129,7 @@ export function Modal({
         data-testid={testId}
         className={panelClasses}
         style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
+        contentClassName="p-0"
       >
         {hasClose ? (
           <button
@@ -140,7 +141,7 @@ export function Modal({
             <SpriteIcon name="btn_close" scale={2} />
           </button>
         ) : null}
-        <div className={hasClose ? 'pt-10' : undefined}>
+        <div className={hasClose ? 'p-4 pt-16 sm:p-5 sm:pt-16' : 'p-4 sm:p-5'}>
           {children}
           {footer !== undefined ? (
             <div className="mt-4 flex flex-wrap gap-2">{footer}</div>
