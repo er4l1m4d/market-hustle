@@ -22,7 +22,7 @@ export function Hud() {
   const { sfx, music } = save.settings;
 
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 sm:px-4">
+    <header className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 sm:px-4">
       <h1 className="m-0 flex items-center gap-2 text-xl">
         <PixelText
           text={city.name.toUpperCase()}

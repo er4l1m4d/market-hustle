@@ -22,7 +22,6 @@ import {
 } from '../game/sprint';
 import type { AchievementId, BuyMode } from '../game/types';
 import { useGameSelector, useGameStore } from '../store/useGame';
-import { CityStageView } from './CityStageView';
 import { Modal } from './Modal';
 import { PixelText } from './PixelText';
 
@@ -108,10 +107,9 @@ export function SprintMode() {
       : [];
 
   return (
-    <section aria-label="Hustle Sprint" className="mx-auto w-full max-w-6xl min-w-0 p-3 sm:p-4">
+    <section aria-label="Hustle Sprint" className="relative z-10 mx-auto w-full max-w-6xl min-w-0 p-3 sm:p-4">
       <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start">
         <div className="flex min-w-0 flex-col gap-3">
-          <CityStageView mode="sprint" />
           <button
             type="button"
             className="btn btn-gold w-full"

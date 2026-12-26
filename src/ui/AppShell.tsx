@@ -12,7 +12,7 @@ import type { AdPresentingProvider } from '../ads/RewardAdProvider';
 import type { TabId } from '../game/types';
 import { claimableCountsEqual, selectClaimableCounts } from '../store/selectors';
 import { useGameSelector, useGameStore } from '../store/useGame';
-import { CityStageView } from './CityStageView';
+import { CityBackdrop } from './CityBackdrop';
 import { Hud } from './Hud';
 import { Onboarding } from './Onboarding';
 import { SprintMode } from './SprintMode';
@@ -185,8 +185,10 @@ export function AppShell({ adProvider = null }: AppShellProps) {
   return (
     <div
       data-testid="app-shell"
-      className={`min-h-[100dvh] bg-paper text-ink ${reduceMotion ? 'reduce-motion' : ''}`}
+      className={`relative min-h-[100dvh] bg-transparent text-ink ${reduceMotion ? 'reduce-motion' : ''}`}
     >
+      <CityBackdrop mode={sprint !== null ? 'sprint' : 'main'} />
+
       {storageBanner === 'storage-unavailable' ? (
         <div
           role="alert"
@@ -205,7 +207,7 @@ export function AppShell({ adProvider = null }: AppShellProps) {
 
       {sprint !== null ? (
         <>
-          <header className="flex items-center px-3 py-2 sm:px-4">
+          <header className="relative z-10 flex items-center px-3 py-2 sm:px-4">
             <h1 className="m-0 text-lg font-extrabold">Market Hustle</h1>
           </header>
           <SprintMode />
@@ -215,10 +217,9 @@ export function AppShell({ adProvider = null }: AppShellProps) {
           <Hud />
           <div
             data-testid="app-grid"
-            className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 pb-24 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start lg:pb-6"
+            className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 pb-24 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start lg:pb-6"
           >
             <div className="flex flex-col gap-3 lg:sticky lg:top-3">
-              <CityStageView />
               <TapControls />
               <RelocationBar />
             </div>
@@ -247,7 +248,7 @@ export function AppShell({ adProvider = null }: AppShellProps) {
           <nav
             role="tablist"
             aria-label="Game sections"
-            className="tabbar fixed inset-x-0 bottom-0 z-10 flex border-t-[3px] border-ink bg-paper lg:sticky lg:bottom-auto"
+            className="tabbar fixed inset-x-0 bottom-0 z-10 flex border-t-[3px] border-ink bg-paper lg:sticky lg:bottom-auto lg:z-20"
             onKeyDown={handleTablistKeyDown}
           >
             {TAB_IDS.map((id) => {

@@ -397,7 +397,8 @@ describe('SprintMode intro and playing', () => {
   it('canvas pointer taps in sprint mode earn into the round and never main coins', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     startPlaying(handle);
-    renderWithStore(<SprintMode />, handle.store);
+    // The backdrop canvas lives in AppShell, outside SprintMode.
+    renderWithStore(<AppShell />, handle.store);
     const canvas = await screen.findByRole('img', { name: /Sprint market/ });
     const mainCoinsBefore = handle.store.getSnapshot().save.economy.coins;
     const earnedBefore = handle.store.getSnapshot().runtime.sprint?.round.earned ?? -1;

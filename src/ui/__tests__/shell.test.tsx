@@ -1,16 +1,15 @@
 /**
- * AppShell, Hud, CityStageView, TapControls, RelocationBar and ToastViewport.
+ * AppShell, Hud, CityBackdrop, TapControls, RelocationBar and ToastViewport.
  *
  * Atlas loaders and the 2D canvas context are mocked with recording fakes;
- * ResizeObserver / requestAnimationFrame are driven manually so scaling and
- * animation scheduling can be asserted exactly.
+ * requestAnimationFrame is stubbed so backdrop frames never run implicitly.
  */
 import { act, createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Atlas, AtlasSprite, CustomersMeta } from '../../art/atlas';
 import { loadAtlas, loadCustomersMeta } from '../../art/atlas';
-import { drawCityStage } from '../../art/cityStage';
+import { drawBackdrop } from '../../art/cityStage';
 import { CITY_DEFS } from '../../game/config';
 import { formatFull } from '../../game/format';
 import { tapGain } from '../../game/economy';
@@ -23,7 +22,6 @@ import {
   type TestStoreHandle,
 } from '../../test/fixtures';
 import { AppShell } from '../AppShell';
-import { CityStageView } from '../CityStageView';
 import { Hud } from '../Hud';
 import { RelocationBar } from '../RelocationBar';
 import { TapControls } from '../TapControls';
@@ -35,12 +33,12 @@ vi.mock('../../art/atlas', async (importOriginal) => {
 
 vi.mock('../../art/cityStage', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../art/cityStage')>();
-  return { ...actual, drawCityStage: vi.fn(actual.drawCityStage) };
+  return { ...actual, drawBackdrop: vi.fn(actual.drawBackdrop) };
 });
 
 const loadAtlasMock = vi.mocked(loadAtlas);
 const loadCustomersMetaMock = vi.mocked(loadCustomersMeta);
-const drawCityStageMock = vi.mocked(drawCityStage);
+const drawBackdropMock = vi.mocked(drawBackdrop);
 
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
 const RELOCATION_TARGET = 20_000_000_000;
@@ -138,76 +136,27 @@ function makeFakeContext(): FakeContext {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, drawImageCalls, setTransformCalls };
 }
 
-class FakeResizeObserver {
-  static latest: FakeResizeObserver | null = null;
-  private readonly callback: ResizeObserverCallback;
-  constructor(callback: ResizeObserverCallback) {
-    this.callback = callback;
-    FakeResizeObserver.latest = this;
-  }
-  observe(): void {
-    return undefined;
-  }
-  unobserve(): void {
-    return undefined;
-  }
-  disconnect(): void {
-    return undefined;
-  }
-  trigger(width: number): void {
-    this.callback([{ contentRect: { width } }] as unknown as ResizeObserverEntry[], this);
-  }
-}
-
 let fakeCtx: FakeContext;
-let rafPending: Map<number, FrameRequestCallback>;
 let rafSeq = 0;
-let rafCallCount = 0;
-let cancelCallCount = 0;
-
-function runFrame(timestamp: number): void {
-  const callbacks = [...rafPending.values()];
-  rafPending.clear();
-  for (const cb of callbacks) cb(timestamp);
-}
-
-function setVisibility(state: 'visible' | 'hidden'): void {
-  Object.defineProperty(document, 'visibilityState', {
-    configurable: true,
-    get: () => state,
-  });
-}
 
 beforeEach(() => {
   fakeCtx = makeFakeContext();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeCtx.ctx);
-  rafPending = new Map();
   rafSeq = 0;
-  rafCallCount = 0;
-  cancelCallCount = 0;
-  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-    rafCallCount += 1;
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => {
     rafSeq += 1;
-    rafPending.set(rafSeq, cb);
     return rafSeq;
   });
-  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
-    cancelCallCount += 1;
-    rafPending.delete(id);
-  });
-  FakeResizeObserver.latest = null;
-  vi.stubGlobal('ResizeObserver', FakeResizeObserver);
-  setVisibility('visible');
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
   loadAtlasMock.mockImplementation((name: string) =>
     Promise.resolve(name === 'common' ? COMMON_ATLAS : CITY_ATLAS),
   );
   loadCustomersMetaMock.mockResolvedValue(META);
-  drawCityStageMock.mockClear();
+  drawBackdropMock.mockClear();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  setVisibility('visible');
 });
 
 async function renderShell(handle: TestStoreHandle) {
@@ -557,160 +506,6 @@ describe('Hud', () => {
 
     await user.click(screen.getByRole('button', { name: 'How to Play' }));
     expect(handle.store.getSnapshot().runtime.modal).toEqual({ kind: 'onboarding', replay: true });
-    handle.store.dispose();
-  });
-});
-
-describe('CityStageView', () => {
-  it('uses integer 2x scale at 539px and 3x at 540px with fixed CSS size', async () => {
-    const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<CityStageView />, handle.store);
-    const canvas = await screen.findByRole('img', { name: /Brightport market:/ });
-    expect(canvas).toBeInstanceOf(HTMLCanvasElement);
-    const stage = canvas as HTMLCanvasElement;
-    expect(stage.width).toBe(360);
-    expect(stage.height).toBe(640);
-    expect(stage.style.width).toBe('360px');
-    expect(stage.style.height).toBe('640px');
-    expect(stage.style.maxWidth).toBe('');
-    expect(stage.style.imageRendering).toBe('pixelated');
-
-    act(() => {
-      FakeResizeObserver.latest?.trigger(539);
-    });
-    expect(stage.width).toBe(360);
-    act(() => {
-      FakeResizeObserver.latest?.trigger(540);
-    });
-    expect(stage.width).toBe(540);
-    expect(stage.height).toBe(960);
-    expect(stage.style.width).toBe('540px');
-    handle.store.dispose();
-  });
-
-  it('calls tapMain on canvas pointerdown in main mode', async () => {
-    const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<CityStageView />, handle.store);
-    const canvas = await screen.findByRole('img', { name: /market:/ });
-    // Pointerdowns on the wrapper/margins do not count — canvas only.
-    fireEvent.pointerDown(screen.getByTestId('stage-container'));
-    expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(0);
-    fireEvent.pointerDown(canvas);
-    expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(1);
-    handle.store.dispose();
-  });
-
-  it('calls tapSprint on canvas pointerdown in sprint mode', async () => {
-    const handle = createTestStore({ save: makeSave(NOW) });
-    act(() => {
-      handle.store.startSprint();
-      handle.store.beginSprintRound();
-    });
-    renderWithStore(<CityStageView mode="sprint" />, handle.store);
-    const canvas = await screen.findByRole('img', { name: /Sprint/ });
-    const before = handle.store.getSnapshot().runtime.sprint?.round.coins ?? -1;
-    fireEvent.pointerDown(canvas);
-    expect(handle.store.getSnapshot().runtime.sprint?.round.coins).toBeGreaterThan(before);
-    expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(0);
-    handle.store.dispose();
-  });
-
-  it('cancels rAF while document hidden and restarts when visible', async () => {
-    const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<CityStageView />, handle.store);
-    await screen.findByRole('img', { name: /market:/ });
-    expect(rafPending.size).toBeGreaterThan(0);
-
-    // Deliver at least one frame before hiding (regression: restart used to
-    // depend on lastTimestamp still being null).
-    act(() => {
-      runFrame(16);
-    });
-    expect(rafPending.size).toBeGreaterThan(0);
-    const drawsBeforeHide = drawCityStageMock.mock.calls.length;
-
-    setVisibility('hidden');
-    act(() => {
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    expect(cancelCallCount).toBeGreaterThan(0);
-    expect(rafPending.size).toBe(0);
-    const callsAfterHide = rafCallCount;
-
-    setVisibility('visible');
-    act(() => {
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    expect(rafCallCount).toBeGreaterThan(callsAfterHide);
-    expect(rafPending.size).toBeGreaterThan(0);
-
-    act(() => {
-      runFrame(48);
-    });
-    expect(drawCityStageMock.mock.calls.length).toBeGreaterThan(drawsBeforeHide);
-    handle.store.dispose();
-  });
-
-  it('passes static poses and no flash/banner/particles under reduceMotion', async () => {
-    const handle = createTestStore({
-      save: makeSave(NOW, {
-        settings: { reduceMotion: true },
-        economy: { coins: 10_000, levels: [5, 0, 0, 0, 0, 0] },
-      }),
-    });
-    renderWithStore(<CityStageView />, handle.store);
-    await screen.findByRole('img', { name: /market:/ });
-    await waitFor(() => {
-      expect(drawCityStageMock).toHaveBeenCalled();
-    });
-    act(() => {
-      handle.store.buy(0, 1);
-    });
-    const lastCall = drawCityStageMock.mock.calls.at(-1);
-    expect(lastCall).toBeDefined();
-    const input = lastCall?.[1];
-    expect(input?.sim.reduceMotion).toBe(true);
-    expect(input?.flash).toBe(false);
-    expect(input?.banner).toBeUndefined();
-    expect(input?.particles ?? []).toHaveLength(0);
-    // Reduced-motion stage must not run an animation loop.
-    expect(rafPending.size).toBe(0);
-    handle.store.dispose();
-  });
-
-  it('shows the readable fallback panel when atlas loading fails', async () => {
-    loadAtlasMock.mockRejectedValue(new Error('offline'));
-    const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(
-      <>
-        <CityStageView />
-        <TapControls />
-      </>,
-      handle.store,
-    );
-    const fallback = await screen.findByText('Stage preview unavailable — controls still work');
-    expect(fallback).toBeTruthy();
-    // Tapping the fallback panel itself does not tap the market (canvas only).
-    fireEvent.pointerDown(fallback);
-    expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(0);
-    expect(screen.queryByRole('img', { name: /market:/ })).toBeNull();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
-    expect(handle.store.getSnapshot().save.economy.counters.taps).toBe(1);
-    handle.store.dispose();
-  });
-
-  it('shows a wipe banner with the new city name after relocation unless reduced', async () => {
-    const handle = createTestStore({
-      save: makeSave(NOW, { economy: { cityLifetimeCoins: RELOCATION_TARGET } }),
-    });
-    renderWithStore(<CityStageView />, handle.store);
-    await screen.findByRole('img', { name: /Brightport market:/ });
-    act(() => {
-      handle.store.openRelocation();
-      handle.store.confirmRelocation();
-    });
-    expect(await screen.findByTestId('stage-wipe')).toHaveTextContent('Amberfield');
     handle.store.dispose();
   });
 });

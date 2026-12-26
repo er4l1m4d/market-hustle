@@ -1,7 +1,9 @@
 /**
- * Canvas city stage: integer 2x/3x scaling from the container width, real
- * rAF customer animation (paused while hidden), purchase flashes, relocation
- * wipe/banner, pay particles, and a readable fallback when art fails to load.
+ * Full-viewport canvas city backdrop: integer 2x/3x scaling from the viewport,
+ * city-atlas parallax backgrounds, real rAF customer animation (paused while
+ * hidden, reduced motion, or a Sprint round is playing), purchase flashes,
+ * relocation wipe/banner, pay particles, and a readable fallback when art
+ * fails to load.
  */
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -12,10 +14,10 @@ import {
   type CustomersMeta,
 } from '../art/atlas';
 import {
-  drawCityStage,
+  drawBackdrop,
+  fitBackdrop,
   heroTierFromLevels,
-  STAGE_HEIGHT,
-  STAGE_WIDTH,
+  type BackdropLayout,
   type CityStageInput,
   type StageParticle,
 } from '../art/cityStage';
@@ -24,7 +26,7 @@ import { CITY_DEFS } from '../game/config';
 import { resolveCity } from '../game/relocation';
 import { useGameEvents, useGameSelector, useGameStore } from '../store/useGame';
 
-export interface CityStageViewProps {
+export interface CityBackdropProps {
   mode?: 'main' | 'sprint';
 }
 
@@ -34,14 +36,35 @@ interface LoadedAssets {
   meta: CustomersMeta;
 }
 
-const WIDE_BREAKPOINT = 540;
+interface ViewportSize {
+  width: number;
+  height: number;
+}
 
-export function CityStageView({ mode = 'main' }: CityStageViewProps) {
+const FLASH_MS = 600;
+const BANNER_MS = 1800;
+const WIPE_TEXT_MS = 900;
+const PARTICLE_LIFE_MS = 600;
+/** city_wipe animates at 10 fps over 6 frames (100 ms per frame). */
+const WIPE_FRAME_MS = 100;
+const WIPE_FRAMES = 6;
+
+function readViewport(): ViewportSize {
+  return { width: window.innerWidth, height: window.innerHeight };
+}
+
+function wipeFrame(elapsedMs: number): number {
+  const raw = Math.floor(Math.max(0, elapsedMs) / WIPE_FRAME_MS) % WIPE_FRAMES;
+  return raw < 0 ? raw + WIPE_FRAMES : raw;
+}
+
+export function CityBackdrop({ mode = 'main' }: CityBackdropProps) {
   const store = useGameStore();
   const save = useGameSelector((snapshot) => snapshot.save);
   const runtimeVisible = useGameSelector((snapshot) => snapshot.runtime.visible);
   const sprint = useGameSelector((snapshot) => snapshot.runtime.sprint);
   const reduceMotion = save.settings.reduceMotion;
+  const paused = sprint?.phase === 'playing';
 
   const city = resolveCity(save.economy.relocationCount);
   const cityDef = CITY_DEFS[city.cityIndex] ?? CITY_DEFS[0];
@@ -54,14 +77,14 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
       ? `${city.name} Sprint market: ${heroName} level ${String(hero.level)} (temporary Sprint store)`
       : `${city.name} market: ${heroName} level ${String(hero.level)}`;
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [scale, setScale] = useState<2 | 3>(2);
+  const [viewport, setViewport] = useState<ViewportSize>(readViewport);
   const [assets, setAssets] = useState<LoadedAssets | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [wipeText, setWipeText] = useState<string | null>(null);
+  const layout = fitBackdrop(viewport.width, viewport.height);
 
-  // Asset promises are memoized per mounted stage (common/meta survive a
+  // Asset promises are memoized per mounted backdrop (common/meta survive a
   // city change); loadAtlas itself caches resolved atlases.
   const promiseCacheRef = useRef<Map<string, Promise<unknown>>>(new Map());
 
@@ -69,7 +92,10 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
   const particlesRef = useRef<StageParticle[]>([]);
   const flashUntilRef = useRef(0);
   const bannerRef = useRef<{ text: string; until: number } | null>(null);
+  const wipeTextRef = useRef<string | null>(null);
+  const wipeStartRef = useRef<number | null>(null);
   const assetsRef = useRef<LoadedAssets | null>(null);
+  const layoutRef = useRef<BackdropLayout>(layout);
   const stateRef = useRef({
     cityIndex: city.cityIndex,
     heroTier: hero.tier,
@@ -77,9 +103,9 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
     businessId: heroBusinessId,
     heroLevel: hero.level,
     reduceMotion,
-    scale,
   });
   useEffect(() => {
+    layoutRef.current = layout;
     stateRef.current = {
       cityIndex: city.cityIndex,
       heroTier: hero.tier,
@@ -87,34 +113,20 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
       businessId: heroBusinessId,
       heroLevel: hero.level,
       reduceMotion,
-      scale,
     };
   });
 
-  // --- Container measurement: integer scale only. -------------------------
+  // --- Viewport tracking. ---------------------------------------------------
   useEffect(() => {
-    const container = containerRef.current;
-    if (container === null) return;
-    const applyWidth = (width: number): void => {
-      setScale(width >= WIDE_BREAKPOINT ? 3 : 2);
+    const update = (): void => {
+      setViewport(readViewport());
     };
-    applyWidth(container.clientWidth);
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (entry !== undefined) applyWidth(entry.contentRect.width);
-      });
-      observer.observe(container);
-      return () => {
-        observer.disconnect();
-      };
-    }
-    const onResize = (): void => {
-      applyWidth(container.clientWidth);
-    };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', update);
+    const visualViewport = window.visualViewport;
+    visualViewport?.addEventListener('resize', update);
     return () => {
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', update);
+      visualViewport?.removeEventListener('resize', update);
     };
   }, []);
 
@@ -127,7 +139,7 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
       if (existing !== undefined) return existing as Promise<T>;
       const pending = load();
       cache.set(key, pending);
-      // A rejection must not poison later mounts of this stage instance.
+      // A rejection must not poison later mounts of this backdrop instance.
       pending.catch(() => {
         if (cache.get(key) === pending) cache.delete(key);
       });
@@ -162,12 +174,15 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
     const reduced = stateRef.current.reduceMotion;
     if (event.type === 'purchase') {
       if (event.sprint !== (mode === 'sprint')) return;
-      if (!reduced) flashUntilRef.current = performance.now() + 300;
+      if (!reduced) flashUntilRef.current = performance.now() + FLASH_MS;
     } else if (event.type === 'unlock') {
       if (mode !== 'main') return;
-      if (!reduced) flashUntilRef.current = performance.now() + 300;
+      if (!reduced) flashUntilRef.current = performance.now() + FLASH_MS;
     } else if (event.type === 'relocation' && mode === 'main' && !reduced) {
-      bannerRef.current = { text: event.toCity, until: performance.now() + 1800 };
+      const now = performance.now();
+      bannerRef.current = { text: event.toCity, until: now + BANNER_MS };
+      wipeStartRef.current = now;
+      wipeTextRef.current = event.toCity;
       setWipeText(event.toCity);
     }
   });
@@ -175,8 +190,10 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
   useEffect(() => {
     if (wipeText === null) return;
     const timer = setTimeout(() => {
+      wipeTextRef.current = null;
+      wipeStartRef.current = null;
       setWipeText(null);
-    }, 900);
+    }, WIPE_TEXT_MS);
     return () => {
       clearTimeout(timer);
     };
@@ -223,7 +240,7 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
           y: particle.y - deltaMs * 0.03,
           age: particle.age + deltaMs,
         }))
-        .filter((particle) => particle.age < 600);
+        .filter((particle) => particle.age < PARTICLE_LIFE_MS);
     }
 
     const flash = !current.reduceMotion && timestamp < flashUntilRef.current;
@@ -233,13 +250,19 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
       timestamp < bannerRef.current.until
         ? {
             text: bannerRef.current.text,
-            alpha: Math.max(0, Math.min(1, (bannerRef.current.until - timestamp) / 1800)),
+            alpha: Math.max(0, Math.min(1, (bannerRef.current.until - timestamp) / BANNER_MS)),
           }
+        : undefined;
+    const wipeStart = wipeStartRef.current;
+    const wipe =
+      !current.reduceMotion && wipeTextRef.current !== null && wipeStart !== null
+        ? { frame: wipeFrame(timestamp - wipeStart) }
         : undefined;
 
     context.imageSmoothingEnabled = false;
     if (typeof context.setTransform === 'function') {
-      context.setTransform(current.scale, 0, 0, current.scale, 0, 0);
+      const ratio = window.devicePixelRatio || 1;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
     const input: CityStageInput = {
       common: loaded.common,
@@ -251,11 +274,12 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
       sim,
       ...(banner !== undefined ? { banner } : {}),
       ...(current.reduceMotion ? {} : { particles: particlesRef.current }),
+      ...(wipe !== undefined ? { wipe } : {}),
     };
-    drawCityStage(context, input);
+    drawBackdrop(context, input, layoutRef.current);
   };
 
-  // --- Animation loop (or one static reduced-motion frame). ------------------
+  // --- Animation loop (or one static reduced-motion/paused frame). -----------
   useEffect(() => {
     if (assets === null) return;
     const isHidden = (): boolean =>
@@ -271,7 +295,7 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
       rafId = requestAnimationFrame(loop);
     };
     const start = (): void => {
-      if (running || reduceMotion || isHidden()) return;
+      if (running || reduceMotion || paused || isHidden()) return;
       running = true;
       lastTimestamp = null;
       rafId = requestAnimationFrame(loop);
@@ -290,11 +314,11 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
         start();
       }
     };
-    // Registered regardless of the initial hidden state so a stage mounted
+    // Registered regardless of the initial hidden state so a backdrop mounted
     // while hidden still starts animating when the document becomes visible.
     document.addEventListener('visibilitychange', onVisibility);
 
-    if (reduceMotion) {
+    if (reduceMotion || paused) {
       drawFrame(performance.now(), 0);
     } else {
       start();
@@ -305,10 +329,21 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
     };
     // drawFrame reads all mutable state through refs, so the loop is keyed
     // only by the inputs that must restart it.
-  }, [assets, reduceMotion, runtimeVisible, scale, hero.tier, hero.level, city.cityIndex]);
+  }, [
+    assets,
+    reduceMotion,
+    paused,
+    runtimeVisible,
+    viewport.width,
+    viewport.height,
+    mode,
+    hero.tier,
+    hero.level,
+    city.cityIndex,
+  ]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>): void => {
-    // Only direct canvas taps count (margins/fallback panel/backgrounds do not).
+    // Only direct canvas taps count (content layered above handles its own).
     if (event.target !== event.currentTarget) return;
     const target = event.target;
     if (target instanceof Element && target.closest('button, a, input, select, textarea')) {
@@ -321,44 +356,38 @@ export function CityStageView({ mode = 'main' }: CityStageViewProps) {
     }
   };
 
+  const dpr = window.devicePixelRatio || 1;
+
   return (
-    <div ref={containerRef} className="stage-wrap w-full px-0" data-testid="stage-container">
-      <div className="relative mx-auto w-full" style={{ height: STAGE_HEIGHT * scale }}>
-        {loadFailed ? (
-          <div
-            role="note"
-            className="pixel-frame flex h-full items-center justify-center p-4 text-center font-bold"
-          >
-            Stage preview unavailable — controls still work
-          </div>
-        ) : assets !== null ? (
-          <canvas
-            ref={canvasRef}
-            width={STAGE_WIDTH * scale}
-            height={STAGE_HEIGHT * scale}
-            role="img"
-            aria-label={stageLabel}
-            onPointerDown={handlePointerDown}
-            className="pixelated mx-auto block"
-            style={{
-              width: STAGE_WIDTH * scale,
-              height: STAGE_HEIGHT * scale,
-              imageRendering: 'pixelated',
-              flex: 'none',
-            }}
-          />
-        ) : (
-          <div className="pixel-frame h-full w-full" aria-hidden="true" />
-        )}
-        {wipeText !== null && !reduceMotion ? (
-          <div
-            data-testid="stage-wipe"
-            className="stage-wipe pointer-events-none absolute inset-x-0 top-3 flex justify-center"
-          >
-            <span className="pixel-frame bg-gold px-4 py-2 text-lg font-extrabold">{wipeText}</span>
-          </div>
-        ) : null}
-      </div>
-    </div>
+    <>
+      {loadFailed ? (
+        <div
+          role="note"
+          className="city-backdrop-fallback fixed inset-0 z-0 flex items-center justify-center bg-paper p-4 text-center font-bold"
+        >
+          Stage preview unavailable — controls still work
+        </div>
+      ) : assets !== null ? (
+        <canvas
+          ref={canvasRef}
+          data-testid="stage-container"
+          width={Math.round(viewport.width * dpr)}
+          height={Math.round(viewport.height * dpr)}
+          role="img"
+          aria-label={stageLabel}
+          onPointerDown={handlePointerDown}
+          className="city-backdrop pixelated fixed inset-0 z-0 block h-full w-full"
+          style={{ imageRendering: 'pixelated' }}
+        />
+      ) : null}
+      {wipeText !== null && !reduceMotion ? (
+        <div
+          data-testid="stage-wipe"
+          className="stage-wipe pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center"
+        >
+          <span className="pixel-frame bg-gold px-4 py-2 text-lg font-extrabold">{wipeText}</span>
+        </div>
+      ) : null}
+    </>
   );
 }
