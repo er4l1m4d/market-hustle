@@ -10,7 +10,7 @@ import { useAtlas, type AtlasName } from './atlas';
 export interface SpriteIconProps {
   name: string;
   atlas?: AtlasName;
-  scale?: 2 | 3;
+  scale?: 1 | 2 | 3;
   frame?: number;
   className?: string;
 }

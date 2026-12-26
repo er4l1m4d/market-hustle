@@ -15,6 +15,10 @@ import { useGameSelector, useGameStore } from '../store/useGame';
 import { CityBackdrop } from './CityBackdrop';
 import { Hud } from './Hud';
 import { Onboarding } from './Onboarding';
+import { PixelText } from './PixelText';
+import { SpriteIcon } from './kit/SpriteIcon';
+import { SpritePanel } from './kit/SpritePanel';
+import { SpriteTabs, type SpriteTabItem } from './kit/SpriteTabs';
 import { SprintMode } from './SprintMode';
 import { RelocationBar } from './RelocationBar';
 import { TapControls } from './TapControls';
@@ -46,53 +50,13 @@ const NON_INTERACTIVE_BLOCK =
   'button, a, input, select, textarea, summary, [role="button"], [role="tab"], [role="menuitem"], [contenteditable]';
 const EDITABLE_BLOCK = 'input, textarea, select, [contenteditable]';
 
-function TabIcon({ tab }: { tab: TabId }) {
-  const common = {
-    width: 20,
-    height: 20,
-    viewBox: '0 0 20 20',
-    'aria-hidden': true,
-    focusable: false,
-  } as const;
-  switch (tab) {
-    case 'upgrades':
-      return (
-        <svg {...common}>
-          <path d="M10 2 L18 8 V18 H13 V12 H7 V18 H2 V8 Z" fill="currentColor" />
-        </svg>
-      );
-    case 'daily':
-      return (
-        <svg {...common}>
-          <rect x="3" y="4" width="14" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="M3 9 H17 M8 2 V6 M13 2 V6" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      );
-    case 'sprint':
-      return (
-        <svg {...common}>
-          <path d="M11 1 L4 11 H9 L8 19 L16 8 H11 Z" fill="currentColor" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'crew':
-      return (
-        <svg {...common}>
-          <circle cx="7" cy="8" r="3" fill="currentColor" />
-          <circle cx="14" cy="8" r="3" fill="currentColor" />
-          <path d="M2 18 C2 13 12 13 12 18" fill="currentColor" />
-          <path d="M11 18 C11 14 18 14 18 18" fill="currentColor" />
-        </svg>
-      );
-    case 'more':
-      return (
-        <svg {...common}>
-          <circle cx="4" cy="10" r="2" fill="currentColor" />
-          <circle cx="10" cy="10" r="2" fill="currentColor" />
-          <circle cx="16" cy="10" r="2" fill="currentColor" />
-        </svg>
-      );
-  }
-}
+const TAB_ICONS: Record<TabId, { on: string; off: string }> = {
+  upgrades: { on: 'tab_business', off: 'tab_business_off' },
+  daily: { on: 'tab_goals', off: 'tab_goals_off' },
+  sprint: { on: 'tab_ranks', off: 'tab_ranks_off' },
+  crew: { on: 'tab_staff', off: 'tab_staff_off' },
+  more: { on: 'tab_wallet', off: 'tab_wallet_off' },
+};
 
 export function AppShell({ adProvider = null }: AppShellProps) {
   const store = useGameStore();
@@ -182,6 +146,18 @@ export function AppShell({ adProvider = null }: AppShellProps) {
     return 0;
   };
 
+  const tabItems: SpriteTabItem<TabId>[] = TAB_IDS.map((id) => {
+    const label = TAB_LABELS[id];
+    const badge = badgeFor(id);
+    return {
+      id,
+      label: <PixelText text={label.toUpperCase()} size={1} color="cream" label={label} />,
+      iconOn: TAB_ICONS[id].on,
+      iconOff: TAB_ICONS[id].off,
+      ...(badge > 0 ? { badge } : {}),
+    };
+  });
+
   return (
     <div
       data-testid="app-shell"
@@ -190,18 +166,24 @@ export function AppShell({ adProvider = null }: AppShellProps) {
       <CityBackdrop mode={sprint !== null ? 'sprint' : 'main'} />
 
       {storageBanner === 'storage-unavailable' ? (
-        <div
-          role="alert"
-          className="storage-banner sticky top-0 z-[80] border-b-[3px] border-ink bg-brick px-3 py-2 text-center font-bold text-paper"
-        >
-          Storage unavailable — progress won’t be saved this session
+        <div role="alert" className="storage-banner sticky top-0 z-[80] px-2 py-2">
+          <SpritePanel
+            padded={false}
+            className="mx-auto flex max-w-3xl items-center justify-center gap-2 px-3 py-2 text-center font-bold"
+          >
+            <SpriteIcon name="toast_warn" scale={2} />
+            <span>Storage unavailable — progress won’t be saved this session</span>
+          </SpritePanel>
         </div>
       ) : storageBanner === 'corrupt-reset' ? (
-        <div
-          role="status"
-          className="storage-banner sticky top-0 z-[80] border-b-[3px] border-ink bg-gold px-3 py-2 text-center font-bold text-ink"
-        >
-          Save was damaged — started fresh
+        <div role="status" className="storage-banner sticky top-0 z-[80] px-2 py-2">
+          <SpritePanel
+            padded={false}
+            className="mx-auto flex max-w-3xl items-center justify-center gap-2 px-3 py-2 text-center font-bold"
+          >
+            <SpriteIcon name="toast_warn" scale={2} />
+            <span>Save was damaged — started fresh</span>
+          </SpritePanel>
         </div>
       ) : null}
 
@@ -245,48 +227,21 @@ export function AppShell({ adProvider = null }: AppShellProps) {
             </main>
           </div>
 
-          <nav
-            role="tablist"
-            aria-label="Game sections"
-            className="tabbar fixed inset-x-0 bottom-0 z-10 flex border-t-[3px] border-ink bg-paper lg:sticky lg:bottom-auto lg:z-20"
+          <SpriteTabs
+            items={tabItems}
+            value={tab}
+            onChange={(id) => {
+              store.setTab(id);
+            }}
+            ariaLabel="Game sections"
+            className="tabbar fixed inset-x-0 bottom-0 z-10 flex bg-transparent lg:sticky lg:bottom-auto lg:z-20"
+            idPrefix="tab"
+            panelId={(id) => `panel-${id}`}
+            tabRef={(id, el) => {
+              tabButtonRefs.current.set(id, el);
+            }}
             onKeyDown={handleTablistKeyDown}
-          >
-            {TAB_IDS.map((id) => {
-              const badge = badgeFor(id);
-              const selected = tab === id;
-              return (
-                <button
-                  key={id}
-                  ref={(el) => {
-                    tabButtonRefs.current.set(id, el);
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`tab-${id}`}
-                  aria-selected={selected}
-                  aria-controls={selected ? `panel-${id}` : undefined}
-                  tabIndex={selected ? 0 : -1}
-                  className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs font-bold sm:text-sm ${
-                    selected ? 'bg-gold' : 'bg-paper'
-                  }`}
-                  onClick={() => {
-                    store.setTab(id);
-                  }}
-                >
-                  <TabIcon tab={id} />
-                  <span>{TAB_LABELS[id]}</span>
-                  {badge > 0 ? (
-                    <span
-                      aria-label={`${String(badge)} claimable`}
-                      className="num absolute right-1 top-1 flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full border-2 border-ink bg-brick px-1 text-[11px] font-extrabold text-paper"
-                    >
-                      {badge}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </nav>
+          />
         </>
       )}
 

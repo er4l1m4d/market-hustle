@@ -177,6 +177,7 @@ button:disabled {
 
   .tabbar {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    background-color: transparent;
   }
 
   /* Full-viewport backdrop canvas sits behind all game UI layers. */

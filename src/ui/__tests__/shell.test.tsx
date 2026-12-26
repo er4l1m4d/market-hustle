@@ -23,6 +23,7 @@ import {
 } from '../../test/fixtures';
 import { AppShell } from '../AppShell';
 import { Hud } from '../Hud';
+import { clearAtlasHookCache } from '../kit/atlas';
 import { RelocationBar } from '../RelocationBar';
 import { TapControls } from '../TapControls';
 
@@ -62,6 +63,12 @@ const COMMON_ATLAS: Atlas = (() => {
   const names = [
     'bg_sky', 'bg_skyline', 'bg_midground', 'bg_ground', 'tap_burst', 'banner_welcome',
     'coin', 'cust_van', 'cust_bubble',
+    'panel_9slice', 'modal_9slice', 'toast_9slice', 'toast_warn', 'toast_ok',
+    'button_normal', 'button_pressed', 'button_disabled', 'button_glow',
+    'tab_bg_on', 'tab_bg_off',
+    'tab_business', 'tab_business_off', 'tab_goals', 'tab_goals_off',
+    'tab_ranks', 'tab_ranks_off', 'tab_staff', 'tab_staff_off', 'tab_wallet', 'tab_wallet_off',
+    'rp', 'icon_wallet', 'boost_x2', 'boost_hours', 'icon_crew', 'trophy', 'chest_closed',
     ...FONT_CHARS.split('').map((c) => `font_${c}`),
     'font_comma', 'font_dot', 'font_plus', 'font_colon',
     ...['a', 'b', 'c'].flatMap((look) => [`cust_${look}_walk`, `cust_${look}_stand`]),
@@ -70,8 +77,18 @@ const COMMON_ATLAS: Atlas = (() => {
   const atlas = buildAtlas(names);
   // Background layers cover the logical stage; idle frames animate.
   for (const layer of ['bg_sky', 'bg_skyline', 'bg_midground', 'bg_ground']) {
-    atlas.sprites[layer] = sprite(layer, 180, 208);
+    atlas.sprites[layer] = sprite(layer, 180, 320);
   }
+  atlas.sprites['panel_9slice'] = sprite('panel_9slice', 24, 24);
+  atlas.sprites['modal_9slice'] = sprite('modal_9slice', 32, 32);
+  atlas.sprites['toast_9slice'] = sprite('toast_9slice', 24, 24);
+  atlas.sprites['button_normal'] = sprite('button_normal', 48, 16);
+  atlas.sprites['button_pressed'] = sprite('button_pressed', 48, 16);
+  atlas.sprites['button_disabled'] = sprite('button_disabled', 48, 16);
+  atlas.sprites['button_glow'] = sprite('button_glow', 48, 16);
+  atlas.sprites['tab_bg_on'] = sprite('tab_bg_on', 32, 24);
+  atlas.sprites['tab_bg_off'] = sprite('tab_bg_off', 32, 24);
+  atlas.sprites['boost_hours'] = sprite('boost_hours', 40, 16, 4, 0);
   atlas.sprites['tap_burst'] = sprite('tap_burst', 8, 8, 2, 6);
   atlas.sprites['banner_welcome'] = sprite('banner_welcome', 64, 16);
   return atlas;
@@ -140,6 +157,7 @@ let fakeCtx: FakeContext;
 let rafSeq = 0;
 
 beforeEach(() => {
+  clearAtlasHookCache();
   fakeCtx = makeFakeContext();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeCtx.ctx);
   rafSeq = 0;
@@ -398,7 +416,7 @@ describe('AppShell tabs and keyboard', () => {
     normal.store.dispose();
   });
 
-  it('has a desktop grid container and a mobile bottom tablist', async () => {
+  it('has a desktop grid container and a mobile bottom tablist skinned with sprite tabs', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     await renderShell(handle);
     expect(screen.getByTestId('app-grid').className).toContain('lg:grid-cols');
@@ -408,16 +426,31 @@ describe('AppShell tabs and keyboard', () => {
     expect(tablist.className).not.toContain('z-[70]');
     expect(tablist.className).toContain('sticky');
     expect(tablist.className).toContain('bottom-0');
-    expect(screen.getAllByRole('tab')).toHaveLength(5);
-    for (const tab of screen.getAllByRole('tab')) {
+    expect(tablist.className).toContain('tabbar');
+    expect(tablist.className).toContain('bg-transparent');
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs).toHaveLength(5);
+    for (const tab of tabs) {
       expect(tab.className).toContain('min-h-[44px]');
     }
+    const upgradesTab = screen.getByRole('tab', { name: 'Upgrades' });
+    const dailyTab = screen.getByRole('tab', { name: 'Daily' });
+    expect(upgradesTab).toHaveAttribute('id', 'tab-upgrades');
+    expect(upgradesTab).toHaveAttribute('tabindex', '0');
+    expect(upgradesTab).toHaveAttribute('aria-selected', 'true');
+    expect(dailyTab).toHaveAttribute('id', 'tab-daily');
+    expect(dailyTab).toHaveAttribute('tabindex', '-1');
+    expect(dailyTab).toHaveAttribute('aria-selected', 'false');
+    await waitFor(() => {
+      expect(upgradesTab.querySelector('canvas[data-sprite="tab_business"]')).not.toBeNull();
+      expect(dailyTab.querySelector('canvas[data-sprite="tab_goals_off"]')).not.toBeNull();
+    });
     handle.store.dispose();
   });
 });
 
 describe('AppShell storage banners and toasts', () => {
-  it('renders the corrupt-reset status banner above an open modal', () => {
+  it('renders the corrupt-reset status banner above an open modal', async () => {
     const handle = createTestStore({ seedRaw: '{not-json' });
     renderWithStore(<AppShell />, handle.store);
     // The store also toasts the same text, so select the banner by its hook class.
@@ -426,12 +459,17 @@ describe('AppShell storage banners and toasts', () => {
     expect(banner).toHaveTextContent('Save was damaged — started fresh');
     // In-flow sticky banner: occupies layout so it never covers the HUD.
     expect(banner).toHaveClass('sticky');
+    expect(banner).toHaveClass('top-0');
     expect(banner).not.toHaveClass('fixed');
+    expect(banner?.querySelector('.sprite-panel')).not.toBeNull();
     expect(screen.getByRole('dialog')).toBeTruthy();
+    await waitFor(() => {
+      expect(banner?.querySelector('canvas[data-sprite="toast_warn"]')).not.toBeNull();
+    });
     handle.store.dispose();
   });
 
-  it('renders the storage-unavailable alert banner', () => {
+  it('renders the storage-unavailable alert banner', async () => {
     const storage: SaveStorage = {
       load: (_now, makeFresh) => ({ save: makeFresh(), notice: 'storage-unavailable' }),
       save: () => false,
@@ -442,7 +480,11 @@ describe('AppShell storage banners and toasts', () => {
     expect(banner).toHaveTextContent('Storage unavailable — progress won’t be saved this session');
     expect(banner).toHaveClass('storage-banner');
     expect(banner).toHaveClass('sticky');
+    expect(banner).toHaveClass('top-0');
     expect(banner).not.toHaveClass('fixed');
+    await waitFor(() => {
+      expect(banner.querySelector('canvas[data-sprite="toast_warn"]')).not.toBeNull();
+    });
     handle.store.dispose();
   });
 
@@ -488,11 +530,22 @@ describe('Hud', () => {
     expect(screen.getByRole('heading', { name: 'Brightport — City 1' })).toBeTruthy();
     expect(screen.getByRole('img', { name: '1,234.5 coins' })).toBeTruthy();
     expect(screen.getByText('Coins', { exact: true })).toBeTruthy();
+    expect(screen.getByLabelText('0 coins per second')).toBeTruthy();
+    expect(screen.getByLabelText('17 Preview RP, preview only')).toBeTruthy();
     expect(screen.getByText(/×2 Boost/)).toBeTruthy();
     expect(screen.getByText(/Preview RP/)).toBeTruthy();
     expect(screen.getByText('17')).toBeTruthy();
+    await waitFor(() => {
+      expect(document.querySelector('canvas[data-sprite="coin"]')).not.toBeNull();
+      expect(document.querySelector('canvas[data-sprite="rp"]')).not.toBeNull();
+      expect(document.querySelector('canvas[data-sprite="icon_wallet"]')).not.toBeNull();
+      const boost = screen.getByTestId('boost-indicator');
+      expect(boost.querySelector('canvas[data-sprite="boost_x2"]')).not.toBeNull();
+      expect(boost.querySelector('canvas[data-sprite="boost_hours"]')).not.toBeNull();
+    });
 
     const sfx = screen.getByRole('button', { name: 'Sound effects' });
+    expect(sfx).toHaveClass('sprite-button');
     expect(sfx).toHaveAttribute('aria-pressed', 'true');
     const user = userEvent.setup();
     await user.click(sfx);
@@ -500,12 +553,40 @@ describe('Hud', () => {
     expect(sfx).toHaveAttribute('aria-pressed', 'false');
 
     const music = screen.getByRole('button', { name: 'Music' });
+    expect(music).toHaveClass('sprite-button');
     expect(music).toHaveAttribute('aria-pressed', 'true');
     await user.click(music);
     expect(handle.store.getSnapshot().save.settings.music).toBe(false);
 
-    await user.click(screen.getByRole('button', { name: 'How to Play' }));
+    const howTo = screen.getByRole('button', { name: 'How to Play' });
+    expect(howTo).toHaveClass('sprite-button');
+    await user.click(howTo);
     expect(handle.store.getSnapshot().runtime.modal).toEqual({ kind: 'onboarding', replay: true });
+    handle.store.dispose();
+  });
+
+  it('omits the boost indicator when no boost is active', () => {
+    const handle = createTestStore({ save: makeSave(NOW) });
+    renderWithStore(<Hud />, handle.store);
+    expect(screen.queryByTestId('boost-indicator')).toBeNull();
+    expect(document.querySelector('canvas[data-sprite="boost_x2"]')).toBeNull();
+    expect(document.querySelector('canvas[data-sprite="boost_hours"]')).toBeNull();
+    handle.store.dispose();
+  });
+
+  it('picks the boost_hours frame from the remaining boost time', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { boost: { remainingMs: 2 * 3_600_000 + 60_000 } }),
+    });
+    renderWithStore(<Hud />, handle.store);
+    await waitFor(() => {
+      expect(document.querySelector('canvas[data-sprite="boost_hours"]')).not.toBeNull();
+      // 2h 1m remaining -> ceil(2.016) - 1 = 2. Mock atlas places boost_hours
+      // at x=0 w=40, so frame 2 starts at sx=80.
+      expect(
+        fakeCtx.drawImageCalls.some((args) => args[1] === 80 && args[3] === 40 && args[4] === 16),
+      ).toBe(true);
+    });
     handle.store.dispose();
   });
 });

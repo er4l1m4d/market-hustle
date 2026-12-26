@@ -50,7 +50,10 @@ beforeEach(() => {
     globalCompositeOperation: 'source-over',
     drawImage: () => undefined,
     fillRect: () => undefined,
+    clearRect: () => undefined,
     setTransform: () => undefined,
+    save: () => undefined,
+    restore: () => undefined,
   } as unknown as CanvasRenderingContext2D);
 });
 

@@ -9,6 +9,14 @@ import { resolveCity } from '../game/relocation';
 import { rpBalance } from '../game/rp';
 import { useGameSelector, useGameStore } from '../store/useGame';
 import { PixelText } from './PixelText';
+import { SpriteButton } from './kit/SpriteButton';
+import { SpriteIcon } from './kit/SpriteIcon';
+import { SpritePanel } from './kit/SpritePanel';
+
+/** `boost_hours` has 4 frames (one per remaining full hour above the first). */
+function boostHoursFrame(remainingMs: number): number {
+  return Math.min(3, Math.max(0, Math.ceil(remainingMs / 3_600_000) - 1));
+}
 
 export function Hud() {
   const store = useGameStore();
@@ -22,44 +30,57 @@ export function Hud() {
   const { sfx, music } = save.settings;
 
   return (
-    <header className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 sm:px-4">
-      <h1 className="m-0 flex items-center gap-2 text-xl">
-        <PixelText
-          text={city.name.toUpperCase()}
-          size={2}
-          label={`${city.name} — City ${String(save.economy.relocationCount + 1)}`}
-        />
-        <span className="num text-sm font-bold" aria-hidden="true">
-          City {save.economy.relocationCount + 1}
-        </span>
-      </h1>
+    <header className="relative z-10 flex flex-wrap items-center gap-2 px-3 py-2 sm:px-4">
+      <SpritePanel padded={false} className="flex items-center gap-2 px-3 py-1.5">
+        <h1 className="m-0 flex items-center gap-2 text-xl">
+          <PixelText
+            text={city.name.toUpperCase()}
+            size={2}
+            color="cream"
+            label={`${city.name} — City ${String(save.economy.relocationCount + 1)}`}
+          />
+          <span className="num text-sm font-bold" aria-hidden="true">
+            City {save.economy.relocationCount + 1}
+          </span>
+        </h1>
+      </SpritePanel>
 
-      <div className="flex items-center gap-2">
+      <SpritePanel padded={false} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
+        <SpriteIcon name="coin" />
         <span className="text-sm font-bold uppercase tracking-wide">Coins</span>
-        <PixelText text={formatCompact(coins)} size={2} color="gold" label={`${formatFull(coins)} coins`} />
+        <PixelText
+          text={formatCompact(coins)}
+          size={2}
+          color="gold"
+          label={`${formatFull(coins)} coins`}
+        />
         <span className="num text-sm" aria-label={`${formatFull(income)} coins per second`}>
           {formatCompact(income)}/s
         </span>
         {boosted ? (
           <span className="chip" data-testid="boost-indicator">
-            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path d="M9 1 L3 9 H7 L6 15 L13 7 H9 Z" fill="#f4b740" stroke="#241d1a" strokeWidth="1.2" strokeLinejoin="round" />
-            </svg>
+            <SpriteIcon name="boost_x2" />
+            <SpriteIcon name="boost_hours" frame={boostHoursFrame(save.boost.remainingMs)} />
             ×2 Boost
           </span>
         ) : null}
-      </div>
+      </SpritePanel>
 
-      <div className="flex items-center gap-2" aria-label={`${String(rp)} Preview RP, preview only`}>
+      <SpritePanel
+        padded={false}
+        className="flex items-center gap-2 px-3 py-1.5"
+        aria-label={`${String(rp)} Preview RP, preview only`}
+      >
+        <SpriteIcon name="rp" />
+        <SpriteIcon name="icon_wallet" />
         <span className="text-sm font-bold">Preview RP</span>
         <span className="num text-sm font-bold">{rp}</span>
         <span className="text-xs font-semibold">(preview only)</span>
-      </div>
+      </SpritePanel>
 
       <div className="ml-auto flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className="btn btn-small"
+        <SpriteButton
+          size="sm"
           aria-label="Sound effects"
           aria-pressed={sfx}
           onClick={() => {
@@ -67,10 +88,9 @@ export function Hud() {
           }}
         >
           Sound effects <span className="num">{sfx ? 'On' : 'Off'}</span>
-        </button>
-        <button
-          type="button"
-          className="btn btn-small"
+        </SpriteButton>
+        <SpriteButton
+          size="sm"
           aria-label="Music"
           aria-pressed={music}
           onClick={() => {
@@ -78,16 +98,15 @@ export function Hud() {
           }}
         >
           Music <span className="num">{music ? 'On' : 'Off'}</span>
-        </button>
-        <button
-          type="button"
-          className="btn btn-small btn-teal"
+        </SpriteButton>
+        <SpriteButton
+          size="sm"
           onClick={() => {
             store.replayOnboarding();
           }}
         >
           How to Play
-        </button>
+        </SpriteButton>
       </div>
     </header>
   );

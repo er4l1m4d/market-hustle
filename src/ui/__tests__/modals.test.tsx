@@ -81,7 +81,10 @@ beforeEach(() => {
     globalCompositeOperation: 'source-over',
     drawImage: () => undefined,
     fillRect: () => undefined,
+    clearRect: () => undefined,
     setTransform: () => undefined,
+    save: () => undefined,
+    restore: () => undefined,
   } as unknown as CanvasRenderingContext2D);
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1);
   vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
