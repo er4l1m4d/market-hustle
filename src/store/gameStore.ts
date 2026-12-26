@@ -1186,6 +1186,7 @@ class ExternalGameStore implements GameStore {
   }
 
   claimSeasonGoal(goalId: SeasonGoalId, now?: number): void {
+    if (this.metaBlocked()) return;
     const at = this.resolveNow(now);
     this.tick(at);
 
@@ -1195,6 +1196,7 @@ class ExternalGameStore implements GameStore {
   }
 
   claimSeasonTier(tierId: SeasonTierId, now?: number): void {
+    if (this.metaBlocked()) return;
     const at = this.resolveNow(now);
     this.tick(at);
 
