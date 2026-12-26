@@ -7,7 +7,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Atlas, AtlasSprite, CustomersMeta } from './art/atlas';
 import { loadAtlas, loadCustomersMeta } from './art/atlas';
-import { drawCityStage } from './art/cityStage';
+import { drawBackdrop } from './art/cityStage';
 import { CITY_DEFS } from './game/config';
 import { createTestStore, makeSave } from './test/fixtures';
 import App from './App';
@@ -19,7 +19,7 @@ vi.mock('./art/atlas', async (importOriginal) => {
 
 vi.mock('./art/cityStage', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./art/cityStage')>();
-  return { ...actual, drawCityStage: vi.fn(actual.drawCityStage) };
+  return { ...actual, drawBackdrop: vi.fn(actual.drawBackdrop) };
 });
 
 // Audio wiring has its own suite; stub the manager here so App tests never
@@ -34,7 +34,7 @@ vi.mock('./audio/audioManager', () => ({
 
 const loadAtlasMock = vi.mocked(loadAtlas);
 const loadCustomersMetaMock = vi.mocked(loadCustomersMeta);
-const drawCityStageMock = vi.mocked(drawCityStage);
+const drawBackdropMock = vi.mocked(drawBackdrop);
 
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
 
@@ -174,7 +174,7 @@ beforeEach(() => {
     Promise.resolve(name === 'common' ? COMMON_ATLAS : CITY_ATLAS),
   );
   loadCustomersMetaMock.mockResolvedValue(META);
-  drawCityStageMock.mockClear();
+  drawBackdropMock.mockClear();
   Object.defineProperty(window, 'Telegram', { configurable: true, value: undefined });
 });
 

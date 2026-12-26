@@ -54,8 +54,7 @@ function readViewport(): ViewportSize {
 }
 
 function wipeFrame(elapsedMs: number): number {
-  const raw = Math.floor(Math.max(0, elapsedMs) / WIPE_FRAME_MS) % WIPE_FRAMES;
-  return raw < 0 ? raw + WIPE_FRAMES : raw;
+  return Math.min(WIPE_FRAMES - 1, Math.floor(Math.max(0, elapsedMs) / WIPE_FRAME_MS));
 }
 
 export function CityBackdrop({ mode = 'main' }: CityBackdropProps) {
@@ -281,7 +280,7 @@ export function CityBackdrop({ mode = 'main' }: CityBackdropProps) {
 
   // --- Animation loop (or one static reduced-motion/paused frame). -----------
   useEffect(() => {
-    if (assets === null) return;
+    if (assets === null || loadFailed) return;
     const isHidden = (): boolean =>
       !runtimeVisible || document.visibilityState === 'hidden';
 
@@ -331,6 +330,7 @@ export function CityBackdrop({ mode = 'main' }: CityBackdropProps) {
     // only by the inputs that must restart it.
   }, [
     assets,
+    loadFailed,
     reduceMotion,
     paused,
     runtimeVisible,
@@ -363,7 +363,7 @@ export function CityBackdrop({ mode = 'main' }: CityBackdropProps) {
       {loadFailed ? (
         <div
           role="note"
-          className="city-backdrop-fallback fixed inset-0 z-0 flex items-center justify-center bg-paper p-4 text-center font-bold"
+          className="fixed inset-0 z-0 flex items-center justify-center bg-paper p-4 text-center font-bold"
         >
           Stage preview unavailable — controls still work
         </div>

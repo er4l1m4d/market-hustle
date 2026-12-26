@@ -455,6 +455,29 @@ describe('CityBackdrop sprint taps and loop', () => {
     handle.store.dispose();
   });
 
+  it('pauses the loop when the store runtime is not visible and resumes when visible', async () => {
+    const handle = createTestStore({ save: makeSave(NOW) });
+    renderWithStore(<CityBackdrop />, handle.store);
+    await screen.findByRole('img', { name: /Brightport market:/ });
+    await waitFor(() => { expect(rafPending.size).toBe(1); });
+
+    act(() => {
+      handle.store.handleVisibilityChange(false, NOW);
+    });
+    expect(handle.store.getSnapshot().runtime.visible).toBe(false);
+    expect(rafPending.size).toBe(0);
+
+    act(() => {
+      handle.store.handleVisibilityChange(true, NOW + 1000);
+    });
+    expect(rafPending.size).toBe(1);
+    act(() => {
+      runFrame(100);
+    });
+    expect(drawBackdropMock).toHaveBeenCalledTimes(1);
+    handle.store.dispose();
+  });
+
   it('does not schedule rAF while a Sprint round is playing and starts once it leaves playing', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     act(() => {
@@ -622,7 +645,7 @@ describe('CityBackdrop reduced motion and event effects', () => {
     renderWithStore(<CityBackdrop />, handle.store);
     const fallback = await screen.findByRole('note');
     expect(fallback).toHaveTextContent('Stage preview unavailable — controls still work');
-    expect(fallback.className).toContain('city-backdrop-fallback');
+    expect(fallback).toHaveClass('fixed', 'inset-0', 'z-0');
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.queryByTestId('stage-container')).toBeNull();
     expect(drawBackdropMock).not.toHaveBeenCalled();
