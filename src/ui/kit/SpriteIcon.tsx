@@ -57,7 +57,7 @@ export function SpriteIcon({
         width={width}
         height={height}
         style={{ width, height, imageRendering: 'pixelated' }}
-        className="block"
+        className="pointer-events-none block"
       />
     </span>
   );

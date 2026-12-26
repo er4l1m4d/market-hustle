@@ -21,7 +21,7 @@ export function drawScaledSprite(
   const sprite = atlas.sprites[name];
   if (!sprite) return false;
   const index = Math.floor(frame);
-  if (index < 0 || index >= Math.max(1, sprite.frames)) return false;
+  if (!Number.isFinite(index) || index < 0 || index >= Math.max(1, sprite.frames)) return false;
 
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(

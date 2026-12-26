@@ -69,7 +69,7 @@ export function SpriteStaffCard({
       data-sprites={sprites}
       width={width}
       height={height}
-      className={className}
+      className={className !== undefined ? `pointer-events-none ${className}` : 'pointer-events-none'}
       style={{ width, height, imageRendering: 'pixelated' }}
     />
   );

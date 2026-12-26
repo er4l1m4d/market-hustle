@@ -194,10 +194,13 @@ describe('SpriteTabs', () => {
     expect(crew.querySelector('[aria-label$="claimable"]')).toBeNull();
   });
 
-  it('keeps the sprite-tab and focus-visible CSS rules', () => {
+  it('keeps the sprite-tab and focus-visible CSS rules with their colours', () => {
     expect(indexCss).toContain(".sprite-tab[aria-selected='true']");
     expect(indexCss).toContain(".sprite-tab[aria-selected='false']");
     expect(indexCss).toContain('.sprite-tab:focus-visible');
+    expect(indexCss).toMatch(/\.sprite-tab\[aria-selected='true'\]\s*\{[^}]*#4267b8/);
+    expect(indexCss).toMatch(/\.sprite-tab\[aria-selected='false'\]\s*\{[^}]*#342c54/);
+    expect(indexCss).toMatch(/\.sprite-tab:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--sprite-cream\)[^}]*outline-offset:\s*-3px/);
   });
 });
 
@@ -271,11 +274,12 @@ describe('SpriteBar progress', () => {
       expect(drawnSprites(requireCanvas(container), atlas)).toContain('bar_fill_blue');
     });
     expect(screen.getByRole('progressbar', { name: 'Blue' })).toHaveAttribute('data-tone', 'blue');
+    recordingContext(requireCanvas(container)).resetCalls();
     rerender(<SpriteBar value={10} max={100} label="Ember" tone="ember" />);
     await waitFor(() => {
       expect(drawnSprites(requireCanvas(container), atlas)).toContain('bar_fill_ember');
     });
-    expect(drawnIn(container, atlas)).not.toContain('bar_fill_green');
+    expect(drawnSprites(requireCanvas(container), atlas)).not.toContain('bar_fill_green');
   });
 
   it('draws the frame but no fill at zero', async () => {
@@ -294,8 +298,8 @@ describe('SpriteBar progress', () => {
 });
 
 describe('SpriteBar frame kinds', () => {
-  function drawCallsFor(atlas: Atlas, container: ParentNode) {
-    return recordingContext(requireCanvas(container)).drawImageCalls.map((call) => ({ ...call, atlas }));
+  function drawCallsFor(container: ParentNode) {
+    return recordingContext(requireCanvas(container)).drawImageCalls;
   }
 
   it('timer draws timer_ring with the frame for the ratio', async () => {
@@ -311,21 +315,21 @@ describe('SpriteBar frame kinds', () => {
     expect(bar).toHaveClass('h-10', 'w-10');
 
     await waitFor(() => {
-      expect(drawCallsFor(atlas, container).some((call) => call.sx === sprite.x + 9 * sprite.w)).toBe(
+      expect(drawCallsFor(container).some((call) => call.sx === sprite.x + 9 * sprite.w)).toBe(
         true,
       );
     });
-    const calls = drawCallsFor(atlas, container);
+    const calls = drawCallsFor(container);
     const frameCall = calls.find((call) => call.sx === sprite.x + 9 * sprite.w);
     expect(frameCall).toMatchObject({ sx: sprite.x + 9 * sprite.w, sy: sprite.y, sw: 24, sh: 24 });
 
     rerender(<SpriteBar kind="timer" value={0} max={100} label="Sprint timer" />);
     await waitFor(() => {
-      expect(drawCallsFor(atlas, container).some((call) => call.sx === sprite.x)).toBe(true);
+      expect(drawCallsFor(container).some((call) => call.sx === sprite.x)).toBe(true);
     });
     rerender(<SpriteBar kind="timer" value={100} max={100} label="Sprint timer" />);
     await waitFor(() => {
-      expect(drawCallsFor(atlas, container).some((call) => call.sx === sprite.x + 12 * sprite.w)).toBe(
+      expect(drawCallsFor(container).some((call) => call.sx === sprite.x + 12 * sprite.w)).toBe(
         true,
       );
     });
@@ -341,13 +345,10 @@ describe('SpriteBar frame kinds', () => {
     expect(bar).toHaveAttribute('data-kind', 'pips');
 
     await waitFor(() => {
-      expect(drawCallsFor(atlas, container).some((call) => call.sx === sprite.x + 2 * sprite.w)).toBe(
+      expect(drawCallsFor(container).some((call) => call.sx === sprite.x + 2 * sprite.w)).toBe(
         true,
       );
     });
-    expect(drawCallsFor(atlas, container).some((call) => call.sx === sprite.x + 2 * sprite.w)).toBe(
-      true,
-    );
   });
 
   it('cap draws cap_meter frames and pulses at full', async () => {
@@ -361,19 +362,27 @@ describe('SpriteBar frame kinds', () => {
     if (!meter || !pulse) throw new Error('cap fixtures missing');
     const { container, rerender } = render(<SpriteBar kind="cap" value={50} max={100} label="Cap" />);
     await waitFor(() => {
-      expect(drawCallsFor(atlas, container).some((call) => call.sx === meter.x + 4 * meter.w)).toBe(
+      expect(drawCallsFor(container).some((call) => call.sx === meter.x + 4 * meter.w)).toBe(
         true,
       );
     });
-    expect(drawCallsFor(atlas, container).some((call) => call.sx >= pulse.x && call.sx < pulse.x + pulse.w * 2)).toBe(
-      false,
-    );
+    expect(
+      drawCallsFor(container).some(
+        (call) =>
+          call.sx === pulse.x && call.sy === pulse.y && call.sw === pulse.w && call.sh === pulse.h,
+      ),
+    ).toBe(false);
 
     rerender(<SpriteBar kind="cap" value={100} max={100} label="Cap" />);
     await waitFor(() => {
-      const calls = drawCallsFor(atlas, container);
+      const calls = drawCallsFor(container);
       expect(calls.some((call) => call.sx === meter.x + 8 * meter.w)).toBe(true);
-      expect(calls.some((call) => call.sx === pulse.x && call.sy === pulse.y)).toBe(true);
+      expect(
+        calls.some(
+          (call) =>
+            call.sx === pulse.x && call.sy === pulse.y && call.sw === pulse.w && call.sh === pulse.h,
+        ),
+      ).toBe(true);
     });
   });
 });
