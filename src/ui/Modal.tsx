@@ -1,6 +1,7 @@
 /**
  * Shared blocking-dialog shell: portal to `document.body`, initial focus,
  * Tab trap, focus restoration on unmount, and an optional close button.
+ * Panel chrome is the kit's `SpriteModal` nine-slice frame.
  *
  * Escape handling deliberately lives in AppShell's global key handler (one
  * window listener must work for portaled dialogs too); this component never
@@ -9,6 +10,8 @@
 
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { SpriteIcon } from './kit/SpriteIcon';
+import { SpriteModal } from './kit/SpriteModal';
 
 export interface ModalProps {
   titleId: string;
@@ -106,17 +109,18 @@ export function Modal({
     .filter(Boolean)
     .join(' ');
   const panelClasses = [
-    'pixel-frame relative w-full overflow-y-auto p-4 pt-12 sm:p-6 sm:pt-12',
+    'relative w-full overflow-y-auto',
     wide ? 'max-w-lg' : 'max-w-md',
     'max-h-[92dvh]',
     panelClassName ?? '',
   ]
     .filter(Boolean)
     .join(' ');
+  const hasClose = dismissible && onClose !== undefined;
 
   return createPortal(
     <div className={overlayClasses} onKeyDown={handleTabTrap}>
-      <div
+      <SpriteModal
         ref={panelRef}
         role="dialog"
         aria-modal="true"
@@ -126,26 +130,23 @@ export function Modal({
         className={panelClasses}
         style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
       >
-        {dismissible && onClose !== undefined ? (
+        {hasClose ? (
           <button
             type="button"
             aria-label={closeLabel ?? 'Close dialog'}
-            className="btn btn-small absolute right-3 top-3 !min-h-[44px] !border-2 px-2"
+            className="absolute right-3 top-3 z-20 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] p-2"
             onClick={onClose}
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-              <path
-                d="M3 3 L13 13 M13 3 L3 13"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            <SpriteIcon name="btn_close" scale={2} />
           </button>
         ) : null}
-        {children}
-        {footer !== undefined ? <div className="mt-4 flex flex-wrap gap-2">{footer}</div> : null}
-      </div>
+        <div className={hasClose ? 'pt-10' : undefined}>
+          {children}
+          {footer !== undefined ? (
+            <div className="mt-4 flex flex-wrap gap-2">{footer}</div>
+          ) : null}
+        </div>
+      </SpriteModal>
     </div>,
     document.body,
   );

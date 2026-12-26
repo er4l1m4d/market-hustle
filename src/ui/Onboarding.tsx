@@ -5,6 +5,7 @@
 
 import { useId, useState } from 'react';
 import { useGameStore } from '../store/useGame';
+import { SpriteButton } from './kit/SpriteButton';
 import { Modal } from './Modal';
 import { PixelText } from './PixelText';
 
@@ -49,19 +50,16 @@ export function Onboarding({ replay }: OnboardingProps) {
         Step {step + 1} of {STEPS.length}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="btn"
+        <SpriteButton
           disabled={step === 0}
           onClick={() => {
             setStep((value) => Math.max(0, value - 1));
           }}
         >
           Back
-        </button>
-        <button
-          type="button"
-          className="btn btn-gold"
+        </SpriteButton>
+        <SpriteButton
+          glow
           onClick={() => {
             if (isLast) {
               finish();
@@ -71,15 +69,11 @@ export function Onboarding({ replay }: OnboardingProps) {
           }}
         >
           Next
-        </button>
+        </SpriteButton>
         {replay ? (
-          <button type="button" className="btn" onClick={finish}>
-            Close
-          </button>
+          <SpriteButton onClick={finish}>Close</SpriteButton>
         ) : (
-          <button type="button" className="btn" onClick={finish}>
-            Skip
-          </button>
+          <SpriteButton onClick={finish}>Skip</SpriteButton>
         )}
       </div>
     </Modal>

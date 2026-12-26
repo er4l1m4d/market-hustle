@@ -6,6 +6,8 @@ import { useId } from 'react';
 import { formatCompact } from '../../game/format';
 import { relocationPreview } from '../../game/relocation';
 import { useGameSelector, useGameStore } from '../../store/useGame';
+import { SpriteButton } from '../kit/SpriteButton';
+import { SpriteIcon } from '../kit/SpriteIcon';
 import { Modal } from '../Modal';
 
 export function RelocationModal() {
@@ -26,24 +28,26 @@ export function RelocationModal() {
       closeLabel="Close dialog"
       footer={
         <>
-          <button type="button" className="btn" data-autofocus onClick={cancel}>
+          <SpriteButton data-autofocus onClick={cancel}>
             Cancel
-          </button>
-          <button
-            type="button"
-            className="btn btn-gold"
+          </SpriteButton>
+          <SpriteButton
+            glow
             onClick={() => {
               store.confirmRelocation();
             }}
           >
             Relocate
-          </button>
+          </SpriteButton>
         </>
       }
     >
-      <h2 id={headingId} className="m-0 text-xl font-extrabold">
-        Relocate to {preview.destination.name}?
-      </h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <SpriteIcon name="truck" scale={2} />
+        <h2 id={headingId} className="m-0 text-xl font-extrabold">
+          Relocate to {preview.destination.name}?
+        </h2>
+      </div>
       <dl className="mt-3 flex flex-col gap-1 text-sm">
         <div className="flex justify-between gap-3">
           <dt>Destination</dt>

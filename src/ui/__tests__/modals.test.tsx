@@ -22,6 +22,7 @@ import { NewGameModal } from '../modals/NewGameModal';
 import { OfflineModal } from '../modals/OfflineModal';
 import { RelocationModal } from '../modals/RelocationModal';
 import { AppShell } from '../AppShell';
+import { clearAtlasHookCache } from '../kit/atlas';
 
 vi.mock('../../art/atlas', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../art/atlas')>();
@@ -33,29 +34,72 @@ const loadCustomersMetaMock = vi.mocked(loadCustomersMeta);
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
 const RELOCATION_TARGET = 20_000_000_000;
 
-function sprite(name: string, w = 8, h = 8): AtlasSprite {
-  return { name, x: 0, y: 0, w, h, frames: 1, fps: 0 };
+function sprite(name: string, w = 8, h = 8, x = 0, y = 0): AtlasSprite {
+  return { name, x, y, w, h, frames: 1, fps: 0 };
 }
 
 const ATLAS: Atlas = (() => {
   const sprites: Record<string, AtlasSprite> = {};
+  let slot = 0;
+  const add = (name: string, w: number, h: number): void => {
+    sprites[name] = sprite(name, w, h, slot * 256, 0);
+    slot += 1;
+  };
   for (const name of ['bg_sky', 'bg_skyline', 'bg_midground', 'bg_ground', 'tap_burst', 'banner_welcome', 'coin']) {
-    sprites[name] = sprite(name, 180, 208);
+    add(name, 180, 208);
   }
   for (const city of CITY_DEFS) {
     for (const id of city.businessIds) {
-      sprites[`${id}_idle`] = sprite(`${id}_idle`, 64, 48);
-      sprites[`${id}_flash`] = sprite(`${id}_flash`, 64, 48);
-      sprites[`${id}_locked`] = sprite(`${id}_locked`, 64, 48);
-      sprites[`${id}_icon`] = sprite(`${id}_icon`, 16, 16);
+      add(`${id}_idle`, 64, 48);
+      add(`${id}_flash`, 64, 48);
+      add(`${id}_locked`, 64, 48);
+      add(`${id}_icon`, 16, 16);
     }
   }
+  add('modal_9slice', 32, 32);
+  add('toast_9slice', 24, 24);
+  add('toast_ok', 16, 16);
+  add('toast_warn', 16, 16);
+  add('btn_close', 16, 16);
+  add('panel_9slice', 24, 24);
+  add('icon_sleep', 24, 24);
+  add('truck', 48, 32);
+  for (const name of ['button_normal', 'button_pressed', 'button_disabled', 'button_glow']) {
+    add(name, 48, 16);
+  }
   return {
-    image: { width: 256, height: 256 } as unknown as CanvasImageSource,
+    image: { width: 4096, height: 256 } as unknown as CanvasImageSource,
     sprites,
-    json: { image: 'atlas.png', size: [256, 256], sprites: Object.values(sprites) },
+    json: { image: 'atlas.png', size: [4096, 256], sprites: Object.values(sprites) },
   };
 })();
+
+function spriteDrawCalls(name: string): unknown[][] {
+  const definition = ATLAS.sprites[name];
+  if (!definition) throw new Error(`Missing atlas sprite ${name}`);
+  return drawImageCalls.filter((args) => {
+    const sx = args[1];
+    const sy = args[2];
+    return (
+      typeof sx === 'number' &&
+      typeof sy === 'number' &&
+      sx >= definition.x &&
+      sx < definition.x + definition.w &&
+      sy >= definition.y &&
+      sy < definition.y + definition.h
+    );
+  });
+}
+
+function uniqueDrawSources(calls: unknown[][]): string[] {
+  return [
+    ...new Set(
+      calls.map(
+        (args) => `${String(args[1])},${String(args[2])},${String(args[3])},${String(args[4])}`,
+      ),
+    ),
+  ];
+}
 
 const META: CustomersMeta = {
   fps: 10,
@@ -71,7 +115,11 @@ const META: CustomersMeta = {
   ),
 };
 
+let drawImageCalls: unknown[][] = [];
+
 beforeEach(() => {
+  clearAtlasHookCache();
+  drawImageCalls = [];
   loadAtlasMock.mockImplementation(() => Promise.resolve(ATLAS));
   loadCustomersMetaMock.mockResolvedValue(META);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
@@ -79,20 +127,29 @@ beforeEach(() => {
     fillStyle: '',
     globalAlpha: 1,
     globalCompositeOperation: 'source-over',
-    drawImage: () => undefined,
-    fillRect: () => undefined,
-    clearRect: () => undefined,
-    setTransform: () => undefined,
-    save: () => undefined,
-    restore: () => undefined,
+    drawImage: (...args: unknown[]): void => {
+      drawImageCalls.push(args);
+    },
+    fillRect: (): void => undefined,
+    clearRect: (): void => undefined,
+    setTransform: (): void => undefined,
+    save: (): void => undefined,
+    restore: (): void => undefined,
   } as unknown as CanvasRenderingContext2D);
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1);
   vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
   vi.stubGlobal(
     'ResizeObserver',
-    class {
+    class implements ResizeObserver {
+      private readonly callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+      }
       observe(): void {
-        return undefined;
+        this.callback(
+          [{ contentRect: { width: 320, height: 120 } } as unknown as ResizeObserverEntry],
+          this,
+        );
       }
       unobserve(): void {
         return undefined;
@@ -120,7 +177,17 @@ describe('RelocationModal', () => {
     renderWithStore(<RelocationModal />, handle.store);
     expect(screen.getByRole('heading', { name: 'Relocate to Amberfield?' })).toBeTruthy();
     const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveClass('sprite-modal');
     expect(dialog.style.paddingBottom).toContain('safe-area-inset-bottom');
+    expect(dialog.querySelector(':scope > canvas[aria-hidden="true"]')).not.toBeNull();
+    const close = screen.getByRole('button', { name: 'Close dialog' });
+    expect(close).toHaveClass('min-h-[44px]', 'min-w-[44px]');
+    await waitFor(() => {
+      expect(close.querySelector('canvas[data-sprite="btn_close"]')).not.toBeNull();
+      expect(dialog.querySelector('canvas[data-sprite="truck"]')).not.toBeNull();
+      expect(uniqueDrawSources(spriteDrawCalls('modal_9slice'))).toHaveLength(9);
+    });
     const dialogText = dialog.textContent;
     expect(dialogText).toContain('Base ramp');
     expect(dialogText).toContain('+25%');
@@ -168,17 +235,21 @@ describe('NewGameModal', () => {
       handle.store.openNewGame();
     });
     renderWithStore(<NewGameModal />, handle.store);
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('heading', { name: 'Start a new game?' })).toBeTruthy();
     expect(screen.getByText(/settings are kept/)).toBeTruthy();
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(cancel).toHaveClass('sprite-button');
+    await user.click(cancel);
     expect(handle.store.getSnapshot().runtime.modal).toBeNull();
 
     act(() => {
       handle.store.openNewGame();
     });
     const confirm = screen.getByRole('button', { name: 'New Game' });
-    expect(confirm.className).toContain('btn-brick');
+    expect(confirm).toHaveAttribute('data-variant', 'danger');
+    expect(confirm).toHaveClass('sprite-button', 'sprite-button-danger');
     await user.click(confirm);
     const save = handle.store.getSnapshot().save;
     expect(save.economy.coins).toBe(0);
@@ -204,17 +275,22 @@ describe('OfflineModal', () => {
     afterCooldownMs: 0,
   };
 
-  it('renders blocking rows, the simulation badge and no close button', () => {
+  it('renders blocking rows, the simulation badge and no close button', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     renderWithStore(<OfflineModal haul={haul} />, handle.store);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('heading', { name: 'Offline Earnings' })).toBeTruthy();
+    await waitFor(() => {
+      expect(dialog.querySelector('canvas[data-sprite="icon_sleep"]')).not.toBeNull();
+    });
     expect(screen.getByText('Preview simulation')).toBeTruthy();
     expect(screen.getByText(/Time away/)).toBeTruthy();
     expect(screen.getAllByText(formatDuration(haul.rawElapsedMs)).length).toBeGreaterThan(0);
     expect(screen.getByText(/Cap reached/)).toBeTruthy();
     expect(screen.getByText(/Yes/)).toBeTruthy();
     expect(screen.getByText(formatFull(haul.totalCoins))).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Collect' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Collect' })).toHaveClass('sprite-button');
     expect(screen.queryByRole('button', { name: 'Close dialog' })).toBeNull();
     handle.store.dispose();
   });
@@ -346,7 +422,12 @@ describe('AdOverlay', () => {
     render(<AdOverlay provider={fake.provider} />);
     const buttons = screen.getAllByRole('button');
     expect(buttons).toHaveLength(1);
-    await user.click(screen.getByRole('button', { name: 'Cancel simulated ad' }));
+    const cancel = screen.getByRole('button', { name: 'Cancel simulated ad' });
+    expect(screen.getByTestId('ad-overlay')).toHaveAttribute('aria-modal', 'true');
+    await waitFor(() => {
+      expect(cancel.querySelector('canvas[data-sprite="btn_close"]')).not.toBeNull();
+    });
+    await user.click(cancel);
     expect(fake.cancel).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
   });

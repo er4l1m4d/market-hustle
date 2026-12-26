@@ -44,8 +44,8 @@ const drawBackdropMock = vi.mocked(drawBackdrop);
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
 const RELOCATION_TARGET = 20_000_000_000;
 
-function sprite(name: string, w = 8, h = 8, frames = 1, fps = 0): AtlasSprite {
-  return { name, x: 0, y: 0, w, h, frames, fps };
+function sprite(name: string, w = 8, h = 8, frames = 1, fps = 0, x = 0, y = 0): AtlasSprite {
+  return { name, x, y, w, h, frames, fps };
 }
 
 function buildAtlas(names: string[]): Atlas {
@@ -63,7 +63,8 @@ const COMMON_ATLAS: Atlas = (() => {
   const names = [
     'bg_sky', 'bg_skyline', 'bg_midground', 'bg_ground', 'tap_burst', 'banner_welcome',
     'coin', 'cust_van', 'cust_bubble',
-    'panel_9slice', 'modal_9slice', 'toast_9slice', 'toast_warn', 'toast_ok',
+    'panel_9slice', 'modal_9slice', 'toast_9slice', 'toast_warn', 'toast_ok', 'btn_close',
+    'icon_sleep',
     'button_normal', 'button_pressed', 'button_disabled', 'button_glow',
     'tab_bg_on', 'tab_bg_off',
     'tab_business', 'tab_business_off', 'tab_goals', 'tab_goals_off',
@@ -87,7 +88,12 @@ const COMMON_ATLAS: Atlas = (() => {
   }
   atlas.sprites['panel_9slice'] = sprite('panel_9slice', 24, 24);
   atlas.sprites['modal_9slice'] = sprite('modal_9slice', 32, 32);
-  atlas.sprites['toast_9slice'] = sprite('toast_9slice', 24, 24);
+  // Give toast/close chrome non-overlapping atlas coords so draw calls can be attributed.
+  atlas.sprites['toast_9slice'] = sprite('toast_9slice', 24, 24, 1, 0, 1000);
+  atlas.sprites['toast_ok'] = sprite('toast_ok', 16, 16, 1, 0, 1100);
+  atlas.sprites['toast_warn'] = sprite('toast_warn', 16, 16, 1, 0, 1200);
+  atlas.sprites['btn_close'] = sprite('btn_close', 16, 16, 1, 0, 1300);
+  atlas.sprites['icon_sleep'] = sprite('icon_sleep', 24, 24, 1, 0, 1400);
   atlas.sprites['button_normal'] = sprite('button_normal', 48, 16);
   atlas.sprites['button_pressed'] = sprite('button_pressed', 48, 16);
   atlas.sprites['button_disabled'] = sprite('button_disabled', 48, 16);
@@ -163,6 +169,32 @@ function makeFakeContext(): FakeContext {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, drawImageCalls, setTransformCalls };
 }
 
+function drawsForSprite(calls: unknown[][], definition: AtlasSprite | undefined): unknown[][] {
+  if (!definition) return [];
+  return calls.filter((args) => {
+    const sx = args[1];
+    const sy = args[2];
+    return (
+      typeof sx === 'number' &&
+      typeof sy === 'number' &&
+      sx >= definition.x &&
+      sx < definition.x + definition.w &&
+      sy >= definition.y &&
+      sy < definition.y + definition.h
+    );
+  });
+}
+
+function uniqueDrawSources(calls: unknown[][]): string[] {
+  return [
+    ...new Set(
+      calls.map(
+        (args) => `${String(args[1])},${String(args[2])},${String(args[3])},${String(args[4])}`,
+      ),
+    ),
+  ];
+}
+
 let fakeCtx: FakeContext;
 let rafSeq = 0;
 
@@ -181,6 +213,27 @@ beforeEach(() => {
   );
   loadCustomersMetaMock.mockResolvedValue(META);
   drawBackdropMock.mockClear();
+  vi.stubGlobal(
+    'ResizeObserver',
+    class implements ResizeObserver {
+      private readonly callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+      }
+      observe(): void {
+        this.callback(
+          [{ contentRect: { width: 320, height: 120 } } as unknown as ResizeObserverEntry],
+          this,
+        );
+      }
+      unobserve(): void {
+        return undefined;
+      }
+      disconnect(): void {
+        return undefined;
+      }
+    },
+  );
 });
 
 afterEach(() => {
@@ -522,11 +575,68 @@ describe('AppShell storage banners and toasts', () => {
     const modalHost = screen.getByTestId('modal-host');
     expect(modalHost.compareDocumentPosition(viewport) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    expect(within(viewport).getByRole('status')).toHaveTextContent(
+    const status = within(viewport).getByRole('status');
+    expect(status).toHaveTextContent(
       'Storage unavailable — progress won’t be saved this session',
     );
-    await user.click(screen.getByRole('button', { name: 'Dismiss notification' }));
+    expect(status).toHaveClass('pointer-events-auto');
+    const toastFrame = status.querySelector('.sprite-toast');
+    expect(toastFrame).not.toBeNull();
+    expect(toastFrame?.querySelector(':scope > canvas[aria-hidden="true"]')).not.toBeNull();
+    await waitFor(() => {
+      expect(status.querySelector('canvas[data-sprite="toast_warn"]')).not.toBeNull();
+      expect(
+        uniqueDrawSources(
+          drawsForSprite(fakeCtx.drawImageCalls, COMMON_ATLAS.sprites['toast_9slice']),
+        ),
+      ).toHaveLength(9);
+    });
+    expect(status.querySelector('canvas[data-sprite="toast_ok"]')).toBeNull();
+    const dismiss = within(viewport).getByRole('button', { name: 'Dismiss notification' });
+    expect(dismiss).toHaveClass('sprite-button');
+    await user.click(dismiss);
     expect(handle.store.getSnapshot().runtime.toasts).toHaveLength(0);
+    handle.store.dispose();
+  });
+
+  it('draws toast_ok for a success toast', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 1000 } }),
+    });
+    renderWithStore(<AppShell />, handle.store);
+    act(() => {
+      handle.store.buy(0, 1);
+    });
+    const viewport = screen.getByTestId('toast-viewport');
+    const status = within(viewport).getByRole('status');
+    expect(status).toHaveTextContent('Street Stand unlocked');
+    await waitFor(() => {
+      expect(status.querySelector('canvas[data-sprite="toast_ok"]')).not.toBeNull();
+      expect(
+        uniqueDrawSources(
+          drawsForSprite(fakeCtx.drawImageCalls, COMMON_ATLAS.sprites['toast_9slice']),
+        ),
+      ).toHaveLength(9);
+    });
+    expect(status.querySelector('canvas[data-sprite="toast_warn"]')).toBeNull();
+    handle.store.dispose();
+  });
+
+  it('draws toast_ok for an info toast', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, {
+        daily: { dayKey: '2026-01-14' },
+        ads: { dayKey: '2026-01-14' },
+      }),
+    });
+    renderWithStore(<AppShell />, handle.store);
+    const viewport = screen.getByTestId('toast-viewport');
+    const status = within(viewport).getByRole('status');
+    expect(status).toHaveTextContent('A new day in the market — daily goals refreshed');
+    await waitFor(() => {
+      expect(status.querySelector('canvas[data-sprite="toast_ok"]')).not.toBeNull();
+    });
+    expect(status.querySelector('canvas[data-sprite="toast_warn"]')).toBeNull();
     handle.store.dispose();
   });
 });

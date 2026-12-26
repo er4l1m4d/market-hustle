@@ -4,6 +4,7 @@
 
 import { useId } from 'react';
 import { useGameStore } from '../../store/useGame';
+import { SpriteButton } from '../kit/SpriteButton';
 import { Modal } from '../Modal';
 
 export function NewGameModal() {
@@ -21,18 +22,17 @@ export function NewGameModal() {
       closeLabel="Close dialog"
       footer={
         <>
-          <button type="button" className="btn" data-autofocus onClick={cancel}>
+          <SpriteButton data-autofocus onClick={cancel}>
             Cancel
-          </button>
-          <button
-            type="button"
-            className="btn btn-brick"
+          </SpriteButton>
+          <SpriteButton
+            variant="danger"
             onClick={() => {
               store.confirmNewGame();
             }}
           >
             New Game
-          </button>
+          </SpriteButton>
         </>
       }
     >

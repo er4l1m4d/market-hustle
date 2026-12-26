@@ -6,6 +6,8 @@ import { useId } from 'react';
 import { formatDuration, formatFull } from '../../game/format';
 import type { OfflineHaul } from '../../game/types';
 import { useGameStore } from '../../store/useGame';
+import { SpriteButton } from '../kit/SpriteButton';
+import { SpriteIcon } from '../kit/SpriteIcon';
 import { Modal } from '../Modal';
 
 export interface OfflineModalProps {
@@ -20,19 +22,20 @@ export function OfflineModal({ haul }: OfflineModalProps) {
     <Modal
       titleId={headingId}
       footer={
-        <button
-          type="button"
-          className="btn btn-gold w-full"
+        <SpriteButton
+          glow
+          fullWidth
           data-autofocus
           onClick={() => {
             store.collectOffline();
           }}
         >
           Collect
-        </button>
+        </SpriteButton>
       }
     >
       <div className="flex flex-wrap items-center gap-2">
+        <SpriteIcon name="icon_sleep" scale={2} />
         <h2 id={headingId} className="m-0 text-xl font-extrabold">
           Offline Earnings
         </h2>

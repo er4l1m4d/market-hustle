@@ -4,21 +4,26 @@
  * through forwarded div props.
  */
 
-import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react';
 import { SpriteSurface, pixelScaleFor } from './SpriteSurface';
 import { useAtlas } from './atlas';
 import { drawNineSlice } from './nineSlice';
 
-export interface SpriteModalProps extends HTMLAttributes<HTMLDivElement> {
+export interface SpriteModalProps extends ComponentPropsWithRef<'div'> {
   children: ReactNode;
 }
 
-export function SpriteModal({ className, children, ...rest }: SpriteModalProps): ReactElement {
+export function SpriteModal({
+  className,
+  children,
+  ref,
+  ...rest
+}: SpriteModalProps): ReactElement {
   const atlas = useAtlas('common');
   const classes = `sprite-modal relative isolate overflow-hidden rounded-[6px]${className !== undefined ? ` ${className}` : ''}`;
 
   return (
-    <div className={classes} {...rest}>
+    <div ref={ref} className={classes} {...rest}>
       <SpriteSurface
         draw={(ctx, size) => {
           if (!atlas) return;

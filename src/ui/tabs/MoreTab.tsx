@@ -9,6 +9,7 @@ import { formatCompact, formatFull } from '../../game/format';
 import { resolveCity } from '../../game/relocation';
 import type { SimSpeed } from '../../game/types';
 import { useGameSelector, useGameStore } from '../../store/useGame';
+import { SpriteButton } from '../kit/SpriteButton';
 import { SettingsPanel } from '../modals/SettingsPanel';
 
 const ENV_VERSION: unknown = import.meta.env.VITE_APP_VERSION;
@@ -71,15 +72,15 @@ export function MoreTab() {
       <section aria-label="How to Play" className="panel min-w-0 p-3 sm:p-4">
         <h3 className="m-0 text-lg font-extrabold">How to Play</h3>
         <p className="mt-2 text-sm">Replay the short tour of tapping, buying and relocating.</p>
-        <button
-          type="button"
-          className="btn btn-teal mt-3"
+        <SpriteButton
+          size="sm"
+          className="mt-3"
           onClick={() => {
             store.replayOnboarding();
           }}
         >
           How to Play
-        </button>
+        </SpriteButton>
       </section>
 
       <section aria-label="Settings" className="panel min-w-0 p-3 sm:p-4">
