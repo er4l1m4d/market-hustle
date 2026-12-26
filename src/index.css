@@ -21,6 +21,14 @@
   --z-modal: 60;
   --z-banner: 80;
   --z-toast: 90;
+  --sprite-panel: #342c54;
+  --sprite-cream: #f7efe1;
+  --sprite-ink: #140f0c;
+  --sprite-blue: #4267b8;
+  --sprite-blue-dark: #2c3f82;
+  --sprite-green: #4a9444;
+  --sprite-disabled: #837e9c;
+  --sprite-ember: #e65c2e;
 }
 
 body {
@@ -33,6 +41,13 @@ body {
 :focus-visible {
   outline: 3px solid #157f78;
   outline-offset: 2px;
+}
+
+/* Kept unlayered so it beats the global :focus-visible rule above. */
+.sprite-button:focus-visible {
+  outline: 3px solid var(--sprite-cream);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--sprite-ink);
 }
 
 button {
@@ -171,6 +186,54 @@ button:disabled {
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Sprite-kit surfaces: opaque backings under pixel-art canvases. */
+  .sprite-panel {
+    background-color: var(--sprite-panel);
+    color: var(--sprite-cream);
+    border-radius: 4px;
+  }
+
+  .sprite-button {
+    background-color: var(--sprite-blue);
+    color: var(--sprite-cream);
+    border-radius: 4px;
+  }
+
+  .sprite-button[data-glow='true'] {
+    background-color: var(--sprite-green);
+    color: var(--sprite-ink);
+  }
+
+  .sprite-button[data-pressed='true'] {
+    background-color: var(--sprite-blue-dark);
+  }
+
+  .sprite-button.sprite-button-danger,
+  .sprite-button[data-variant='danger'] {
+    background-color: #b84a3a;
+    color: var(--sprite-cream);
+  }
+
+  .sprite-button:disabled {
+    background-color: var(--sprite-disabled);
+    color: #e8e4ef;
+  }
+
+  .sprite-tab {
+    background-color: var(--sprite-panel);
+    color: var(--sprite-cream);
+  }
+
+  .sprite-modal {
+    background-color: var(--sprite-panel);
+    color: var(--sprite-cream);
+  }
+
+  .sprite-toast {
+    background-color: var(--sprite-panel);
+    color: var(--sprite-cream);
   }
 }
 
