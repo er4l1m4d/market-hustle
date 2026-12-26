@@ -11,9 +11,19 @@ import { goalStatus, isCalendarFrozen, streakStatus } from '../../game/daily';
 import { formatCompact, formatFull } from '../../game/format';
 import type { Difficulty } from '../../game/types';
 import { useGameSelector, useGameStore } from '../../store/useGame';
+import { SpriteBar } from '../kit/SpriteBar';
+import { SpriteButton } from '../kit/SpriteButton';
+import { SpriteIcon } from '../kit/SpriteIcon';
+import { SpritePanel } from '../kit/SpritePanel';
 
 const FROZEN_MESSAGE = 'Day progress is frozen until the device date catches up.';
 const BLOCKED_MESSAGE = 'Streak claim is blocked until the device date catches up.';
+
+function flameSpriteForCycleDay(cycleDay: number): string {
+  if (cycleDay >= 7) return 'flame_3';
+  if (cycleDay >= 3) return 'flame_2';
+  return 'flame_1';
+}
 
 function DifficultyIcon({ difficulty }: { difficulty: Difficulty }) {
   const common = {
@@ -54,16 +64,24 @@ export function DailyTab() {
   const frozen = isCalendarFrozen(save, Date.now());
   // eslint-disable-next-line react-hooks/purity
   const streak = streakStatus(save, Date.now());
+  const flameSprite = flameSpriteForCycleDay(streak.cycleDay);
 
   return (
     <section aria-label="Daily" className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
       <h2 className="m-0 text-xl font-extrabold">Daily</h2>
 
-      <section aria-label="Daily Streak" className="panel min-w-0 p-3 sm:p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="m-0 text-lg font-extrabold">Daily Streak</h3>
-          <span className="num text-sm font-bold">
+      <SpritePanel role="region" aria-label="Daily Streak" className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <SpriteIcon name={flameSprite} scale={2} />
+            <h3 className="m-0 flex items-center gap-2 text-lg font-extrabold">
+              Daily Streak
+              <SpriteIcon name="cust_heart" scale={1} />
+            </h3>
+          </div>
+          <span className="num flex items-center gap-1 text-sm font-bold">
             Day {streak.cycleDay} reward: +{streak.reward} Preview RP
+            <SpriteIcon name="streak_freeze" scale={1} />
           </span>
         </div>
 
@@ -91,9 +109,8 @@ export function DailyTab() {
             </p>
           ) : (
             <>
-              <button
-                type="button"
-                className="btn btn-gold"
+              <SpriteButton
+                glow
                 aria-label={`Claim streak reward ${String(streak.reward)} Preview RP`}
                 disabled={streak.blockedBackwards || frozen}
                 onClick={() => {
@@ -101,7 +118,7 @@ export function DailyTab() {
                 }}
               >
                 Claim <span className="num">+{streak.reward} Preview RP</span>
-              </button>
+              </SpriteButton>
               {frozen ? <p className="mt-2 text-sm font-semibold">{FROZEN_MESSAGE}</p> : null}
               {streak.blockedBackwards && !frozen ? (
                 <p className="mt-2 text-sm font-semibold">{BLOCKED_MESSAGE}</p>
@@ -112,7 +129,7 @@ export function DailyTab() {
             <p className="mt-2 text-sm font-semibold">{FROZEN_MESSAGE}</p>
           ) : null}
         </div>
-      </section>
+      </SpritePanel>
 
       <section aria-label="Daily goals" className="flex min-w-0 flex-col gap-3">
         <h3 className="m-0 text-lg font-extrabold">Today’s goals</h3>
@@ -125,16 +142,18 @@ export function DailyTab() {
           const current = status.current;
           const target = status.target;
           const nowValue = Math.min(current, target);
-          const pct = target > 0 ? Math.min(100, (nowValue / target) * 100) : 0;
+          const done = status.claimed || status.claimable;
 
           return (
-            <article
+            <SpritePanel
               key={goal.templateId}
+              role="article"
               data-template={goal.templateId}
               aria-label={label}
-              className="panel min-w-0 p-3 sm:p-4"
+              className="min-w-0"
             >
               <div className="flex flex-wrap items-center gap-2">
+                <SpriteIcon name={done ? 'goal_done' : 'goal_empty'} scale={2} />
                 <h4 className="m-0 text-base font-extrabold">{label}</h4>
                 {category !== '' ? <span className="chip">{category}</span> : null}
                 <span className="chip">
@@ -144,16 +163,14 @@ export function DailyTab() {
                 <span className="num ml-auto text-sm font-bold">+{goal.rp} Preview RP</span>
               </div>
 
-              <div
-                role="progressbar"
-                aria-label={`${label}: ${formatFull(current)} of ${formatFull(target)} progress`}
-                aria-valuemin={0}
-                aria-valuemax={target}
-                aria-valuenow={nowValue}
-                className="mt-3 h-4 overflow-hidden rounded-[10px] border-2 border-ink bg-cream"
-              >
-                <div className="h-full bg-teal" style={{ width: `${String(pct)}%` }} />
-              </div>
+              <SpriteBar
+                className="mt-3"
+                kind="progress"
+                tone="green"
+                label={`${label}: ${formatFull(current)} of ${formatFull(target)} progress`}
+                value={nowValue}
+                max={target}
+              />
               <p className="num m-0 mt-1 text-sm font-semibold">
                 {`${formatCompact(current)}/${formatCompact(target)}`}
               </p>
@@ -162,9 +179,8 @@ export function DailyTab() {
                 {status.claimed ? (
                   <span className="chip">Claimed</span>
                 ) : status.claimable ? (
-                  <button
-                    type="button"
-                    className="btn btn-gold"
+                  <SpriteButton
+                    glow
                     aria-label={`Claim ${label} goal`}
                     disabled={frozen}
                     onClick={() => {
@@ -172,12 +188,12 @@ export function DailyTab() {
                     }}
                   >
                     Claim <span className="num">+{goal.rp} Preview RP</span>
-                  </button>
+                  </SpriteButton>
                 ) : (
                   <span className="chip">In progress</span>
                 )}
               </div>
-            </article>
+            </SpritePanel>
           );
         })}
 

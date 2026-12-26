@@ -10,6 +10,7 @@ import { loadAtlas, loadCustomersMeta } from './art/atlas';
 import { drawBackdrop } from './art/cityStage';
 import { CITY_DEFS } from './game/config';
 import { createTestStore, makeSave } from './test/fixtures';
+import { clearAtlasHookCache } from './ui/kit/atlas';
 import App from './App';
 
 vi.mock('./art/atlas', async (importOriginal) => {
@@ -62,8 +63,60 @@ const COMMON_ATLAS: Atlas = (() => {
     'tap_burst',
     'banner_welcome',
     'coin',
+    'rp',
+    'icon_wallet',
+    'icon_crew',
+    'icon_watch_ad',
+    'boost_x2',
+    'boost_hours',
+    'trophy',
+    'truck',
     'cust_van',
     'cust_bubble',
+    'panel_9slice',
+    'modal_9slice',
+    'toast_9slice',
+    'toast_warn',
+    'toast_ok',
+    'button_normal',
+    'button_pressed',
+    'button_disabled',
+    'button_glow',
+    'tab_bg_on',
+    'tab_bg_off',
+    'tab_business',
+    'tab_business_off',
+    'tab_goals',
+    'tab_goals_off',
+    'tab_ranks',
+    'tab_ranks_off',
+    'tab_staff',
+    'tab_staff_off',
+    'tab_wallet',
+    'tab_wallet_off',
+    'bar_frame',
+    'bar_fill_green',
+    'bar_fill_blue',
+    'bar_fill_ember',
+    'timer_ring',
+    'wait_pips',
+    'levelup',
+    'badge_stall',
+    'badge_shop',
+    'badge_cafe',
+    'badge_workshop',
+    'badge_warehouse',
+    'badge_hq',
+    'goal_done',
+    'goal_empty',
+    'flame_1',
+    'flame_2',
+    'flame_3',
+    'streak_freeze',
+    'cust_heart',
+    'staff_frame_common',
+    'staff_frame_rare',
+    'staff_frame_epic',
     ...FONT_CHARS.split('').map((c) => `font_${c}`),
     'font_comma',
     'font_dot',
@@ -78,6 +131,11 @@ const COMMON_ATLAS: Atlas = (() => {
   }
   atlas.sprites['tap_burst'] = sprite('tap_burst', 8, 8, 2, 6);
   atlas.sprites['banner_welcome'] = sprite('banner_welcome', 64, 16);
+  atlas.sprites['timer_ring'] = sprite('timer_ring', 24, 24, 13, 0);
+  atlas.sprites['wait_pips'] = sprite('wait_pips', 56, 16, 4, 0);
+  atlas.sprites['bar_frame'] = sprite('bar_frame', 16, 8);
+  atlas.sprites['panel_9slice'] = sprite('panel_9slice', 24, 24);
+  atlas.sprites['modal_9slice'] = sprite('modal_9slice', 32, 32);
   return atlas;
 })();
 
@@ -145,6 +203,7 @@ function setVisibility(state: 'visible' | 'hidden'): void {
 }
 
 beforeEach(() => {
+  clearAtlasHookCache();
   const ctx = {
     imageSmoothingEnabled: true,
     fillStyle: '',

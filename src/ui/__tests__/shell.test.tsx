@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Atlas, AtlasSprite, CustomersMeta } from '../../art/atlas';
 import { loadAtlas, loadCustomersMeta } from '../../art/atlas';
 import { drawBackdrop } from '../../art/cityStage';
-import { CITY_DEFS } from '../../game/config';
+import { CITY_DEFS, STAFF_DEFS } from '../../game/config';
 import { formatFull } from '../../game/format';
 import { tapGain } from '../../game/economy';
 import { SimulatedAdProvider } from '../../ads/SimulatedAdProvider';
@@ -69,6 +69,12 @@ const COMMON_ATLAS: Atlas = (() => {
     'tab_business', 'tab_business_off', 'tab_goals', 'tab_goals_off',
     'tab_ranks', 'tab_ranks_off', 'tab_staff', 'tab_staff_off', 'tab_wallet', 'tab_wallet_off',
     'rp', 'icon_wallet', 'boost_x2', 'boost_hours', 'icon_crew', 'trophy', 'chest_closed',
+    'goal_done', 'goal_empty', 'flame_1', 'flame_2', 'flame_3', 'streak_freeze', 'cust_heart',
+    'icon_watch_ad', 'truck', 'levelup', 'timer_ring', 'wait_pips',
+    'badge_stall', 'badge_shop', 'badge_cafe', 'badge_workshop', 'badge_warehouse', 'badge_hq',
+    'bar_frame', 'bar_fill_green', 'bar_fill_blue', 'bar_fill_ember',
+    'staff_frame_common', 'staff_frame_rare', 'staff_frame_epic',
+    ...STAFF_DEFS.flatMap((def) => [`staff_${def.id}`, `perk_${def.perk}`]),
     ...FONT_CHARS.split('').map((c) => `font_${c}`),
     'font_comma', 'font_dot', 'font_plus', 'font_colon',
     ...['a', 'b', 'c'].flatMap((look) => [`cust_${look}_walk`, `cust_${look}_stand`]),
@@ -91,6 +97,10 @@ const COMMON_ATLAS: Atlas = (() => {
   atlas.sprites['boost_hours'] = sprite('boost_hours', 40, 16, 4, 0);
   atlas.sprites['tap_burst'] = sprite('tap_burst', 8, 8, 2, 6);
   atlas.sprites['banner_welcome'] = sprite('banner_welcome', 64, 16);
+  atlas.sprites['bar_frame'] = sprite('bar_frame', 16, 8);
+  atlas.sprites['timer_ring'] = sprite('timer_ring', 24, 24, 13, 0);
+  atlas.sprites['wait_pips'] = sprite('wait_pips', 56, 16, 4, 0);
+  atlas.sprites['trophy'] = sprite('trophy', 24, 24, 2, 2);
   return atlas;
 })();
 
@@ -310,9 +320,11 @@ describe('AppShell tabs and keyboard', () => {
     await renderShell(handle);
     const dailyTab = screen.getByRole('tab', { name: /Daily/ });
     expect(dailyTab.textContent).toContain('1');
+    expect(screen.getByLabelText('1 claimable')).toBeTruthy();
     const crewTab = screen.getByRole('tab', { name: /Crew/ });
     // One claimable staff set (Street Crew) + one claimable achievement (First Win).
     expect(crewTab.textContent).toContain('2');
+    expect(screen.getByLabelText('2 claimable')).toBeTruthy();
     handle.store.dispose();
   });
 
@@ -368,6 +380,12 @@ describe('AppShell tabs and keyboard', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.getByRole('button', { name: /Tap to earn/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Sound effects' })).toBeNull();
+    const timer = screen.getByRole('progressbar', { name: 'Sprint timer' });
+    expect(timer).toHaveAttribute('data-kind', 'timer');
+    expect(timer.querySelector('canvas')).not.toBeNull();
+    const quota = screen.getByRole('progressbar', { name: 'Round quota progress' });
+    expect(quota).toHaveAttribute('data-kind', 'pips');
+    expect(quota.querySelector('canvas')).not.toBeNull();
 
     const sprintCoinsBefore = handle.store.getSnapshot().runtime.sprint?.round.coins ?? -1;
     const mainCoinsBefore = handle.store.getSnapshot().save.economy.coins;
@@ -513,6 +531,116 @@ describe('AppShell storage banners and toasts', () => {
   });
 });
 
+describe('Upgrades building sprites', () => {
+  it('shows building, icon and tier badge sprites from the current city atlas', async () => {
+    const handle = createTestStore({ save: makeSave(NOW) });
+    await renderShell(handle);
+    const stand = screen.getByRole('article', { name: 'Street Stand' });
+    await waitFor(() => {
+      expect(stand.querySelector('canvas[data-sprite="street_stand_idle"]')).not.toBeNull();
+    });
+    expect(stand.querySelector('canvas[data-sprite="street_stand_idle"]')).toHaveAttribute(
+      'data-atlas',
+      'brightport',
+    );
+    expect(stand.querySelector('canvas[data-sprite="street_stand_icon"]')).toHaveAttribute(
+      'data-atlas',
+      'brightport',
+    );
+    expect(stand.querySelector('canvas[data-sprite="badge_stall"]')).not.toBeNull();
+    const shop = screen.getByRole('article', { name: 'Corner Shop' });
+    expect(shop.querySelector('canvas[data-sprite="corner_shop_locked"]')).not.toBeNull();
+    expect(shop.querySelector('canvas[data-sprite="corner_shop_icon"]')).not.toBeNull();
+    expect(shop.querySelector('canvas[data-sprite="badge_shop"]')).not.toBeNull();
+    handle.store.dispose();
+  });
+
+  it('flashes an owned building on purchase in main mode and reverts it after the timer', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { coins: 1000, levels: [3, 0, 0, 0, 0, 0] } }),
+    });
+    await renderShell(handle);
+    const card = screen.getByRole('article', { name: 'Street Stand' });
+    await waitFor(() => {
+      expect(card.querySelector('canvas[data-sprite="street_stand_idle"]')).not.toBeNull();
+    });
+    act(() => {
+      handle.store.buy(0, 1);
+    });
+    await waitFor(() => {
+      expect(card.querySelector('canvas[data-sprite="street_stand_flash"]')).not.toBeNull();
+      expect(card.querySelector('canvas[data-sprite="levelup"]')).not.toBeNull();
+    });
+    expect(card.querySelector('canvas[data-sprite="street_stand_idle"]')).toBeNull();
+    await waitFor(
+      () => {
+        expect(card.querySelector('canvas[data-sprite="street_stand_flash"]')).toBeNull();
+        expect(card.querySelector('canvas[data-sprite="street_stand_idle"]')).not.toBeNull();
+      },
+      { timeout: 1500 },
+    );
+    expect(card.querySelector('canvas[data-sprite="levelup"]')).not.toBeNull();
+    await waitFor(
+      () => {
+        expect(card.querySelector('canvas[data-sprite="levelup"]')).toBeNull();
+      },
+      { timeout: 1500 },
+    );
+    handle.store.dispose();
+  });
+
+  it('never shows flash or levelup sprites under reduceMotion', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, {
+        settings: { reduceMotion: true },
+        economy: { coins: 1000, levels: [3, 0, 0, 0, 0, 0] },
+      }),
+    });
+    await renderShell(handle);
+    const card = screen.getByRole('article', { name: 'Street Stand' });
+    await waitFor(() => {
+      expect(card.querySelector('canvas[data-sprite="street_stand_idle"]')).not.toBeNull();
+    });
+    act(() => {
+      handle.store.buy(0, 1);
+    });
+    expect(card.querySelector('canvas[data-sprite="street_stand_flash"]')).toBeNull();
+    expect(card.querySelector('canvas[data-sprite="levelup"]')).toBeNull();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    });
+    expect(card.querySelector('canvas[data-sprite="street_stand_flash"]')).toBeNull();
+    expect(card.querySelector('canvas[data-sprite="levelup"]')).toBeNull();
+    expect(card.querySelector('canvas[data-sprite="street_stand_idle"]')).not.toBeNull();
+    handle.store.dispose();
+  });
+
+  it('switches business cards to the relocated city atlas sprites', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { relocationCount: 1 } }),
+    });
+    await renderShell(handle);
+    const cart = screen.getByRole('article', { name: 'Fruit Cart' });
+    const seedShop = screen.getByRole('article', { name: 'Seed Shop' });
+    await waitFor(() => {
+      expect(cart.querySelector('canvas[data-sprite="fruit_cart_idle"]')).toHaveAttribute(
+        'data-atlas',
+        'amberfield',
+      );
+    });
+    expect(cart.querySelector('canvas[data-sprite="fruit_cart_icon"]')).toHaveAttribute(
+      'data-atlas',
+      'amberfield',
+    );
+    expect(cart.querySelector('canvas[data-sprite="badge_stall"]')).not.toBeNull();
+    expect(seedShop.querySelector('canvas[data-sprite="seed_shop_locked"]')).toHaveAttribute(
+      'data-atlas',
+      'amberfield',
+    );
+    handle.store.dispose();
+  });
+});
+
 describe('Hud', () => {
   it('exposes city step heading, exact coin label, toggles and boost text', async () => {
     const handle = createTestStore({
@@ -569,8 +697,19 @@ describe('Hud', () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     renderWithStore(<Hud />, handle.store);
     expect(screen.queryByTestId('boost-indicator')).toBeNull();
-    expect(document.querySelector('canvas[data-sprite="boost_x2"]')).toBeNull();
-    expect(document.querySelector('canvas[data-sprite="boost_hours"]')).toBeNull();
+    handle.store.dispose();
+  });
+
+  it('uses the lowest boost_hours frame for a short boost', async () => {
+    const handle = createTestStore({ save: makeSave(NOW, { boost: { remainingMs: 60_000 } }) });
+    renderWithStore(<Hud />, handle.store);
+    await waitFor(() => {
+      expect(document.querySelector('canvas[data-sprite="boost_hours"]')).not.toBeNull();
+      // ceil(60_000 / 3_600_000) - 1 clamps to 0, so frame 0 starts at sx=0.
+      expect(
+        fakeCtx.drawImageCalls.some((args) => args[1] === 0 && args[3] === 40 && args[4] === 16),
+      ).toBe(true);
+    });
     handle.store.dispose();
   });
 
@@ -619,7 +758,7 @@ describe('TapControls and RelocationBar', () => {
     handle.store.dispose();
   });
 
-  it('disables Watch Ad with a visible cooldown reason, enables when eligible', () => {
+  it('disables Watch Ad with a visible cooldown reason, enables when eligible', async () => {
     const cooling = createTestStore({
       save: makeSave(NOW, { boost: { cooldownMs: 20_000 } }),
     });
@@ -636,6 +775,9 @@ describe('TapControls and RelocationBar', () => {
     expect(enabled).toBeEnabled();
     expect(enabled.textContent).toContain('+10 Preview RP');
     expect(enabled.textContent).toContain('1h');
+    await waitFor(() => {
+      expect(enabled.querySelector('canvas[data-sprite="icon_watch_ad"]')).not.toBeNull();
+    });
     handleCleanupAd(eligible);
     eligible.store.dispose();
   });
@@ -653,6 +795,11 @@ describe('TapControls and RelocationBar', () => {
     expect(section.textContent).toContain('10B / 20B');
     expect(section.textContent).toContain('Stay bonus +0%');
     expect(section.textContent).toContain('+30% at 40B');
+    expect(bar).toHaveAttribute('data-kind', 'progress');
+    expect(bar).toHaveAttribute('data-tone', 'blue');
+    await waitFor(() => {
+      expect(section.querySelector('canvas[data-sprite="truck"]')).not.toBeNull();
+    });
     expect(screen.queryByRole('button', { name: /Relocate to/ })).toBeNull();
     first.unmount();
     handle.store.dispose();
@@ -663,7 +810,9 @@ describe('TapControls and RelocationBar', () => {
     renderWithStore(<RelocationBar />, ready.store);
     expect(screen.getByText(/Stay bonus \+0%/)).toBeTruthy();
     const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Relocate to Amberfield' }));
+    const relocate = screen.getByRole('button', { name: 'Relocate to Amberfield' });
+    expect(relocate.className).toContain('sprite-button');
+    await user.click(relocate);
     expect(ready.store.getSnapshot().runtime.modal).toEqual({ kind: 'relocation' });
     expect(screen.getByText(/Relocate when ready/)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /Dismiss relocation hint/ }));

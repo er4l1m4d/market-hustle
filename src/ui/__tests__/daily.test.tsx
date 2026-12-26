@@ -6,14 +6,62 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Atlas, AtlasSprite } from '../../art/atlas';
+import { loadAtlas } from '../../art/atlas';
 import { formatFull } from '../../game/format';
 import { rpBalance } from '../../game/rp';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
+import { clearAtlasHookCache } from '../kit/atlas';
 import { DailyTab } from '../tabs/DailyTab';
+
+vi.mock('../../art/atlas', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../art/atlas')>();
+  return { ...actual, loadAtlas: vi.fn() };
+});
+
+const loadAtlasMock = vi.mocked(loadAtlas);
 
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
 const NEXT_DAY = new Date(2026, 0, 16, 12, 0, 0).getTime();
 const FROZEN_MESSAGE = 'Day progress is frozen until the device date catches up.';
+
+function sprite(name: string, w = 16, h = 16, frames = 1): AtlasSprite {
+  return { name, x: 0, y: 0, w, h, frames, fps: 0 };
+}
+
+const COMMON_ATLAS: Atlas = (() => {
+  const names = [
+    'panel_9slice',
+    'bar_frame',
+    'bar_fill_green',
+    'button_normal',
+    'button_pressed',
+    'button_disabled',
+    'button_glow',
+    'goal_done',
+    'goal_empty',
+    'flame_1',
+    'flame_2',
+    'flame_3',
+    'streak_freeze',
+    'cust_heart',
+  ];
+  const sprites: Record<string, AtlasSprite> = Object.fromEntries(
+    names.map((name) => [name, sprite(name)]),
+  );
+  return {
+    image: { width: 64, height: 64 } as unknown as CanvasImageSource,
+    sprites,
+    json: { image: 'common.png', size: [64, 64], sprites: Object.values(sprites) },
+  };
+})();
+
+async function flushAtlas(): Promise<void> {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+}
 
 function setupUser() {
   return userEvent.setup();
@@ -24,6 +72,20 @@ beforeEach(() => {
   // clock while Date.now() stays pinned to the fixture instant.
   vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.setSystemTime(NOW);
+  clearAtlasHookCache();
+  loadAtlasMock.mockResolvedValue(COMMON_ATLAS);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    imageSmoothingEnabled: true,
+    fillStyle: '',
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    drawImage: () => undefined,
+    fillRect: () => undefined,
+    clearRect: () => undefined,
+    setTransform: () => undefined,
+    save: () => undefined,
+    restore: () => undefined,
+  } as unknown as CanvasRenderingContext2D);
 });
 
 afterEach(() => {
@@ -197,5 +259,59 @@ describe('DailyTab', () => {
     expect(bar.getAttribute('aria-label')).toContain(formatFull(100));
     expect(within(earnCard).getByText('1.23K/100')).toBeTruthy();
     handle.store.dispose();
+  });
+
+  it('shows goal state sprites and streak marker sprites from the atlas', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { daily: { counters: { taps: 10 } } }),
+    });
+    const view = renderWithStore(<DailyTab />, handle.store);
+    await flushAtlas();
+
+    const streak = screen.getByRole('region', { name: 'Daily Streak' });
+    expect(streak.querySelector('canvas[data-sprite="flame_1"]')).not.toBeNull();
+    expect(streak.querySelector('canvas[data-sprite="streak_freeze"]')).not.toBeNull();
+    expect(streak.querySelector('canvas[data-sprite="cust_heart"]')).not.toBeNull();
+
+    const tapsCard = screen.getByRole('article', { name: /Tap the market/ });
+    expect(tapsCard.querySelector('canvas[data-sprite="goal_done"]')).not.toBeNull();
+    expect(tapsCard.querySelector('canvas[data-sprite="goal_empty"]')).toBeNull();
+    const earnCard = screen.getByRole('article', { name: /Earn coins/ });
+    expect(earnCard.querySelector('canvas[data-sprite="goal_empty"]')).not.toBeNull();
+    expect(earnCard.querySelector('canvas[data-sprite="goal_done"]')).toBeNull();
+    const bar = within(tapsCard).getByRole('progressbar', { name: /Tap the market/ });
+    expect(bar).toHaveAttribute('data-kind', 'progress');
+    expect(bar).toHaveAttribute('data-tone', 'green');
+
+    const user = setupUser();
+    await user.click(
+      within(tapsCard).getByRole('button', { name: 'Claim Tap the market goal' }),
+    );
+    expect(tapsCard.querySelector('canvas[data-sprite="goal_done"]')).not.toBeNull();
+    view.unmount();
+    handle.store.dispose();
+  });
+
+  it('picks the streak flame sprite by current streak length', async () => {
+    const day3 = createTestStore({
+      save: makeSave(NOW, { streak: { lastClaimDate: '2026-01-14', cycleDay: 2 } }),
+    });
+    const first = renderWithStore(<DailyTab />, day3.store);
+    await flushAtlas();
+    const streak1 = screen.getByRole('region', { name: 'Daily Streak' });
+    expect(streak1.querySelector('canvas[data-sprite="flame_2"]')).not.toBeNull();
+    expect(streak1.querySelector('canvas[data-sprite="flame_1"]')).toBeNull();
+    first.unmount();
+    day3.store.dispose();
+
+    const day7 = createTestStore({
+      save: makeSave(NOW, { streak: { lastClaimDate: '2026-01-14', cycleDay: 6 } }),
+    });
+    renderWithStore(<DailyTab />, day7.store);
+    await flushAtlas();
+    const streak2 = screen.getByRole('region', { name: 'Daily Streak' });
+    expect(streak2.querySelector('canvas[data-sprite="flame_3"]')).not.toBeNull();
+    expect(streak2.querySelector('canvas[data-sprite="flame_1"]')).toBeNull();
+    day7.store.dispose();
   });
 });

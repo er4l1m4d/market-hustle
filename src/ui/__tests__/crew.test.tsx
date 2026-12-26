@@ -2,15 +2,16 @@
  * CrewTab: Staff/Achievements segments, staff progress and set claims,
  * achievement groups/claims, and segment badge counts from the selector.
  */
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Atlas } from '../../art/atlas';
+import type { Atlas, AtlasSprite } from '../../art/atlas';
 import { loadAtlas } from '../../art/atlas';
 import { ACHIEVEMENT_DEFS, STAFF_DEFS } from '../../game/config';
 import { formatFull } from '../../game/format';
 import { rpBalance } from '../../game/rp';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
+import { clearAtlasHookCache } from '../kit/atlas';
 import { CrewTab } from '../tabs/CrewTab';
 
 vi.mock('../../art/atlas', async (importOriginal) => {
@@ -21,16 +22,65 @@ vi.mock('../../art/atlas', async (importOriginal) => {
 const loadAtlasMock = vi.mocked(loadAtlas);
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
 
-const EMPTY_ATLAS: Atlas = {
-  image: { width: 16, height: 16 } as unknown as CanvasImageSource,
-  sprites: {},
-  json: { image: 'common.png', size: [16, 16], sprites: [] },
-};
+function sprite(name: string): AtlasSprite {
+  return { name, x: 0, y: 0, w: 16, h: 16, frames: 1, fps: 0 };
+}
+
+const COMMON_ATLAS: Atlas = (() => {
+  const names = [
+    'panel_9slice',
+    'bar_frame',
+    'bar_fill_green',
+    'button_normal',
+    'button_pressed',
+    'button_disabled',
+    'button_glow',
+    'icon_crew',
+    'tab_bg_on',
+    'tab_bg_off',
+    'tab_staff',
+    'tab_staff_off',
+    'tab_goals',
+    'tab_goals_off',
+    'staff_frame_common',
+    'staff_frame_rare',
+    'staff_frame_epic',
+    ...STAFF_DEFS.flatMap((def) => [`staff_${def.id}`, `perk_${def.perk}`]),
+  ];
+  const sprites: Record<string, AtlasSprite> = Object.fromEntries(
+    names.map((name) => [name, sprite(name)]),
+  );
+  return {
+    image: { width: 64, height: 64 } as unknown as CanvasImageSource,
+    sprites,
+    json: { image: 'common.png', size: [64, 64], sprites: Object.values(sprites) },
+  };
+})();
+
+async function flushAtlas(): Promise<void> {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+}
 
 beforeEach(() => {
-  // No staff sprites in the fake atlas: AtlasIcon must fall back to inline SVG
-  // while every name/progress label still renders.
-  loadAtlasMock.mockResolvedValue(EMPTY_ATLAS);
+  clearAtlasHookCache();
+  loadAtlasMock.mockResolvedValue(COMMON_ATLAS);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    imageSmoothingEnabled: true,
+    fillStyle: '',
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    drawImage: () => undefined,
+    fillRect: () => undefined,
+    clearRect: () => undefined,
+    setTransform: () => undefined,
+    translate: () => undefined,
+    scale: () => undefined,
+    save: () => undefined,
+    restore: () => undefined,
+  } as unknown as CanvasRenderingContext2D);
 });
 
 function staffCard(id: string): HTMLElement {
@@ -126,6 +176,33 @@ describe('CrewTab staff segment', () => {
     expect(
       within(street).queryByRole('button', { name: 'Claim Street Crew set bonus' }),
     ).toBeNull();
+    handle.store.dispose();
+  });
+
+  it('renders a composited staff card sprite per row and sprite-backed section tabs', async () => {
+    const handle = createTestStore({ save: makeSave(NOW) });
+    renderWithStore(<CrewTab />, handle.store);
+    await flushAtlas();
+
+    for (const def of STAFF_DEFS) {
+      const card = staffCard(def.id);
+      const canvas = card.querySelector('canvas[data-sprites]');
+      expect(canvas).not.toBeNull();
+      expect(canvas?.getAttribute('data-sprites')).toBe(
+        `staff_frame_${def.rarity} staff_${def.id} perk_${def.perk}`,
+      );
+    }
+    const heading = screen.getByRole('heading', { name: 'Crew' });
+    expect(heading.querySelector('canvas[data-sprite="icon_crew"]')).not.toBeNull();
+    expect(screen.getByRole('tablist', { name: 'Crew sections' })).toBeTruthy();
+    const staffTab = screen.getByRole('tab', { name: /Staff/ });
+    const achievementsTab = screen.getByRole('tab', { name: /Achievements/ });
+    expect(staffTab).toHaveAttribute('id', 'crew-tab-staff');
+    expect(achievementsTab).toHaveAttribute('id', 'crew-tab-achievements');
+    expect(staffTab.querySelector('canvas[data-sprite="tab_staff"]')).not.toBeNull();
+    expect(achievementsTab.querySelector('canvas[data-sprite="tab_goals_off"]')).not.toBeNull();
+    const bar = within(staffCard('cashier')).getByRole('progressbar', { name: /Cashier/ });
+    expect(bar).toHaveAttribute('data-kind', 'progress');
     handle.store.dispose();
   });
 });

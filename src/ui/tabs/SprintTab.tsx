@@ -7,6 +7,9 @@
 import { SPRINT_STAGE_STEP } from '../../game/config';
 import { formatCompact, formatFull } from '../../game/format';
 import { useGameSelector, useGameStore } from '../../store/useGame';
+import { SpriteButton } from '../kit/SpriteButton';
+import { SpriteIcon } from '../kit/SpriteIcon';
+import { SpritePanel } from '../kit/SpritePanel';
 
 export function SprintTab() {
   const store = useGameStore();
@@ -23,7 +26,7 @@ export function SprintTab() {
     <section aria-label="Sprint" className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
       <h2 className="m-0 text-xl font-extrabold">Hustle Sprint</h2>
 
-      <section aria-label="Hustle Sprint intro" className="panel min-w-0 p-3 sm:p-4">
+      <SpritePanel role="region" aria-label="Hustle Sprint intro" className="min-w-0">
         <p className="m-0 text-sm sm:text-base">
           Three 60-second rounds. Each round gives a fresh bankroll and a coin-earned quota. Spend
           coins on temporary upgrades, earn your quota before time runs out, and clear all three
@@ -40,7 +43,10 @@ export function SprintTab() {
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-sm font-semibold">Best score</dt>
+            <dt className="flex items-center gap-2 text-sm font-semibold">
+              <SpriteIcon name="trophy" scale={2} />
+              Best score
+            </dt>
             <dd className="m-0">
               <span
                 className="num text-sm font-bold"
@@ -89,16 +95,16 @@ export function SprintTab() {
           businesses and relocations are untouched; only Sprint records change.
         </p>
 
-        <button
-          type="button"
-          className="btn btn-gold mt-4 w-full sm:w-auto"
+        <SpriteButton
+          glow
+          className="mt-4 w-full sm:w-auto"
           onClick={() => {
             store.startSprint();
           }}
         >
           Start Sprint
-        </button>
-      </section>
+        </SpriteButton>
+      </SpritePanel>
     </section>
   );
 }

@@ -4,7 +4,7 @@
  * State is driven through real store actions (plus the deterministic winning
  * loop) rather than private hooks; atlas/canvas/ResizeObserver are faked.
  */
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Atlas, AtlasSprite, CustomersMeta } from '../../art/atlas';
@@ -22,6 +22,7 @@ import {
 } from '../../test/fixtures';
 import type { GameStore } from '../../store/gameStore';
 import { AppShell } from '../AppShell';
+import { clearAtlasHookCache } from '../kit/atlas';
 import { SprintMode } from '../SprintMode';
 import { SprintTab } from '../tabs/SprintTab';
 
@@ -65,8 +66,58 @@ const COMMON_ATLAS: Atlas = (() => {
     'tap_burst',
     'banner_welcome',
     'coin',
+    'rp',
+    'icon_wallet',
+    'icon_crew',
+    'icon_watch_ad',
+    'boost_x2',
+    'boost_hours',
+    'trophy',
+    'truck',
     'cust_van',
     'cust_bubble',
+    'panel_9slice',
+    'modal_9slice',
+    'toast_9slice',
+    'button_normal',
+    'button_pressed',
+    'button_disabled',
+    'button_glow',
+    'tab_bg_on',
+    'tab_bg_off',
+    'tab_business',
+    'tab_business_off',
+    'tab_goals',
+    'tab_goals_off',
+    'tab_ranks',
+    'tab_ranks_off',
+    'tab_staff',
+    'tab_staff_off',
+    'tab_wallet',
+    'tab_wallet_off',
+    'bar_frame',
+    'bar_fill_green',
+    'bar_fill_blue',
+    'bar_fill_ember',
+    'timer_ring',
+    'wait_pips',
+    'levelup',
+    'badge_stall',
+    'badge_shop',
+    'badge_cafe',
+    'badge_workshop',
+    'badge_warehouse',
+    'badge_hq',
+    'goal_done',
+    'goal_empty',
+    'flame_1',
+    'flame_2',
+    'flame_3',
+    'streak_freeze',
+    'cust_heart',
+    'staff_frame_common',
+    'staff_frame_rare',
+    'staff_frame_epic',
     ...FONT_CHARS.split('').map((c) => `font_${c}`),
     'font_comma',
     'font_dot',
@@ -81,6 +132,11 @@ const COMMON_ATLAS: Atlas = (() => {
   }
   atlas.sprites['tap_burst'] = sprite('tap_burst', 8, 8, 2, 6);
   atlas.sprites['banner_welcome'] = sprite('banner_welcome', 64, 16);
+  atlas.sprites['timer_ring'] = sprite('timer_ring', 24, 24, 13, 0);
+  atlas.sprites['wait_pips'] = sprite('wait_pips', 56, 16, 4, 0);
+  atlas.sprites['bar_frame'] = sprite('bar_frame', 16, 8);
+  atlas.sprites['panel_9slice'] = sprite('panel_9slice', 24, 24);
+  atlas.sprites['modal_9slice'] = sprite('modal_9slice', 32, 32);
   return atlas;
 })();
 
@@ -171,6 +227,7 @@ function setVisibility(state: 'visible' | 'hidden'): void {
 }
 
 beforeEach(() => {
+  clearAtlasHookCache();
   fakeCtx = makeFakeContext();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(fakeCtx.ctx);
   rafPending = new Map();
@@ -244,7 +301,7 @@ function sprintRecords(store: GameStore): unknown {
 // --- SprintTab -------------------------------------------------------------
 
 describe('SprintTab', () => {
-  it('shows the intro copy, persistent records, badge progress and notes', () => {
+  it('shows the intro copy, persistent records, badge progress and notes', async () => {
     const handle = createTestStore({
       save: makeSave(NOW, {
         sprint: { stage: 2, bestScore: 12_345, wins: 3, winningDays: ['2026-01-10', '2026-01-11'] },
@@ -269,6 +326,12 @@ describe('SprintTab', () => {
     expect(screen.getByText(/Quota multiplier/)).toBeTruthy();
     expect(screen.getByText(/1\.06/)).toBeTruthy();
     expect(screen.getByText(/does not affect main-game progress/i)).toBeTruthy();
+    await waitFor(() => {
+      expect(document.querySelector('canvas[data-sprite="trophy"]')).not.toBeNull();
+    });
+    expect(screen.getByRole('button', { name: 'Start Sprint' }).className).toContain(
+      'sprite-button',
+    );
     handle.store.dispose();
   });
 
@@ -388,6 +451,12 @@ describe('SprintMode intro and playing', () => {
     const quota = screen.getByRole('progressbar', { name: /quota/i });
     expect(quota).toHaveAttribute('aria-valuemax', '100');
     expect(quota).toHaveAttribute('aria-valuenow', '1');
+    expect(quota).toHaveAttribute('data-kind', 'pips');
+    expect(quota.querySelector('canvas')).not.toBeNull();
+    const timer = screen.getByRole('progressbar', { name: 'Sprint timer' });
+    expect(timer).toHaveAttribute('data-kind', 'timer');
+    expect(timer).toHaveAttribute('aria-valuemax', '60000');
+    expect(timer.querySelector('canvas')).not.toBeNull();
     expect(screen.getByText(/Stage 1 · Round 1 of 3/)).toBeTruthy();
     expect(screen.getByText(/Score/)).toBeTruthy();
     expect(handle.store.getSnapshot().save.economy.coins).toBe(mainCoinsBefore);

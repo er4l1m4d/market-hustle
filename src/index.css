@@ -153,6 +153,7 @@ button:disabled {
     padding: 0.25rem 0.625rem;
     font-size: 0.8125rem;
     font-weight: 700;
+    color: #241d1a;
   }
 
   .hint-note {

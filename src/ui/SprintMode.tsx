@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { claimableAchievementIds } from '../game/achievements';
-import { ACHIEVEMENT_DEFS, CITY_DEFS } from '../game/config';
+import { ACHIEVEMENT_DEFS, CITY_DEFS, CONSTANTS } from '../game/config';
 import { canAfford } from '../game/economy';
 import { formatCompact, formatFull } from '../game/format';
 import { resolveCity } from '../game/relocation';
@@ -24,6 +24,9 @@ import type { AchievementId, BuyMode } from '../game/types';
 import { useGameSelector, useGameStore } from '../store/useGame';
 import { Modal } from './Modal';
 import { PixelText } from './PixelText';
+import { SpriteBar } from './kit/SpriteBar';
+import { SpriteButton } from './kit/SpriteButton';
+import { SpritePanel } from './kit/SpritePanel';
 
 const BUY_MODES: readonly BuyMode[] = [1, 10, 100, 'max'];
 const SPRINT_ACHIEVEMENT_IDS: readonly AchievementId[] = [
@@ -88,7 +91,6 @@ export function SprintMode() {
   const clock = formatClock(run.timeRemainingMs);
   const earned = run.round.earned;
   const quota = run.round.quota;
-  const quotaPct = quota > 0 ? Math.min(100, (Math.min(earned, quota) / quota) * 100) : 0;
 
   const nextIndex = nextRoundIndexOf(run.roundIndex);
   const nextRound =
@@ -110,9 +112,9 @@ export function SprintMode() {
     <section aria-label="Hustle Sprint" className="relative z-10 mx-auto w-full max-w-6xl min-w-0 p-3 sm:p-4">
       <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start">
         <div className="flex min-w-0 flex-col gap-3">
-          <button
-            type="button"
-            className="btn btn-gold w-full"
+          <SpriteButton
+            glow
+            fullWidth
             aria-label={`Tap to earn ${formatFull(gain)} coins`}
             disabled={!playing}
             onClick={() => {
@@ -121,11 +123,11 @@ export function SprintMode() {
           >
             <span>Tap</span>
             <span className="num">+{formatCompact(gain)}</span>
-          </button>
+          </SpriteButton>
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <section aria-label="Sprint status" className="panel min-w-0 p-3 sm:p-4">
+          <SpritePanel role="region" aria-label="Sprint status" className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <p className="num m-0 text-sm font-bold">
                 Stage {run.stage} · Round {run.roundIndex + 1} of 3
@@ -148,40 +150,43 @@ export function SprintMode() {
                 color="gold"
                 label={`Time remaining ${String(clock.seconds)} seconds`}
               />
-              <button
-                type="button"
-                className="btn btn-small ml-auto"
+              <SpriteBar
+                kind="timer"
+                value={run.timeRemainingMs}
+                max={CONSTANTS.SPRINT_ROUND_MS}
+                label="Sprint timer"
+              />
+              <SpriteButton
+                size="sm"
+                className="ml-auto"
                 disabled={!playing}
                 onClick={() => {
                   store.sprintPause();
                 }}
               >
                 Pause
-              </button>
+              </SpriteButton>
             </div>
 
-            <div
-              role="progressbar"
-              aria-label={`Round quota: ${formatFull(earned)} of ${formatFull(quota)} earned`}
-              aria-valuemin={0}
-              aria-valuemax={quota}
-              aria-valuenow={Math.min(earned, quota)}
-              className="mt-3 h-4 overflow-hidden rounded-[10px] border-2 border-ink bg-cream"
-            >
-              <div className="h-full bg-teal" style={{ width: `${String(quotaPct)}%` }} />
-            </div>
+            <SpriteBar
+              className="mt-3"
+              kind="pips"
+              label="Round quota progress"
+              value={earned}
+              max={quota}
+            />
             <p className="num m-0 mt-1 text-sm font-semibold">
               {`${formatCompact(earned)} / ${formatCompact(quota)}`}
               <span className="ml-2 font-sans">earned toward quota</span>
             </p>
-          </section>
+          </SpritePanel>
 
           <div role="group" aria-label="Buy amount" className="flex flex-wrap gap-2">
             {BUY_MODES.map((mode) => (
-              <button
+              <SpriteButton
                 key={String(mode)}
-                type="button"
-                className={`btn btn-small ${buyMode === mode ? 'btn-gold' : ''}`}
+                size="sm"
+                glow={buyMode === mode}
                 aria-pressed={buyMode === mode}
                 disabled={!playing}
                 onClick={() => {
@@ -189,7 +194,7 @@ export function SprintMode() {
                 }}
               >
                 {mode === 'max' ? 'Max' : `×${String(mode)}`}
-              </button>
+              </SpriteButton>
             ))}
           </div>
 
@@ -215,10 +220,12 @@ export function SprintMode() {
                 : `Buy ${name} ×${String(buyMode)} for ${formatFull(cost)} coins`;
 
               return (
-                <article
+                <SpritePanel
                   key={name}
+                  role="article"
                   aria-label={name}
-                  className={`panel min-w-0 p-3 ${affordableNow ? 'bg-mint' : ''}`}
+                  padded={false}
+                  className={`min-w-0 p-3 ${affordableNow ? 'bg-mint text-ink' : ''}`}
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <h3 className="m-0 text-base font-extrabold">{name}</h3>
@@ -235,9 +242,9 @@ export function SprintMode() {
                       {`Need ${formatFull(needed)} more`}
                     </p>
                   )}
-                  <button
-                    type="button"
-                    className="btn btn-gold mt-3 w-full"
+                  <SpriteButton
+                    glow={!buyDisabled}
+                    className="mt-3 w-full"
                     aria-label={buyLabel}
                     disabled={buyDisabled}
                     onClick={() => {
@@ -250,8 +257,8 @@ export function SprintMode() {
                     ) : (
                       <span className="num">{formatCompact(cost)} coins</span>
                     )}
-                  </button>
-                </article>
+                  </SpriteButton>
+                </SpritePanel>
               );
             })}
           </div>
@@ -263,16 +270,15 @@ export function SprintMode() {
           titleId="sprint-round-intro-heading"
           dismissible={false}
           footer={
-            <button
-              type="button"
-              className="btn btn-gold"
+            <SpriteButton
+              glow
               data-autofocus
               onClick={() => {
                 store.beginSprintRound();
               }}
             >
               {`Start Round ${String(run.roundIndex + 1)}`}
-            </button>
+            </SpriteButton>
           }
         >
           <h2 id="sprint-round-intro-heading" className="m-0 text-xl font-extrabold">
@@ -293,16 +299,15 @@ export function SprintMode() {
           titleId="sprint-round-clear-heading"
           dismissible={false}
           footer={
-            <button
-              type="button"
-              className="btn btn-gold"
+            <SpriteButton
+              glow
               data-autofocus
               onClick={() => {
                 store.startNextSprintRound();
               }}
             >
               {`Start Round ${String(run.roundIndex + 2)}`}
-            </button>
+            </SpriteButton>
           }
         >
           <h2 id="sprint-round-clear-heading" className="m-0 text-xl font-extrabold">
@@ -329,34 +334,30 @@ export function SprintMode() {
           dismissible={false}
           footer={
             <>
-              <button
-                type="button"
-                className="btn btn-gold"
+              <SpriteButton
+                glow
                 data-autofocus
                 onClick={() => {
                   store.sprintResume();
                 }}
               >
                 Resume
-              </button>
-              <button
-                type="button"
-                className="btn"
+              </SpriteButton>
+              <SpriteButton
                 onClick={() => {
                   store.sprintRestart();
                 }}
               >
                 Restart Run
-              </button>
-              <button
-                type="button"
-                className="btn btn-brick"
+              </SpriteButton>
+              <SpriteButton
+                variant="danger"
                 onClick={() => {
                   store.sprintQuit();
                 }}
               >
                 Quit to City
-              </button>
+              </SpriteButton>
             </>
           }
         >
@@ -373,25 +374,22 @@ export function SprintMode() {
           dismissible={false}
           footer={
             <>
-              <button
-                type="button"
-                className="btn btn-gold"
+              <SpriteButton
+                glow
                 data-autofocus
                 onClick={() => {
                   store.viewSprintAchievements();
                 }}
               >
                 View Achievements
-              </button>
-              <button
-                type="button"
-                className="btn"
+              </SpriteButton>
+              <SpriteButton
                 onClick={() => {
                   store.exitSprint();
                 }}
               >
                 Back to City
-              </button>
+              </SpriteButton>
             </>
           }
         >
@@ -431,25 +429,22 @@ export function SprintMode() {
           dismissible={false}
           footer={
             <>
-              <button
-                type="button"
-                className="btn btn-gold"
+              <SpriteButton
+                glow
                 data-autofocus
                 onClick={() => {
                   store.sprintRetry();
                 }}
               >
                 Retry
-              </button>
-              <button
-                type="button"
-                className="btn"
+              </SpriteButton>
+              <SpriteButton
                 onClick={() => {
                   store.exitSprint();
                 }}
               >
                 Back to City
-              </button>
+              </SpriteButton>
             </>
           }
         >

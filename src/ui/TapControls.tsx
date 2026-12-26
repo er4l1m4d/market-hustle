@@ -9,6 +9,9 @@ import { formatCompact, formatDuration, formatFull } from '../game/format';
 import { adBoostDurationMs } from '../game/staff';
 import { CONSTANTS } from '../game/config';
 import { useGameSelector, useGameStore } from '../store/useGame';
+import { SpriteButton } from './kit/SpriteButton';
+import { SpriteIcon } from './kit/SpriteIcon';
+import { SpritePanel } from './kit/SpritePanel';
 
 export function TapControls() {
   const store = useGameStore();
@@ -30,36 +33,39 @@ export function TapControls() {
 
   return (
     <section aria-label="Tap and boost" className="flex flex-col gap-3 px-3 sm:px-4">
-      <button
-        type="button"
-        className="btn btn-gold w-full text-2xl"
+      <SpriteButton
+        glow
+        size="lg"
+        fullWidth
         aria-label={`Tap to earn ${formatFull(gain)} coins`}
         onClick={() => {
           store.tapMain(undefined, 'button');
         }}
       >
         Tap <span className="num">+{formatCompact(gain)}</span>
-      </button>
+      </SpriteButton>
 
       {showTapHint ? (
         <div role="note" className="hint-note flex items-center gap-2">
           <span className="flex-1 text-sm font-semibold">Tap the market to earn coins</span>
-          <button
-            type="button"
-            className="btn btn-small"
+          <SpriteButton
+            size="sm"
             aria-label="Dismiss tap hint"
             onClick={() => {
               store.markTipSeen('tap-hint');
             }}
           >
             Dismiss
-          </button>
+          </SpriteButton>
         </div>
       ) : null}
 
-      <div className="panel p-3">
+      <SpritePanel padded={false} className="p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="m-0 text-base font-extrabold">Boost</h2>
+          <h2 className="m-0 flex items-center gap-2 text-base font-extrabold">
+            <SpriteIcon name="boost_x2" scale={1} />
+            Boost
+          </h2>
           {save.boost.remainingMs > 0 ? (
             <span className="num text-sm font-bold">
               ×2 active: {formatDuration(save.boost.remainingMs)}
@@ -71,38 +77,38 @@ export function TapControls() {
           <span className="num">{formatDuration(boostDuration)}</span> and +{CONSTANTS.AD_BOOST_RP}{' '}
           Preview RP.
         </p>
-        <button
-          type="button"
-          className="btn btn-teal mt-2 w-full"
+        <SpriteButton
+          fullWidth
+          className="mt-2"
           aria-label="Watch Ad"
           disabled={!availability.eligible}
           onClick={() => {
             store.watchAd();
           }}
         >
+          <SpriteIcon name="icon_watch_ad" scale={1} />
           Watch Ad <span className="num">+{CONSTANTS.AD_BOOST_RP} Preview RP</span>{' '}
           <span className="num">{formatDuration(boostDuration)}</span>
-        </button>
+        </SpriteButton>
         {!availability.eligible && reason !== '' ? (
           <p className="mt-1 text-sm font-semibold">{reason}</p>
         ) : null}
-      </div>
+      </SpritePanel>
 
       {showBoostHint ? (
         <div role="note" className="hint-note flex items-center gap-2">
           <span className="flex-1 text-sm font-semibold">
             Watch a short simulated preview ad for ×2 income
           </span>
-          <button
-            type="button"
-            className="btn btn-small"
+          <SpriteButton
+            size="sm"
             aria-label="Dismiss boost hint"
             onClick={() => {
               store.markTipSeen('boost-hint');
             }}
           >
             Dismiss
-          </button>
+          </SpriteButton>
         </div>
       ) : null}
     </section>

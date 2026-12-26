@@ -11,50 +11,12 @@ import { staffSetStatus } from '../../game/staff';
 import type { CrewSegment } from '../../game/types';
 import { claimableCountsEqual, selectClaimableCounts } from '../../store/selectors';
 import { useGameSelector, useGameStore } from '../../store/useGame';
-import { AtlasIcon } from '../Icon';
-
-function PersonFallback() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-      <circle cx="18" cy="11" r="6" fill="#f4b740" stroke="#241d1a" strokeWidth="2" />
-      <path d="M6 30 C6 22 30 22 30 30 Z" fill="#157f78" stroke="#241d1a" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function FrameFallback() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-      <rect x="4" y="4" width="28" height="28" fill="none" stroke="#241d1a" strokeWidth="2.5" />
-    </svg>
-  );
-}
-
-function PerkFallback() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z"
-        fill="#f4b740"
-        stroke="#241d1a"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CountBadge({ count }: { count: number }) {
-  if (count <= 0) return null;
-  return (
-    <span
-      aria-label={`${String(count)} claimable`}
-      className="num ml-1 inline-flex min-h-[20px] min-w-[20px] items-center justify-center rounded-full border-2 border-ink bg-brick px-1 text-[11px] font-extrabold text-paper"
-    >
-      {count}
-    </span>
-  );
-}
+import { SpriteBar } from '../kit/SpriteBar';
+import { SpriteButton } from '../kit/SpriteButton';
+import { SpriteIcon } from '../kit/SpriteIcon';
+import { SpritePanel } from '../kit/SpritePanel';
+import { SpriteStaffCard } from '../kit/SpriteStaffCard';
+import { SpriteTabs, type SpriteTabItem } from '../kit/SpriteTabs';
 
 export function CrewTab() {
   const store = useGameStore();
@@ -67,36 +29,38 @@ export function CrewTab() {
     store.setCrewSegment(next);
   };
 
+  const tabItems: readonly SpriteTabItem<CrewSegment>[] = [
+    {
+      id: 'staff',
+      label: 'Staff',
+      iconOn: 'tab_staff',
+      iconOff: 'tab_staff_off',
+      badge: counts.sets,
+    },
+    {
+      id: 'achievements',
+      label: 'Achievements',
+      iconOn: 'tab_goals',
+      iconOff: 'tab_goals_off',
+      badge: counts.achievements,
+    },
+  ];
+
   return (
     <section aria-label="Crew" className="flex min-w-0 flex-col gap-3 p-3 sm:p-4">
-      <h2 className="m-0 text-xl font-extrabold">Crew</h2>
+      <h2 className="m-0 flex items-center gap-2 text-xl font-extrabold">
+        <SpriteIcon name="icon_crew" scale={2} />
+        Crew
+      </h2>
 
-      <div role="tablist" aria-label="Crew sections" className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={segment === 'staff'}
-          className={`btn btn-small ${segment === 'staff' ? 'btn-gold' : ''}`}
-          onClick={() => {
-            setSegment('staff');
-          }}
-        >
-          Staff
-          <CountBadge count={counts.sets} />
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={segment === 'achievements'}
-          className={`btn btn-small ${segment === 'achievements' ? 'btn-gold' : ''}`}
-          onClick={() => {
-            setSegment('achievements');
-          }}
-        >
-          Achievements
-          <CountBadge count={counts.achievements} />
-        </button>
-      </div>
+      <SpriteTabs
+        items={tabItems}
+        value={segment}
+        onChange={setSegment}
+        ariaLabel="Crew sections"
+        idPrefix="crew-tab"
+        className="flex-wrap gap-2"
+      />
 
       {segment === 'staff' ? (
         <>
@@ -116,9 +80,9 @@ export function CrewTab() {
                   {status.claimed ? (
                     <span className="chip">Set bonus claimed</span>
                   ) : (
-                    <button
-                      type="button"
-                      className="btn btn-small btn-gold"
+                    <SpriteButton
+                      size="sm"
+                      glow
                       aria-label={`Claim ${set.name} set bonus`}
                       disabled={!status.canClaim}
                       onClick={() => {
@@ -126,7 +90,7 @@ export function CrewTab() {
                       }}
                     >
                       Claim <span className="num">+{set.bonusRp} Preview RP</span>
-                    </button>
+                    </SpriteButton>
                   )}
                 </div>
 
@@ -136,31 +100,24 @@ export function CrewTab() {
                     if (!def) return null;
                     const { current, target } = member.condition;
                     const nowValue = Math.min(current, target);
-                    const pct = target > 0 ? Math.min(100, (nowValue / target) * 100) : 0;
                     const rarityLabel =
                       def.rarity.charAt(0).toUpperCase() + def.rarity.slice(1);
                     return (
-                      <article
+                      <SpritePanel
                         key={def.id}
+                        role="article"
                         data-staff={def.id}
                         aria-label={def.name}
-                        className="panel min-w-0 p-3"
+                        padded={false}
+                        className="min-w-0 p-3"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="relative inline-flex shrink-0 items-center justify-center">
-                            <AtlasIcon
-                              name={`staff_frame_${def.rarity}`}
-                              fallback={<FrameFallback />}
-                              size={44}
-                            />
-                            <span className="absolute inset-0 inline-flex items-center justify-center">
-                              <AtlasIcon
-                                name={`staff_${def.id}`}
-                                fallback={<PersonFallback />}
-                                size={36}
-                              />
-                            </span>
-                          </span>
+                          <SpriteStaffCard
+                            staffId={def.id}
+                            rarity={def.rarity}
+                            perk={def.perk}
+                            scale={3}
+                          />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <h4 className="m-0 text-base font-extrabold">{def.name}</h4>
@@ -169,36 +126,26 @@ export function CrewTab() {
                             <p className="m-0 mt-1 text-sm font-semibold">
                               {rarityLabel} · {set.name}
                             </p>
-                            <p className="mt-1 flex items-center gap-2 text-sm">
-                              <AtlasIcon
-                                name={`perk_${def.perk}`}
-                                fallback={<PerkFallback />}
-                                size={20}
-                              />
-                              <span>
-                                {member.unlocked
-                                  ? `Perk active: ${def.perkText}`
-                                  : def.perkText}
-                              </span>
+                            <p className="m-0 mt-1 text-sm">
+                              {member.unlocked
+                                ? `Perk active: ${def.perkText}`
+                                : def.perkText}
                             </p>
                             <p className="m-0 mt-1 text-sm">{def.conditionText}</p>
                           </div>
                         </div>
 
-                        <div
-                          role="progressbar"
-                          aria-label={`${def.name}: ${formatFull(current)} of ${formatFull(target)} progress`}
-                          aria-valuemin={0}
-                          aria-valuemax={target}
-                          aria-valuenow={nowValue}
-                          className="mt-3 h-4 overflow-hidden rounded-[10px] border-2 border-ink bg-cream"
-                        >
-                          <div className="h-full bg-teal" style={{ width: `${String(pct)}%` }} />
-                        </div>
+                        <SpriteBar
+                          className="mt-3"
+                          kind="progress"
+                          label={`${def.name}: ${formatFull(current)} of ${formatFull(target)} progress`}
+                          value={nowValue}
+                          max={target}
+                        />
                         <p className="num m-0 mt-1 text-sm font-semibold">
                           {`${formatCompact(current)}/${formatCompact(target)}`}
                         </p>
-                      </article>
+                      </SpritePanel>
                     );
                   })}
                 </div>
@@ -226,14 +173,15 @@ export function CrewTab() {
                   const current = progress.current;
                   const target = progress.target;
                   const nowValue = Math.min(current, target);
-                  const pct = target > 0 ? Math.min(100, (nowValue / target) * 100) : 0;
                   const claimable = claimableAchievements.has(def.id);
                   return (
-                    <article
+                    <SpritePanel
                       key={def.id}
+                      role="article"
                       data-achievement={def.id}
                       aria-label={def.name}
-                      className="panel min-w-0 p-3"
+                      padded={false}
+                      className="min-w-0 p-3"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="m-0 text-base font-extrabold">{def.name}</h4>
@@ -248,16 +196,13 @@ export function CrewTab() {
                         </p>
                       ) : null}
 
-                      <div
-                        role="progressbar"
-                        aria-label={`${def.name}: ${formatFull(current)} of ${formatFull(target)} progress`}
-                        aria-valuemin={0}
-                        aria-valuemax={target}
-                        aria-valuenow={nowValue}
-                        className="mt-3 h-4 overflow-hidden rounded-[10px] border-2 border-ink bg-cream"
-                      >
-                        <div className="h-full bg-teal" style={{ width: `${String(pct)}%` }} />
-                      </div>
+                      <SpriteBar
+                        className="mt-3"
+                        kind="progress"
+                        label={`${def.name}: ${formatFull(current)} of ${formatFull(target)} progress`}
+                        value={nowValue}
+                        max={target}
+                      />
                       <p className="num m-0 mt-1 text-sm font-semibold">
                         {`${formatCompact(current)}/${formatCompact(target)}`}
                       </p>
@@ -266,21 +211,20 @@ export function CrewTab() {
                         {progress.claimed ? (
                           <span className="chip">Claimed</span>
                         ) : claimable ? (
-                          <button
-                            type="button"
-                            className="btn btn-gold"
+                          <SpriteButton
+                            glow
                             aria-label={`Claim ${def.name} achievement`}
                             onClick={() => {
                               store.claimAchievement(def.id);
                             }}
                           >
                             Claim <span className="num">+{def.rp} Preview RP</span>
-                          </button>
+                          </SpriteButton>
                         ) : (
                           <span className="chip">In progress</span>
                         )}
                       </div>
-                    </article>
+                    </SpritePanel>
                   );
                 })}
               </div>

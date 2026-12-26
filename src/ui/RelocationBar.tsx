@@ -5,6 +5,10 @@
 import { formatCompact, formatFull } from '../game/format';
 import { relocationPreview } from '../game/relocation';
 import { useGameSelector, useGameStore } from '../store/useGame';
+import { SpriteBar } from './kit/SpriteBar';
+import { SpriteButton } from './kit/SpriteButton';
+import { SpriteIcon } from './kit/SpriteIcon';
+import { SpritePanel } from './kit/SpritePanel';
 
 export function RelocationBar() {
   const store = useGameStore();
@@ -13,35 +17,30 @@ export function RelocationBar() {
   const preview = relocationPreview(save);
   const target = preview.targetCoins;
   const current = Math.min(save.economy.cityLifetimeCoins, target);
-  const pct = target > 0 ? Math.min(100, (current / target) * 100) : 0;
   const showTip =
     preview.canRelocate && !save.onboarding.tipsSeen.includes('relocation-ready');
 
   return (
     <section aria-label="Relocation" className="px-3 pb-3 sm:px-4">
-      <div className="panel p-3">
+      <SpritePanel padded={false} className="p-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="m-0 text-base font-extrabold">Next city</h2>
+          <h2 className="m-0 flex items-center gap-2 text-base font-extrabold">
+            <SpriteIcon name="truck" scale={2} />
+            Next city
+          </h2>
           <span className="num text-sm font-bold">
             {formatCompact(current)} / {formatCompact(target)}
           </span>
           <span className="text-sm font-semibold">Stay bonus +{preview.stayBonusPct}%</span>
         </div>
-        <div
-          role="progressbar"
-          aria-label="Relocation progress"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(target)}
-          aria-valuenow={Math.round(current)}
-          className={`mt-2 h-5 overflow-hidden rounded-[10px] border-2 border-ink ${
-            preview.canRelocate ? 'bg-gold' : 'bg-cream'
-          }`}
-        >
-          <div
-            className={`h-full ${preview.canRelocate ? 'bg-gold-dark' : 'bg-teal'}`}
-            style={{ width: `${String(pct)}%` }}
-          />
-        </div>
+        <SpriteBar
+          className="mt-2"
+          kind="progress"
+          tone="blue"
+          label="Relocation progress"
+          value={Math.round(current)}
+          max={Math.round(target)}
+        />
         <p className="mt-1 text-sm">
           {preview.nextThresholdCoins !== null && preview.nextThresholdPct !== null ? (
             <>
@@ -54,31 +53,31 @@ export function RelocationBar() {
           )}
         </p>
         {preview.canRelocate ? (
-          <button
-            type="button"
-            className="btn btn-gold mt-2 w-full"
+          <SpriteButton
+            glow
+            fullWidth
+            className="mt-2"
             onClick={() => {
               store.openRelocation();
             }}
           >
             Relocate to {preview.destination.name}
-          </button>
+          </SpriteButton>
         ) : null}
-      </div>
+      </SpritePanel>
 
       {showTip ? (
         <div role="note" className="hint-note mt-2 flex items-center gap-2">
           <span className="flex-1 text-sm font-semibold">Relocate when ready for a permanent bonus</span>
-          <button
-            type="button"
-            className="btn btn-small"
+          <SpriteButton
+            size="sm"
             aria-label="Dismiss relocation hint"
             onClick={() => {
               store.markTipSeen('relocation-ready');
             }}
           >
             Dismiss
-          </button>
+          </SpriteButton>
         </div>
       ) : null}
     </section>

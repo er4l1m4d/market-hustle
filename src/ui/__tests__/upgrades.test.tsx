@@ -2,7 +2,7 @@
  * UpgradesTab: shared buy mode, locked/affordable/max states, buying and the
  * one-time unlock hint.
  */
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Atlas, AtlasSprite } from '../../art/atlas';
@@ -11,6 +11,7 @@ import { CITY_DEFS } from '../../game/config';
 import { nextLevelCost } from '../../game/economy';
 import { formatFull } from '../../game/format';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
+import { clearAtlasHookCache } from '../kit/atlas';
 import { UpgradesTab } from '../tabs/UpgradesTab';
 
 vi.mock('../../art/atlas', async (importOriginal) => {
@@ -27,10 +28,32 @@ function sprite(name: string): AtlasSprite {
 
 const CITY_ATLAS: Atlas = (() => {
   const names = CITY_DEFS.flatMap((city) =>
-    city.businessIds.map((id) => `${id}_icon`),
+    city.businessIds.flatMap((id) => [
+      `${id}_icon`,
+      `${id}_idle`,
+      `${id}_flash`,
+      `${id}_locked`,
+    ]),
   );
+  const kitNames = [
+    'panel_9slice',
+    'button_normal',
+    'button_pressed',
+    'button_disabled',
+    'button_glow',
+    'coin',
+    'badge_stall',
+    'badge_shop',
+    'badge_cafe',
+    'badge_workshop',
+    'badge_warehouse',
+    'badge_hq',
+    'bar_frame',
+    'bar_fill_green',
+    'levelup',
+  ];
   const sprites: Record<string, AtlasSprite> = Object.fromEntries(
-    names.map((name) => [name, sprite(name)]),
+    [...names, ...kitNames].map((name) => [name, sprite(name)]),
   );
   return {
     image: { width: 128, height: 128 } as unknown as CanvasImageSource,
@@ -40,9 +63,8 @@ const CITY_ATLAS: Atlas = (() => {
 })();
 
 beforeEach(() => {
-  loadAtlasMock.mockImplementation((name: string) =>
-    Promise.resolve(name === 'common' ? CITY_ATLAS : CITY_ATLAS),
-  );
+  clearAtlasHookCache();
+  loadAtlasMock.mockImplementation(() => Promise.resolve(CITY_ATLAS));
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     imageSmoothingEnabled: true,
     fillStyle: '',
@@ -191,6 +213,29 @@ describe('UpgradesTab', () => {
     expect(screen.getByText('Street Stand')).toBeTruthy();
     expect(screen.getByText('Lv 3')).toBeTruthy();
     expect(screen.getByText(/1\.5\/s/)).toBeTruthy();
+    handle.store.dispose();
+  });
+
+  it('renders building, icon and tier badge sprites for each tier', async () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { economy: { levels: [3, 0, 0, 0, 0, 0] } }),
+    });
+    renderWithStore(<UpgradesTab />, handle.store);
+    const stand = screen.getByRole('article', { name: 'Street Stand' });
+    const shop = screen.getByRole('article', { name: 'Corner Shop' });
+    await waitFor(() => {
+      expect(stand.querySelector('canvas[data-sprite="street_stand_idle"]')).toHaveAttribute(
+        'data-atlas',
+        'brightport',
+      );
+      expect(stand.querySelector('canvas[data-sprite="street_stand_icon"]')).not.toBeNull();
+      expect(stand.querySelector('canvas[data-sprite="badge_stall"]')).not.toBeNull();
+      expect(shop.querySelector('canvas[data-sprite="corner_shop_locked"]')).not.toBeNull();
+      expect(shop.querySelector('canvas[data-sprite="corner_shop_icon"]')).not.toBeNull();
+      expect(shop.querySelector('canvas[data-sprite="badge_shop"]')).not.toBeNull();
+    });
+    const buy = screen.getByRole('button', { name: /Buy Street Stand ×1/ });
+    expect(buy.querySelector('canvas[data-sprite="coin"]')).not.toBeNull();
     handle.store.dispose();
   });
 });
