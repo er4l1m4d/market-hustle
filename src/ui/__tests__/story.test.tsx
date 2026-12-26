@@ -519,7 +519,10 @@ describe('More sub-screens', () => {
 
     await user.click(screen.getByRole('button', { name: 'Seasons' }));
     expect(handle.store.getSnapshot().runtime.moreView).toBe('season');
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Seasons' }));
+    const seasonHeading = await screen.findByRole('heading', { name: /Season \d+/ });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(seasonHeading);
+    });
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(handle.store.getSnapshot().runtime.moreView).toBe('hub');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Seasons' }));
