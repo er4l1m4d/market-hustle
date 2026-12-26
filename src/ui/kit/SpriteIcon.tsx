@@ -34,6 +34,7 @@ export function SpriteIcon({
     if (!ctx) return;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, sprite.w, sprite.h);
     drawSprite(ctx, loaded, name, 0, 0, { frame });
   }, [loaded, sprite, name, scale, frame]);
 

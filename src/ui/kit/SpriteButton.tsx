@@ -7,6 +7,7 @@
 import {
   useState,
   type ButtonHTMLAttributes,
+  type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
@@ -47,6 +48,7 @@ export function SpriteButton({
   onPointerCancel,
   onKeyDown,
   onKeyUp,
+  onBlur,
   ...rest
 }: SpriteButtonProps): ReactElement {
   const atlas = useAtlas('common');
@@ -102,6 +104,11 @@ export function SpriteButton({
     if (event.key === ' ' || event.key === 'Enter') setPressed(false);
   };
 
+  const handleBlur = (event: ReactFocusEvent<HTMLButtonElement>): void => {
+    onBlur?.(event);
+    setPressed(false);
+  };
+
   return (
     <button
       {...rest}
@@ -117,6 +124,7 @@ export function SpriteButton({
       onPointerCancel={handlePointerCancel}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
+      onBlur={handleBlur}
     >
       <SpriteSurface
         draw={(ctx, size) => {

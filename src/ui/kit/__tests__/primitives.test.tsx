@@ -78,6 +78,7 @@ type SurfaceDraw = (ctx: CanvasRenderingContext2D, size: { width: number; height
 
 describe('SpriteSurface', () => {
   it('renders at the mocked box size, applies dpr, disables smoothing and draws', () => {
+    const dprSpy = vi.spyOn(window, 'devicePixelRatio', 'get').mockReturnValue(2);
     const draw = vi.fn<SurfaceDraw>();
     const { container } = render(<SpriteSurface draw={draw} />);
     const canvas = requireCanvas(container);
@@ -86,14 +87,15 @@ describe('SpriteSurface', () => {
     expect(canvas).toHaveClass('pointer-events-none');
     expect(canvas).toHaveClass('absolute');
     expect(canvas).toHaveClass('inset-0');
-    expect(canvas.width).toBe(320);
-    expect(canvas.height).toBe(120);
+    expect(canvas.width).toBe(640);
+    expect(canvas.height).toBe(240);
     expect(draw).toHaveBeenCalled();
 
     const ctx = recordingContext(canvas);
     expect(ctx.imageSmoothingEnabled).toBe(false);
-    expect(ctx.transforms).toContainEqual([1, 0, 0, 1, 0, 0]);
+    expect(ctx.transforms).toContainEqual([2, 0, 0, 2, 0, 0]);
     expect(draw.mock.calls[0]?.[1]).toEqual({ width: 320, height: 120 });
+    dprSpy.mockRestore();
   });
 
   it('draws nothing when getContext("2d") returns null', () => {
@@ -188,7 +190,7 @@ describe('SpriteIcon', () => {
     if (!sprite) throw new Error('tap_burst fixture missing');
     atlas.sprites['tap_burst'] = { ...sprite, frames: 3 };
     loadAtlasMock.mockResolvedValue(atlas);
-    const { container } = render(<SpriteIcon name="tap_burst" frame={1} scale={3} />);
+    const { container, rerender } = render(<SpriteIcon name="tap_burst" frame={1} scale={3} />);
 
     await waitFor(() => {
       expect(container.querySelector('canvas')).not.toBeNull();
@@ -200,6 +202,16 @@ describe('SpriteIcon', () => {
     expect(call?.sy).toBe(sprite.y);
     expect(canvas.width).toBe(sprite.w * 3);
     expect(canvas.height).toBe(sprite.h * 3);
+
+    // Re-drawing a different frame clears the previous frame first so
+    // transparent pixels from frame 1 cannot linger under frame 2.
+    const ctx = recordingContext(canvas);
+    ctx.resetCalls();
+    rerender(<SpriteIcon name="tap_burst" frame={2} scale={3} />);
+    await waitFor(() => {
+      expect(recordingContext(canvas).drawImageCalls[0]?.sx).toBe(sprite.x + 2 * sprite.w);
+    });
+    expect(ctx.clearRectCalls.length).toBeGreaterThan(0);
   });
 
   it('loads a city atlas by name and shares the cached atlas between components', async () => {
@@ -347,7 +359,7 @@ describe('SpriteButton', () => {
     fireEvent.keyDown(button, { key: 'Enter' });
     await waitForSprite(canvas, atlas, 'button_pressed');
     ctx.resetCalls();
-    fireEvent.keyUp(button, { key: 'Enter' });
+    fireEvent.blur(button);
     await waitForSprite(canvas, atlas, 'button_normal');
   });
 
