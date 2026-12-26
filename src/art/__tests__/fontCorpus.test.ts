@@ -106,6 +106,12 @@ describe('pixel font corpus', () => {
     expect(recording.drawImageCalls).toHaveLength(CORPUS.length);
   });
 
+  it('normalizes lowercase letters to the matching uppercase glyph', () => {
+    recording.drawImageCalls = [];
+    drawPixelText(recording as unknown as CanvasRenderingContext2D, ATLAS, 'a', { size: 1 });
+    expect(drawnGlyphNames(recording)).toEqual(['font_A']);
+  });
+
   it('PixelText mounts the canvas and draws the same complete glyph set', async () => {
     render(createElement(PixelText, { text: CORPUS, size: 1 }));
 

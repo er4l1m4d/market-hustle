@@ -82,14 +82,17 @@ const COMMON_UI: Record<string, readonly AssetMapping[]> = {
   bar_frame: [
     map(
       'SpriteBar kind="progress"',
-      'progress bar frame on RelocationBar (blue), Daily goal rows, Sprint quota, Crew progress and season goal rows (green)',
+      'progress bar frame on RelocationBar (blue), Daily goal rows, Sprint quota, Crew progress, season goal rows (green) and the Sprint timer bar (ember)',
     ),
   ],
   bar_fill_green: [
-    map('SpriteBar kind="progress" tone="green"', 'fill on Daily goal rows, Crew progress and season goal rows'),
+    map(
+      'SpriteBar kind="progress" tone="green"',
+      'fill on Daily goal rows, Sprint quota, Crew progress and season goal rows',
+    ),
   ],
   bar_fill_blue: [map('SpriteBar kind="progress" tone="blue"', 'fill on the RelocationBar progress meter')],
-  bar_fill_ember: [map('SpriteBar kind="progress" tone="ember"', 'fill on the Sprint quota bar')],
+  bar_fill_ember: [map('SpriteBar kind="progress" tone="ember"', 'fill on the Sprint timer bar')],
   cap_meter: [map('SpriteBar kind="cap" on SeasonScreen header', 'season points meter toward the 400-point cap')],
   cap_full_pulse: [map('SpriteBar kind="cap" on SeasonScreen header', 'pulse frame when the 400-point cap is reached')],
   timer_ring: [map('SpriteBar kind="timer" in SprintMode', 'countdown ring frame from remaining round time')],
@@ -135,7 +138,6 @@ const COMMON_UI: Record<string, readonly AssetMapping[]> = {
   chest_open: [map('SeasonScreen', 'claimed reward tier chest')],
   trophy: [
     map('RankingsScreen', 'trophy on the #1 podium column'),
-    map('RankingsScreen', 'top-three standings row medal decoration'),
     map('SprintTab', 'best-score card icon'),
     map('More hub', 'Rankings card icon'),
   ],
@@ -186,7 +188,10 @@ const COMMON_UI: Record<string, readonly AssetMapping[]> = {
     map('RelocationModal', 'moving truck beside the destination city'),
   ],
   levelup: [
-    map('UpgradesTab business cards', 'level-up sprite shown on the purchased card for the event flash window'),
+    map(
+      'UpgradesTab business cards',
+      'level-up sprite shown on the purchased card for the event flash window (main mode, not under reduced motion)',
+    ),
   ],
   banner_welcome: [map('CityBackdrop (drawCityDynamic)', 'welcome banner behind unlock and relocation text')],
   city_wipe: [map('CityBackdrop (drawBackdrop)', 'relocation wipe overlay across every scene tile')],
@@ -363,5 +368,5 @@ export const ASSET_USAGE: Readonly<Record<string, readonly AssetMapping[]>> = {
 
 /** Mappings for `spriteName`, or an empty list when the sprite is unknown. */
 export function usageFor(spriteName: string): readonly AssetMapping[] {
-  return ASSET_USAGE[spriteName] ?? [];
+  return Object.hasOwn(ASSET_USAGE, spriteName) ? (ASSET_USAGE[spriteName] ?? []) : [];
 }
