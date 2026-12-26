@@ -12,12 +12,14 @@ import {
   gotoSeeded,
   hudCoins,
   makeE2eSave,
+  openMoreCard,
   readSave,
   waitForSaved,
 } from './helpers';
 
 let consoleErrors: string[] = [];
 test.beforeEach(async ({ page }) => {
+  test.setTimeout(120_000);
   consoleErrors = collectConsoleErrors(page);
 });
 test.afterEach(async () => {
@@ -99,11 +101,31 @@ test('S11 axe: Crew Achievements segment', async ({ page }) => {
   await axeAudit(page, 'crew-achievements');
 });
 
-test('S11 axe: More tab with Preview Tools', async ({ page }) => {
+test('S11 axe: More hub and every sub-screen', async ({ page }) => {
   await gotoSeeded(page, seededProgress(Date.now()));
   await page.getByRole('tab', { name: /More/ }).click();
-  await expect(page.getByRole('heading', { name: 'More' })).toBeVisible();
-  await axeAudit(page, 'more');
+  await expect(page.getByRole('heading', { name: 'More', exact: true })).toBeVisible();
+  for (const name of ['Story', 'Seasons', 'Rankings', 'Preview Tools', 'Settings', 'New Game']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await axeAudit(page, 'more-hub');
+
+  await page.getByRole('button', { name: 'Story', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Story', exact: true })).toBeVisible();
+  await axeAudit(page, 'more-story');
+  await page.getByRole('button', { name: 'Empty Pocket', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Empty Pocket', exact: true })).toBeVisible();
+  await axeAudit(page, 'more-story-chapter');
+
+  await openMoreCard(page, 'Seasons');
+  await axeAudit(page, 'more-seasons');
+  await openMoreCard(page, 'Rankings');
+  await axeAudit(page, 'more-rankings');
+  await openMoreCard(page, 'Preview Tools');
+  await expect(page.getByRole('button', { name: 'Simulate 8h away' })).toBeVisible();
+  await axeAudit(page, 'more-preview-tools');
+  await openMoreCard(page, 'Settings');
+  await axeAudit(page, 'more-settings');
 });
 
 test('S11 axe: Sprint intro', async ({ page }) => {
@@ -128,7 +150,7 @@ test('S11 axe: offline (Preview simulation) modal', async ({ page }) => {
     page,
     makeE2eSave(Date.now(), { economy: { levels: [10, 0, 0, 0, 0, 0] } }),
   );
-  await page.getByRole('tab', { name: /More/ }).click();
+  await openMoreCard(page, 'Preview Tools');
   await page.getByRole('button', { name: 'Simulate 8h away' }).click();
   await expect(page.getByRole('dialog').getByText('Preview simulation')).toBeVisible();
   await axeAudit(page, 'offline-modal');
@@ -230,7 +252,7 @@ test('S11 keyboard: Enter buys a focused upgrade, Space taps once', async ({ pag
   const buy = page.getByRole('button', { name: /^Buy Street Stand ×1 for / });
   await buy.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('article[aria-label="Street Stand"]')).toContainText('Lv 2');
+  await expect(page.locator('[role="article"][aria-label="Street Stand"]')).toContainText('Lv 2');
 
   const coinsBefore = await hudCoins(page);
   const tapsBefore = (await readSave(page))?.economy.counters.taps ?? 0;
@@ -258,4 +280,36 @@ test('S11 keyboard: Esc closes the relocation modal and restores focus to the tr
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test('S11 keyboard: More hub cards open sub-screens on the heading and Escape restores the card focus', async ({
+  page,
+}) => {
+  await gotoSeeded(page, seededProgress(Date.now()));
+  const moreTab = page.getByRole('tab', { name: /More/ });
+
+  for (const name of ['Story', 'Seasons', 'Rankings'] as const) {
+    await moreTab.focus();
+    await page.keyboard.press('Enter');
+    const card = page.getByRole('button', { name, exact: true });
+    await expect(card).toBeVisible();
+    await card.focus();
+    await page.keyboard.press('Enter');
+    const headingName = name === 'Seasons' ? /^Season \d+$/ : new RegExp(`^${name}$`);
+    await expect(page.getByRole('heading', { name: headingName }).first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading', { name: 'More', exact: true })).toBeVisible();
+    await expect(card).toBeFocused();
+  }
+
+  // Opening a chapter with Enter focuses the chapter heading; Escape returns to the hub card.
+  await page.getByRole('button', { name: 'Story', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Story', exact: true })).toBeVisible();
+  const chapter = page.getByRole('button', { name: 'Empty Pocket', exact: true });
+  await chapter.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Empty Pocket', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'More', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Story', exact: true })).toBeFocused();
 });

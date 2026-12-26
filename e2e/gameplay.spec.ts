@@ -14,12 +14,14 @@ import {
   domButtonState,
   domClickButton,
   expectNoConsoleErrors,
+  findBackdropPoint,
   gotoFresh,
   gotoSeeded,
   hudCoins,
   hudRp,
   installClock,
   makeE2eSave,
+  openMoreCard,
   readRaw,
   readSave,
   rpSum,
@@ -92,10 +94,11 @@ test('S1 tap button, stage canvas, and Space/Enter keyboard taps earn without do
   await tapButton.click();
   await expect.poll(async () => hudCoins(page)).toBe(1);
 
-  // Direct stage-canvas pointer tap.
+  // Direct stage-canvas pointer tap on an uncovered part of the backdrop.
   const canvas = page.locator('canvas.pixelated');
   await expect(canvas).toBeVisible();
-  await canvas.click({ position: { x: 24, y: 24 } });
+  const point = await findBackdropPoint(page);
+  await page.mouse.click(point.x, point.y);
   await expect.poll(async () => hudCoins(page)).toBe(2);
 
   // Space with body focus routes to the global tap handler.
@@ -116,6 +119,7 @@ test('S1 tap button, stage canvas, and Space/Enter keyboard taps earn without do
 });
 
 test('S1 buy Street Stand x1 after earning enough coins', async ({ page }) => {
+  test.setTimeout(120_000);
   await gotoFresh(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -134,7 +138,7 @@ test('S1 buy Street Stand x1 after earning enough coins', async ({ page }) => {
   await expect(buyButton).toBeEnabled();
   await buyButton.click();
 
-  const card = page.locator('article[aria-label="Street Stand"]');
+  const card = page.locator('[role="article"][aria-label="Street Stand"]');
   await expect(card.getByText('Lv 1', { exact: true })).toBeVisible();
   const saved = await waitForSaved(page, (save) => save.economy.levels[0] === 1);
   expect(saved.economy.counters.levelsBought).toBe(1);
@@ -147,7 +151,7 @@ test('S1 buy-mode gating: x10/x100 unaffordable stay disabled, Max buys affordab
   await gotoSeeded(page, makeE2eSave(now, { economy: { coins: 50 } }));
 
   // Locked tier condition text on Corner Shop (needs Street Stand Lv 25).
-  const corner = page.locator('article[aria-label="Corner Shop"]');
+  const corner = page.locator('[role="article"][aria-label="Corner Shop"]');
   await expect(corner.getByText('Locked')).toBeVisible();
   await expect(corner.getByText('Street Stand Lv 0/25')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Buy Corner Shop/ })).toBeDisabled();
@@ -164,7 +168,7 @@ test('S1 buy-mode gating: x10/x100 unaffordable stay disabled, Max buys affordab
   await expect(maxBuy).toBeEnabled();
   await maxBuy.click();
 
-  const stand = page.locator('article[aria-label="Street Stand"]');
+  const stand = page.locator('[role="article"][aria-label="Street Stand"]');
   await expect(stand.getByText('Lv 4', { exact: true })).toBeVisible();
   await expect(corner.getByText('Street Stand Lv 4/25')).toBeVisible();
   await waitForSaved(page, (save) => save.economy.levels[0] === 4);
@@ -176,7 +180,7 @@ test('S1 buy modes x10 and Max purchase with a rich save', async ({ page }) => {
 
   await page.getByRole('group', { name: 'Buy amount' }).getByRole('button', { name: '×10', exact: true }).click();
   await page.getByRole('button', { name: /^Buy Street Stand ×10 for / }).click();
-  await expect(page.locator('article[aria-label="Street Stand"]').getByText('Lv 10', { exact: true })).toBeVisible();
+  await expect(page.locator('[role="article"][aria-label="Street Stand"]').getByText('Lv 10', { exact: true })).toBeVisible();
 
   await page.getByRole('group', { name: 'Buy amount' }).getByRole('button', { name: 'Max' }).click();
   await page.getByRole('button', { name: /^Buy Street Stand Max/ }).click();
@@ -189,7 +193,7 @@ test('S1 replay onboarding from More closes with Close and keeps completion', as
   await gotoSeeded(page, makeE2eSave(now, { economy: { coins: 100 } }));
 
   await page.getByRole('tab', { name: /More/ }).click();
-  const howToPlay = page.locator('section[aria-label="How to Play"]');
+  const howToPlay = page.getByRole('region', { name: 'How to Play' });
   await howToPlay.getByRole('button', { name: 'How to Play' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -224,7 +228,7 @@ test('S2 sim speed x100 grows income far faster than x1', async ({ page }) => {
   expect(slowGain).toBeLessThan(20);
   expect(slowGain).toBeGreaterThanOrEqual(0);
 
-  await page.getByRole('tab', { name: /More/ }).click();
+  await openMoreCard(page, 'Preview Tools');
   await page.getByRole('group', { name: 'Sim speed' }).getByRole('button', { name: '×100', exact: true }).click();
   const beforeFast = await hudCoins(page);
   // 100 coins at x1 would take ~20s; at x100 it lands in well under 3s.
@@ -246,7 +250,7 @@ test('S2 Simulate 8h away opens the Preview simulation modal paused; Collect cre
     }),
     { clockTime: FAKE_NOW },
   );
-  await page.getByRole('tab', { name: /More/ }).click();
+  await openMoreCard(page, 'Preview Tools');
   const coinsBefore = await hudCoins(page);
   expect(coinsBefore).toBe(1_000);
   await page.getByRole('button', { name: 'Simulate 8h away' }).click();
@@ -435,7 +439,7 @@ test('S4 daily goal + streak + Crew set bonus and achievement claims credit RP a
   await expect(page.getByRole('tab', { name: /Crew 2 claimable/ })).toBeVisible();
 
   await page.getByRole('tab', { name: /Daily/ }).click();
-  const tapGoal = page.locator('article[aria-label="Tap the market"]');
+  const tapGoal = page.locator('[role="article"][aria-label="Tap the market"]');
   await tapGoal.getByRole('button', { name: 'Claim Tap the market goal' }).click();
   await expect(tapGoal.getByText('Claimed')).toBeVisible();
 
@@ -450,7 +454,7 @@ test('S4 daily goal + streak + Crew set bonus and achievement claims credit RP a
   await page.getByRole('tab', { name: 'Achievements' }).click();
   await page.getByRole('button', { name: 'Claim First Win achievement' }).click();
   await expect(
-    page.locator('article[aria-label="First Win"]').getByText('Claimed'),
+    page.locator('[role="article"][aria-label="First Win"]').getByText('Claimed'),
   ).toBeVisible();
 
   // RP: goal 5 + streak 10 + set bonus 25 + achievement 20 = 60.
@@ -517,8 +521,8 @@ test('S5 relocation to Amberfield at +55% resets city progress but keeps RP, sta
   expect(saved.daily.counters.taps).toBe(12);
 
   // New city business names render on Upgrades.
-  await expect(page.locator('article[aria-label="Fruit Cart"]')).toBeVisible();
-  await expect(page.locator('article[aria-label="Grain Depot"]')).toBeVisible();
+  await expect(page.locator('[role="article"][aria-label="Fruit Cart"]')).toBeVisible();
+  await expect(page.locator('[role="article"][aria-label="Grain Depot"]')).toBeVisible();
 });
 
 test('S5 Frostmere II naming after relocation 6 with Frostmere tier names', async ({ page }) => {
@@ -530,8 +534,8 @@ test('S5 Frostmere II naming after relocation 6 with Frostmere tier names', asyn
     }),
   );
   await expect(page.getByRole('heading', { name: /Frostmere II/ })).toBeVisible();
-  await expect(page.locator('article[aria-label="Cocoa Kiosk"]')).toBeVisible();
-  await expect(page.locator('article[aria-label="Sled Freight"]')).toBeVisible();
+  await expect(page.locator('[role="article"][aria-label="Cocoa Kiosk"]')).toBeVisible();
+  await expect(page.locator('[role="article"][aria-label="Sled Freight"]')).toBeVisible();
   const canvasLabel = await page.locator('canvas.pixelated').first().getAttribute('aria-label');
   expect(canvasLabel).toContain('Frostmere II market: Cocoa Kiosk level 0');
 });
@@ -546,7 +550,7 @@ test('S7 purchase and setting persist across reload with no onboarding', async (
   );
 
   await page.getByRole('button', { name: /^Buy Street Stand ×1 for / }).click();
-  await expect(page.locator('article[aria-label="Street Stand"]').getByText('Lv 2', { exact: true })).toBeVisible();
+  await expect(page.locator('[role="article"][aria-label="Street Stand"]').getByText('Lv 2', { exact: true })).toBeVisible();
 
   const sfxButton = page.getByRole('button', { name: 'Sound effects' });
   await expect(sfxButton).toHaveAttribute('aria-pressed', 'true');
@@ -559,7 +563,7 @@ test('S7 purchase and setting persist across reload with no onboarding', async (
   );
   await page.reload();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('article[aria-label="Street Stand"]').getByText('Lv 2', { exact: true })).toBeVisible();
+  await expect(page.locator('[role="article"][aria-label="Street Stand"]').getByText('Lv 2', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sound effects' })).toHaveAttribute(
     'aria-pressed',
     'false',
@@ -636,7 +640,7 @@ test('S7 write-only storage failure shows the banner after a settings change and
       page.evaluate(() => document.querySelector('.storage-banner') !== null),
     )
     .toBe(false);
-  await expect(page.locator('article[aria-label="Street Stand"]')).toContainText('Lv 0');
+  await expect(page.locator('[role="article"][aria-label="Street Stand"]')).toContainText('Lv 0');
 
   // Toggling a setting attempts the first persist, which fails -> banner.
   expect(await domClickButton(page, { label: 'Sound effects' })).toBe(true);
@@ -752,12 +756,17 @@ test('S7 New Game cancel keeps progress; confirm resets progress but keeps setti
     }),
   );
 
-  await page.getByRole('tab', { name: /More/ }).click();
-  await page.getByRole('switch', { name: 'SFX' }).click();
-  await expect(page.getByRole('switch', { name: 'SFX' })).toHaveAttribute('aria-checked', 'false');
+  await openMoreCard(page, 'Settings');
+  await page.getByRole('switch', { name: 'Sound effects' }).click();
+  await expect(page.getByRole('switch', { name: 'Sound effects' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'More', exact: true })).toBeVisible();
 
-  // Cancel path: nothing changes.
-  await page.getByRole('button', { name: 'New Game…' }).click();
+  // Cancel path: nothing changes (hub New Game card opens the confirm dialog).
+  await page.getByRole('button', { name: 'New Game', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Start a new game?' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
@@ -768,7 +777,7 @@ test('S7 New Game cancel keeps progress; confirm resets progress but keeps setti
   expect(saved?.economy.levels[0]).toBe(5);
 
   // Confirm path: full reset, settings preserved.
-  await page.getByRole('button', { name: 'New Game…' }).click();
+  await page.getByRole('button', { name: 'New Game', exact: true }).click();
   await dialog.getByRole('button', { name: 'New Game', exact: true }).click();
 
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Skip' })).toBeVisible();

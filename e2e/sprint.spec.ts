@@ -168,6 +168,9 @@ test('S6 loss: expiry without quota shows Sprint Lost, counts one round, Retry r
   await expect(intro.getByText('60 seconds')).toBeVisible();
   await intro.getByRole('button', { name: 'Start Round 1' }).click();
   await expect.poll(async () => timerSeconds(page)).toBe(60);
+  // The playing Sprint screen draws its timer ring and quota pips bars.
+  await expect(page.locator('[data-kind="timer"]')).toBeVisible();
+  await expect(page.locator('[data-kind="pips"]')).toBeVisible();
 
   // Earn nothing; run the clock out.
   await page.clock.runFor(60_000);
@@ -199,7 +202,7 @@ test('S6 loss: expiry without quota shows Sprint Lost, counts one round, Retry r
 test('S6 win: clears all three rounds, stage 2 + Mechanic, isolated from main game, View Achievements lands on Crew', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   // Zero-main-income fixture: Sprint taps/buys must add no main coins/RP/boost.
   await gotoSeeded(
     page,
@@ -254,6 +257,8 @@ test('S6 win: clears all three rounds, stage 2 + Mechanic, isolated from main ga
     delete copy.sprint;
     delete copy.daily.counters.sprintRounds;
     delete copy.daily.counters.sprintWins;
+    delete copy.season.points;
+    delete copy.season.counters.sprintRounds;
     copy.staff.unlockedIds = (copy.staff.unlockedIds as string[]).filter(
       (id) => id !== 'mechanic',
     );
@@ -263,10 +268,14 @@ test('S6 win: clears all three rounds, stage 2 + Mechanic, isolated from main ga
     normalizeForIsolation(beforeSave as Record<string, unknown>),
   );
   // The stripped fields really did change as expected (non-vacuous diff):
-  // Mechanic newly unlocked, Sprint record advanced, RP/achievements untouched.
+  // Mechanic newly unlocked, Sprint record advanced, season counters fed,
+  // RP/achievements untouched.
   expect(beforeSave?.staff.unlockedIds).toEqual([]);
   expect(saved.staff.unlockedIds).toEqual(['mechanic']);
   expect(saved.sprint).toMatchObject({ stage: 2, wins: 1, roundsPlayed: 3 });
+  expect(beforeSave?.season.points).toBe(0);
+  expect(saved.season.points).toBeGreaterThan(0);
+  expect(saved.season.counters.sprintRounds).toBeGreaterThan(0);
   expect(rpSum(saved)).toBe(0);
   expect(saved.achievements.claimedIds).toEqual([]);
 
@@ -277,13 +286,13 @@ test('S6 win: clears all three rounds, stage 2 + Mechanic, isolated from main ga
     'aria-selected',
     'true',
   );
-  const firstWin = page.locator('article[aria-label="First Win"]');
+  const firstWin = page.locator('[role="article"][aria-label="First Win"]');
   await firstWin.getByRole('button', { name: 'Claim First Win achievement' }).click();
   await expect(firstWin.getByText('Claimed')).toBeVisible();
 });
 
 test('S6 win: Back to City from the won modal lands on Upgrades', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   await gotoSeeded(page, makeE2eSave(FAKE_NOW), { clockTime: FAKE_NOW });
   await startPlayingRound1(page);
 

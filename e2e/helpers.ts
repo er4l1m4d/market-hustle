@@ -120,6 +120,21 @@ export function makeE2eSave(now: number, overrides: AnyObj = {}): AnyObj {
   return mergeValue(base, overrides) as AnyObj;
 }
 
+/** Season index at `now` (28-day UTC seasons since 2026-01-01). */
+export function seasonIndexAt(now: number): number {
+  return Math.max(0, Math.floor((now - Date.UTC(2026, 0, 1)) / (28 * 86_400_000)));
+}
+
+/**
+ * Complete save with the Season and Story slices seeded at `now`'s season
+ * index, deep-merged with `overrides` (season/story overrides merge into
+ * those slices, so a partial patch keeps the other defaults).
+ */
+export function seedMetaSave(now: number, overrides: AnyObj = {}): AnyObj {
+  const season = mergeValue({ seasonIndex: seasonIndexAt(now) }, overrides.season ?? {});
+  return makeE2eSave(now, { ...overrides, season });
+}
+
 /**
  * Seed the save via addInitScript (runs before app scripts on every
  * navigation; only writes when the key is absent so reloads keep progress).
@@ -349,4 +364,46 @@ export async function waitForDom(
   await expect
     .poll(async () => predicate(arg), { timeout, message: `DOM condition not met: ${arg}` })
     .toBe(true);
+}
+
+// --- Backdrop taps and More hub navigation ------------------------------------
+
+/**
+ * Viewport point (8px grid scan) where the full-viewport backdrop canvas is
+ * the top-most element, so a mouse tap lands on the scene instead of on
+ * layered UI panels. Throws a clear message when nothing is uncovered.
+ */
+export async function findBackdropPoint(page: Page): Promise<{ x: number; y: number }> {
+  const point = await page.evaluate(() => {
+    const backdrop = document.querySelector('[data-testid="stage-container"]');
+    if (backdrop === null) return null;
+    for (let y = 4; y < window.innerHeight; y += 8) {
+      for (let x = 4; x < window.innerWidth; x += 8) {
+        if (document.elementFromPoint(x, y) === backdrop) return { x, y };
+      }
+    }
+    return null;
+  });
+  if (point === null) {
+    throw new Error('No uncovered backdrop point found on the 8px viewport grid');
+  }
+  return point;
+}
+
+const MORE_SUBSCREEN_HEADINGS: Record<string, RegExp> = {
+  Story: /^Story$/,
+  Seasons: /^Season \d+$/,
+  Rankings: /^Rankings$/,
+  'Preview Tools': /^Preview Tools$/,
+  Settings: /^Settings$/,
+};
+
+/** Open the More tab, then one hub card, and wait for its sub-screen heading. */
+export async function openMoreCard(page: Page, name: string): Promise<void> {
+  const heading = MORE_SUBSCREEN_HEADINGS[name];
+  if (heading === undefined) throw new Error(`Unknown More hub card: ${name}`);
+  await page.getByRole('tab', { name: /More/ }).click();
+  await expect(page.getByRole('heading', { name: 'More', exact: true })).toBeVisible();
+  await page.getByRole('button', { name, exact: true }).click();
+  await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
 }

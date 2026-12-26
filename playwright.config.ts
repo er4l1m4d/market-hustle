@@ -12,6 +12,10 @@ export default defineConfig({
   // the Sprint win loops raise this further per test.
   timeout: 60_000,
   fullyParallel: true,
+  // One worker at a time on this 4-core box: parallel Chrome instances plus the
+  // animated full-viewport backdrop canvas starve each other enough (axe runs
+  // and Sprint round drivers) to trip the per-test timeouts.
+  workers: 1,
   forbidOnly: true,
   retries: 0,
   reporter: [['list'], ['html', { open: 'never' }]],

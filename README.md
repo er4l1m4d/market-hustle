@@ -61,9 +61,11 @@ The upstream design document above describes the full product vision. This repos
 contains a **playable, local-only browser MVP** implementing the core loop from that vision:
 tap to earn coins, buy six businesses per city, relocate through six cities for permanent
 bonuses, collect **Preview RP** from daily goals, streaks, crew sets and achievements, watch
-*simulated* preview ads for a ×2 boost, and play the standalone **Hustle Sprint** mode
+*simulated* preview ads for a ×2 boost, play the standalone **Hustle Sprint** mode
 (three 60-second rounds against coin quotas, Sprint coins are temporary and never touch the
-main wallet). Progress is stored in your browser's `localStorage` only.
+main wallet), and progress through **Story** chapters, 28-day **Seasons** and **Rankings**
+boards. The whole interface is drawn from the supplied pixel-art pack, over a full-viewport
+city backdrop. Progress is stored in your browser's `localStorage` only.
 
 ### Quick start
 
@@ -77,8 +79,9 @@ npm run preview    # preview the production build
 ### Tests
 
 ```bash
-npm run verify     # typecheck + lint + unit/component tests + build
-npm run test:e2e   # Playwright browser E2E (gameplay, Sprint, resilience, accessibility)
+npm run verify           # typecheck + lint + unit/component tests + build
+npm run test:e2e         # Playwright browser E2E (gameplay, Sprint, resilience, accessibility, meta, backdrop)
+npm run verify:backdrop  # checks the backdrop screenshots pixel-for-pixel against the city atlas
 ```
 
 E2E uses the locally installed system Chrome by default (`channel: 'chrome'`, no browser
@@ -88,6 +91,12 @@ downloads). If Chrome is unavailable, use Edge instead:
 $env:PW_CHANNEL='msedge'; npm run test:e2e   # PowerShell
 PW_CHANNEL=msedge npm run test:e2e            # Git Bash / POSIX
 ```
+
+E2E screenshots are written to `tests/screenshots/` (git-ignored): responsive
+`viewport-*.png`, `desktop-upgrades.png`, `desktop-sprint-intro.png`,
+`reduced-motion.png`, `meta-story-*.png` / `meta-seasons.png` / `meta-rankings.png`, and the
+atlas-verified `backdrop-*.png` frames. `npm run verify:backdrop` (Python 3 + Pillow) compares
+the backdrop captures to the city atlas composite and exits non-zero on any mismatch.
 
 ### Controls
 
@@ -113,7 +122,16 @@ PW_CHANNEL=msedge npm run test:e2e            # Git Bash / POSIX
   daily caps (8 before first relocation, 20 after).
 - Hustle Sprint: persistent stage/best score/wins/winning days, quota scaling, pause on
   tab-hide, and a Hustle Badge tap-power bonus after winning on 5 unique days.
-- Preview Tools (More tab): ×1/×10/×100 sim speed (main world only) and “Simulate 8h away”.
+- **Story**: six chapters unlocked by lifetime progress, a chapter reader with chapter-card
+  art, read/new tracking and a NEW badge on the More hub.
+- **Seasons**: 28-day UTC seasons with rotating goals, six sequential reward tiers (chests
+  worth 5–35 Preview RP), a points cap bar, and season rollover that archives history and
+  pays a 100/60/40/20 Preview RP rank reward once per ended season.
+- **Rankings**: deterministic `This Season` and all-time `Sprint Best` boards with podiums,
+  highlighted `You` rows and no client-side re-sorting.
+- The **More** tab is a hub: Story, Seasons, Rankings, Preview Tools (×1/×10/×100 sim speed
+  and “Simulate 8h away”), Settings, and New Game, plus Records, How to Play and the
+  preview disclaimer.
 - Accessibility: full keyboard play, focus-trapped dialogs with focus restoration,
   reduced-motion setting + `prefers-reduced-motion` emulation support, and axe-checked
   WCAG 2.0 A/AA surfaces (no violations in the E2E axe run).
@@ -149,9 +167,15 @@ PW_CHANNEL=msedge npm run test:e2e            # Git Bash / POSIX
 ### Art
 
 City/customer/staff sprite atlases in `public/art/` come from the CC0 pixel-art pack in
-`market_hustle_art.zip`, copied **unmodified** into `public/art/`. The stage renders them
-at integer scale (×2/×3, nearest-neighbour) with a readable fallback panel if art fails
-to load.
+`market_hustle_art.zip`, copied **unmodified** into `public/art/`. The supplied pack is the
+game's design system: every panel, modal, button, tab, toggle, progress/timer bar, icon,
+staff card, toast, story card and the pixel font is drawn from the shared `common` atlas
+with integer nearest-neighbour scaling, and the full-viewport city backdrop is composed
+from the active city's own atlas (2× below 540px wide, 3× above). Each of the 345 sprite
+entries (305 unique names) is mapped to the surface that draws it in
+[`docs/asset-usage.md`](./docs/asset-usage.md), generated from `ASSET_USAGE` in
+`src/art/assetUsage.ts`; registry and doc coverage are both unit-tested. If art fails to
+load, the backdrop shows a readable fallback note and all controls keep working.
 
 ### Docs
 

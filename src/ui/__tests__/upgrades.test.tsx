@@ -11,6 +11,7 @@ import { CITY_DEFS } from '../../game/config';
 import { nextLevelCost } from '../../game/economy';
 import { formatFull } from '../../game/format';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
+import { buildingSpriteName, businessIconName, tierBadgeName } from '../businessArt';
 import { clearAtlasHookCache } from '../kit/atlas';
 import { UpgradesTab } from '../tabs/UpgradesTab';
 
@@ -237,5 +238,35 @@ describe('UpgradesTab', () => {
     const buy = screen.getByRole('button', { name: /Buy Street Stand ×1/ });
     expect(buy.querySelector('canvas[data-sprite="coin"]')).not.toBeNull();
     handle.store.dispose();
+  });
+
+  it('draws every building, icon and badge sprite in every city', async () => {
+    for (let relocationCount = 0; relocationCount < CITY_DEFS.length; relocationCount += 1) {
+      const city = CITY_DEFS[relocationCount];
+      if (city === undefined) throw new Error(`Missing city at ${String(relocationCount)}`);
+      const handle = createTestStore({
+        save: makeSave(NOW, { economy: { relocationCount } }),
+      });
+      const view = renderWithStore(<UpgradesTab />, handle.store);
+      await waitFor(() => {
+        city.businessNames.forEach((name, tier) => {
+          const businessId = city.businessIds[tier];
+          if (businessId === undefined) throw new Error(`Missing business id for ${name}`);
+          const article = screen.getByRole('article', { name });
+          const state = tier === 0 ? 'idle' : 'locked';
+          expect(
+            article.querySelector(`canvas[data-sprite="${buildingSpriteName(businessId, state)}"]`),
+          ).toHaveAttribute('data-atlas', city.atlasKey);
+          expect(
+            article.querySelector(`canvas[data-sprite="${businessIconName(businessId)}"]`),
+          ).not.toBeNull();
+          expect(
+            article.querySelector(`canvas[data-sprite="${tierBadgeName(tier)}"]`),
+          ).not.toBeNull();
+        });
+      });
+      view.unmount();
+      handle.store.dispose();
+    }
   });
 });

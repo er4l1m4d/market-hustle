@@ -12,6 +12,7 @@ import {
   gotoSeeded,
   hudCoins,
   makeE2eSave,
+  openMoreCard,
   readSave,
   waitForSaved,
 } from './helpers';
@@ -206,10 +207,13 @@ test('S9 HUD and More sound/music toggles flip aria state and persist across rel
   await expect(musicButton).toHaveAttribute('aria-pressed', 'false');
   await expect(sfxButton).toHaveAttribute('aria-pressed', 'true');
 
-  await page.getByRole('tab', { name: /More/ }).click();
+  await openMoreCard(page, 'Settings');
   await expect(page.getByRole('switch', { name: 'Music' })).toHaveAttribute('aria-checked', 'false');
-  await page.getByRole('switch', { name: 'SFX' }).click();
-  await expect(page.getByRole('switch', { name: 'SFX' })).toHaveAttribute('aria-checked', 'false');
+  await page.getByRole('switch', { name: 'Sound effects' }).click();
+  await expect(page.getByRole('switch', { name: 'Sound effects' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
 
   const saved = await waitForSaved(
     page,
@@ -223,9 +227,12 @@ test('S9 HUD and More sound/music toggles flip aria state and persist across rel
     'aria-pressed',
     'false',
   );
-  await page.getByRole('tab', { name: /More/ }).click();
+  await openMoreCard(page, 'Settings');
   await expect(page.getByRole('switch', { name: 'Music' })).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByRole('switch', { name: 'SFX' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('switch', { name: 'Sound effects' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
 });
 
 // --- Scenario 10: responsive layout + screenshots --------------------------------
@@ -266,7 +273,7 @@ async function waitForStageReady(page: import('@playwright/test').Page): Promise
 }
 
 for (const viewport of VIEWPORTS) {
-  test(`S10 viewport ${viewport.width}x${viewport.height}: no h-overflow, integer-scale canvas, tab bar, screenshot`, async ({
+  test(`S10 viewport ${viewport.width}x${viewport.height}: no h-overflow, full-viewport backdrop canvas, tab bar, screenshot`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -279,22 +286,39 @@ for (const viewport of VIEWPORTS) {
     await waitForStageReady(page);
 
     const metrics = await page.evaluate(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>('canvas.pixelated');
-      const tabbar = document.querySelector('nav[aria-label="Game sections"]');
+      const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="stage-container"]');
+      const rect = canvas?.getBoundingClientRect();
+      const tabbar = document.querySelector('[role="tablist"][aria-label="Game sections"]');
       const tabbarBox = tabbar?.getBoundingClientRect();
       return {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
-        canvasWidth: canvas?.width ?? 0,
-        canvasClientWidth: canvas?.clientWidth ?? 0,
-        tabbarBottom: tabbarBox ? tabbarBox.bottom : null,
         innerHeight: window.innerHeight,
+        dpr: window.devicePixelRatio,
+        rect: rect
+          ? {
+              left: rect.left,
+              top: rect.top,
+              right: rect.right,
+              bottom: rect.bottom,
+              width: rect.width,
+              height: rect.height,
+            }
+          : null,
+        backingWidth: canvas?.width ?? 0,
+        backingHeight: canvas?.height ?? 0,
+        tabbarBottom: tabbarBox ? tabbarBox.bottom : null,
       };
     });
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 1);
-    expect(metrics.canvasWidth).toBeGreaterThan(0);
-    expect(metrics.canvasWidth % 180).toBe(0);
-    expect(metrics.canvasClientWidth).toBe(metrics.canvasWidth);
+    if (metrics.rect === null) throw new Error('Backdrop canvas missing');
+    const rect = metrics.rect;
+    expect(rect.left).toBeLessThanOrEqual(0);
+    expect(rect.top).toBeLessThanOrEqual(0);
+    expect(rect.right).toBeGreaterThanOrEqual(metrics.innerWidth - 1);
+    expect(rect.bottom).toBeGreaterThanOrEqual(metrics.innerHeight - 1);
+    expect(metrics.backingWidth).toBe(Math.round(rect.width * metrics.dpr));
+    expect(metrics.backingHeight).toBe(Math.round(rect.height * metrics.dpr));
     if (viewport.width < 1024) {
       // Fixed bottom tab bar pinned to the viewport bottom.
       expect(metrics.tabbarBottom).not.toBeNull();
@@ -330,10 +354,10 @@ test('S10 desktop Upgrades and Sprint intro screenshots', async ({ page }) => {
 
   await page.getByRole('tab', { name: /Sprint/ }).click();
   await expect(page.getByRole('heading', { name: 'Hustle Sprint' })).toBeVisible();
-  await page.locator('section[aria-label="Hustle Sprint intro"]').scrollIntoViewIfNeeded();
+  await page.getByRole('region', { name: 'Hustle Sprint intro' }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
   await page.screenshot({
-    path: 'tests/screenshots/sprint-intro.png',
+    path: 'tests/screenshots/desktop-sprint-intro.png',
     animations: 'disabled',
   });
 });
@@ -354,14 +378,14 @@ test('S10 reduced-motion emulation plus setting toggle drives the reduce-motion 
   await expect(shell).not.toHaveClass(/reduce-motion/);
   const btnTransitionSeconds = (): Promise<number> =>
     page.evaluate(() => {
-      const el = document.querySelector('.btn');
+      const el = document.querySelector('.sprite-button');
       return el ? Number.parseFloat(getComputedStyle(el).transitionDuration) : -1;
     });
-  // Persisted "Reduce Motion = Off" must win over the OS preference.
+  // Persisted "Reduce motion = Off" must win over the OS preference.
   expect(await btnTransitionSeconds()).toBeGreaterThan(0.05);
 
-  await page.getByRole('tab', { name: /More/ }).click();
-  const reduceSwitch = page.getByRole('switch', { name: 'Reduce Motion' });
+  await openMoreCard(page, 'Settings');
+  const reduceSwitch = page.getByRole('switch', { name: 'Reduce motion' });
   await reduceSwitch.click();
   await expect(reduceSwitch).toHaveAttribute('aria-checked', 'true');
   await expect(shell).toHaveClass(/reduce-motion/);
@@ -370,4 +394,44 @@ test('S10 reduced-motion emulation plus setting toggle drives the reduce-motion 
   await reduceSwitch.click();
   await expect(shell).not.toHaveClass(/reduce-motion/);
   expect(await btnTransitionSeconds()).toBeGreaterThan(0.05);
+});
+
+test('S10 persisted reduce-motion skips levelup flash and relocation wipe and still paints the backdrop', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoSeeded(
+    page,
+    makeE2eSave(Date.now(), {
+      settings: { sfx: true, music: true, reduceMotion: true },
+      economy: {
+        coins: 5_000,
+        levels: [0, 0, 0, 0, 0, 0],
+        cityLifetimeCoins: 40_000_000_000,
+      },
+    }),
+  );
+  await waitForStageReady(page);
+  mkdirSync('tests/screenshots', { recursive: true });
+  await page.screenshot({
+    path: 'tests/screenshots/reduced-motion.png',
+    animations: 'disabled',
+  });
+
+  await page.getByRole('button', { name: /^Buy Street Stand ×1 for / }).click();
+  await waitForSaved(page, (save) => save.economy.levels[0] === 1);
+  expect(await page.locator('[data-sprite="levelup"]').count()).toBe(0);
+
+  await page.getByRole('button', { name: 'Relocate to Amberfield' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Relocate to Amberfield?' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Relocate' }).click();
+  await expect(page.getByRole('heading', { name: /Amberfield/ })).toBeVisible();
+  expect(await page.locator('[data-testid="stage-wipe"]').count()).toBe(0);
+  expect(
+    await page.evaluate(
+      () => document.querySelector<HTMLCanvasElement>('[data-testid="stage-container"]')?.width ?? 0,
+    ),
+  ).toBeGreaterThan(0);
 });

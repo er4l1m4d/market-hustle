@@ -215,6 +215,7 @@ button:disabled {
     background-color: var(--sprite-blue);
     color: var(--sprite-cream);
     border-radius: 4px;
+    transition: transform 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
   }
 
   .sprite-button[data-glow='true'] {
