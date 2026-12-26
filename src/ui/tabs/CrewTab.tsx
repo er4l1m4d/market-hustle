@@ -4,6 +4,7 @@
  * progress/reward value comes from the pure staff/achievement helpers.
  */
 
+import { useRef, type KeyboardEvent } from 'react';
 import { achievementProgress, claimableAchievementIds } from '../../game/achievements';
 import { ACHIEVEMENT_DEFS, STAFF_DEFS, STAFF_SET_DEFS } from '../../game/config';
 import { formatCompact, formatFull } from '../../game/format';
@@ -18,15 +19,37 @@ import { SpritePanel } from '../kit/SpritePanel';
 import { SpriteStaffCard } from '../kit/SpriteStaffCard';
 import { SpriteTabs, type SpriteTabItem } from '../kit/SpriteTabs';
 
+const CREW_SEGMENT_IDS: readonly CrewSegment[] = ['staff', 'achievements'];
+
 export function CrewTab() {
   const store = useGameStore();
   const save = useGameSelector((snapshot) => snapshot.save);
   const segment = useGameSelector((snapshot) => snapshot.runtime.crewSegment);
   const counts = useGameSelector(selectClaimableCounts, claimableCountsEqual);
   const claimableAchievements = new Set(claimableAchievementIds(save));
+  const tabButtonRefs = useRef<Map<CrewSegment, HTMLButtonElement | null>>(new Map());
 
   const setSegment = (next: CrewSegment): void => {
     store.setCrewSegment(next);
+  };
+
+  const handleTablistKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    const currentIndex = CREW_SEGMENT_IDS.indexOf(segment);
+    if (currentIndex < 0) return;
+    let nextIndex = currentIndex;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % CREW_SEGMENT_IDS.length;
+    if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + CREW_SEGMENT_IDS.length) % CREW_SEGMENT_IDS.length;
+    }
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = CREW_SEGMENT_IDS.length - 1;
+    const nextSegment = CREW_SEGMENT_IDS[nextIndex];
+    if (nextSegment === undefined) return;
+    event.preventDefault();
+    setSegment(nextSegment);
+    tabButtonRefs.current.get(nextSegment)?.focus();
   };
 
   const tabItems: readonly SpriteTabItem<CrewSegment>[] = [
@@ -60,6 +83,10 @@ export function CrewTab() {
         ariaLabel="Crew sections"
         idPrefix="crew-tab"
         className="flex-wrap gap-2"
+        tabRef={(id, el) => {
+          tabButtonRefs.current.set(id, el);
+        }}
+        onKeyDown={handleTablistKeyDown}
       />
 
       {segment === 'staff' ? (

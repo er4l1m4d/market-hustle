@@ -225,7 +225,7 @@ export function SprintMode() {
                   role="article"
                   aria-label={name}
                   padded={false}
-                  className={`min-w-0 p-3 ${affordableNow ? 'bg-mint text-ink' : ''}`}
+                  className={`min-w-0 p-3 ${affordableNow ? 'ring-4 ring-gold' : ''}`}
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <h3 className="m-0 text-base font-extrabold">{name}</h3>

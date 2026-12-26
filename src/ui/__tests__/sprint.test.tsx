@@ -395,7 +395,10 @@ describe('SprintMode intro and playing', () => {
     const standCard = screen.getByRole('article', { name: 'Street Stand' });
     expect(within(standCard).getByText('Lv 0')).toBeTruthy();
     expect(within(standCard).getByText('Affordable')).toBeTruthy();
-    expect(standCard.className).toContain('bg-mint');
+    // Affordability is a visible ring around the opaque sprite panel (never
+    // a background hidden behind the nine-slice canvas or dark-on-dark text).
+    expect(standCard.className).toContain('ring-gold');
+    expect(standCard.className).not.toContain('text-ink');
 
     const shopCard = screen.getByRole('article', { name: 'Corner Shop' });
     expect(within(shopCard).getByText(/Need 475 more/)).toBeTruthy();

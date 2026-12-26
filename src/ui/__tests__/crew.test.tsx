@@ -304,4 +304,27 @@ describe('CrewTab segment badges', () => {
     expect(staffCard('inventor').textContent).toContain('Inventor');
     handle.store.dispose();
   });
+
+  it('moves focus and selection with arrow, Home and End keys in the Crew tablist', async () => {
+    const handle = createTestStore({ save: makeSave(NOW) });
+    renderWithStore(<CrewTab />, handle.store);
+    const user = userEvent.setup();
+    const staffTab = screen.getByRole('tab', { name: /Staff/ });
+    staffTab.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(handle.store.getSnapshot().runtime.crewSegment).toBe('achievements');
+    expect(screen.getByRole('tab', { name: /Achievements/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: /Achievements/ }));
+    await user.keyboard('{Home}');
+    expect(handle.store.getSnapshot().runtime.crewSegment).toBe('staff');
+    expect(document.activeElement).toBe(staffTab);
+    await user.keyboard('{End}');
+    expect(handle.store.getSnapshot().runtime.crewSegment).toBe('achievements');
+    await user.keyboard('{ArrowLeft}');
+    expect(handle.store.getSnapshot().runtime.crewSegment).toBe('staff');
+    handle.store.dispose();
+  });
 });

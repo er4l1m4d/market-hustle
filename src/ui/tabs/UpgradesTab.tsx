@@ -171,13 +171,17 @@ export function UpgradesTab() {
             className="min-w-0 p-3"
           >
             <div className="flex items-start gap-3">
-              <div className="flex shrink-0 flex-col items-center gap-1">
+              <div className="relative flex shrink-0 flex-col items-center gap-1">
                 <SpriteIcon
                   name={buildingSpriteName(businessId, buildingState)}
                   atlas={city.atlasKey}
                   scale={2}
                 />
-                {showLevelup ? <SpriteIcon name="levelup" scale={2} /> : null}
+                {showLevelup ? (
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <SpriteIcon name="levelup" scale={2} />
+                  </span>
+                ) : null}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
