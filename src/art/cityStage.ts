@@ -215,7 +215,8 @@ export function fitBackdrop(viewportWidth: number, viewportHeight: number): Back
   const tileWidth = STAGE_WIDTH * scale;
   const tileHeight = STAGE_HEIGHT * scale;
   const columns = Math.max(1, Math.ceil(width / tileWidth));
-  const offsetX = Math.floor((width - columns * tileWidth) / 2);
+  // Pinned floor-left formula; `|| 0` normalises -0 when the tiles fit exactly.
+  const offsetX = -Math.floor((columns * tileWidth - width) / 2) || 0;
   const offsetY = height - tileHeight;
   const centerColumn = Math.min(
     Math.max(Math.floor((width / 2 - offsetX) / tileWidth), 0),

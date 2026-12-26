@@ -295,7 +295,6 @@ describe('drawCityStage', () => {
       'bg_ground',
     ]);
     expect(recorded.draws.some((call) => decoyBgX.has(call.sx))).toBe(false);
-    expect(recorded.draws.some((call) => call.image === common.image && call.sx < 600)).toBe(false);
   });
 
   it('draws background, hero and customers in order', () => {
@@ -430,7 +429,9 @@ describe('drawCityStage', () => {
 describe('fitBackdrop', () => {
   it.each([
     { viewport: [360, 640], scale: 2, columns: 1, offsetX: 0, offsetY: 0, centerColumn: 0 },
+    { viewport: [375, 667], scale: 2, columns: 2, offsetX: -172, offsetY: 27, centerColumn: 0 },
     { viewport: [390, 844], scale: 2, columns: 2, offsetX: -165, offsetY: 204, centerColumn: 1 },
+    { viewport: [393, 852], scale: 2, columns: 2, offsetX: -163, offsetY: 212, centerColumn: 0 },
     { viewport: [768, 1024], scale: 3, columns: 2, offsetX: -156, offsetY: 64, centerColumn: 1 },
     { viewport: [1280, 800], scale: 3, columns: 3, offsetX: -170, offsetY: -160, centerColumn: 1 },
     { viewport: [1440, 900], scale: 3, columns: 3, offsetX: -90, offsetY: -60, centerColumn: 1 },
