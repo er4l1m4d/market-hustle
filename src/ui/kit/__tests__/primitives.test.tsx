@@ -148,13 +148,15 @@ describe('SpriteIcon', () => {
     expect(container).toHaveTextContent('');
 
     const ctx = recordingContext(canvas);
-    expect(ctx.drawImageCalls).toHaveLength(1);
-    expect(ctx.drawImageCalls[0]).toMatchObject({
-      image: atlas.image,
-      sx: sprite.x,
-      sy: sprite.y,
-      sw: 16,
-      sh: 16,
+    await waitFor(() => {
+      expect(ctx.drawImageCalls).toHaveLength(1);
+      expect(ctx.drawImageCalls[0]).toMatchObject({
+        image: atlas.image,
+        sx: sprite.x,
+        sy: sprite.y,
+        sw: 16,
+        sh: 16,
+      });
     });
   });
 
@@ -197,6 +199,9 @@ describe('SpriteIcon', () => {
     });
     const canvas = requireCanvas(container);
 
+    await waitFor(() => {
+      expect(recordingContext(canvas).drawImageCalls).toHaveLength(1);
+    });
     const call = recordingContext(canvas).drawImageCalls[0];
     expect(call?.sx).toBe(sprite.x + sprite.w);
     expect(call?.sy).toBe(sprite.y);

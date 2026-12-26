@@ -30,6 +30,7 @@ export type NineSliceSpriteName =
   | 'panel_9slice'
   | 'modal_9slice'
   | 'toast_9slice'
+  | 'bar_frame'
   | 'button_normal'
   | 'button_pressed'
   | 'button_disabled'
@@ -41,6 +42,8 @@ export const NINE_SLICE_INSETS: Record<NineSliceSpriteName, SliceInsets> = {
   panel_9slice: { top: 5, right: 5, bottom: 5, left: 5 },
   modal_9slice: { top: 6, right: 6, bottom: 6, left: 6 },
   toast_9slice: { top: 5, right: 5, bottom: 5, left: 5 },
+  // 16x8 frame: 2px top border, 1px side/bottom borders, rounded transparent corners.
+  bar_frame: { top: 2, right: 1, bottom: 1, left: 1 },
   button_normal: { top: 4, right: 5, bottom: 4, left: 5 },
   button_pressed: { top: 4, right: 5, bottom: 4, left: 5 },
   button_disabled: { top: 4, right: 5, bottom: 4, left: 5 },

@@ -50,6 +50,12 @@ body {
   box-shadow: 0 0 0 6px var(--sprite-ink);
 }
 
+/* Kept unlayered so the sprite tab ring beats the global :focus-visible rule. */
+.sprite-tab:focus-visible {
+  outline: 3px solid var(--sprite-cream);
+  outline-offset: -3px;
+}
+
 button {
   min-height: 44px;
   touch-action: manipulation;
@@ -223,6 +229,16 @@ button:disabled {
 
   .sprite-tab {
     background-color: var(--sprite-panel);
+    color: var(--sprite-cream);
+  }
+
+  .sprite-tab[aria-selected='true'] {
+    background-color: #4267b8;
+    color: var(--sprite-cream);
+  }
+
+  .sprite-tab[aria-selected='false'] {
+    background-color: #342c54;
     color: var(--sprite-cream);
   }
 
