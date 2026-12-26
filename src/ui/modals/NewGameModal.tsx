@@ -41,7 +41,7 @@ export function NewGameModal() {
       </h2>
       <p className="mt-3 text-sm">
         This resets coins, businesses, cities, Preview RP, Sprint/daily records, staff,
-        achievements, onboarding and the save seed. Your SFX, Music and Reduce Motion
+        achievements, onboarding and the save seed. Your Sound effects, Music and Reduce motion
         settings are kept.
       </p>
     </Modal>

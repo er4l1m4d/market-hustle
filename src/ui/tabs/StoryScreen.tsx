@@ -101,6 +101,7 @@ export function StoryCard({ def }: StoryCardProps): ReactElement {
     const context = canvasRef.current?.getContext('2d');
     if (!context) return;
     context.imageSmoothingEnabled = false;
+    context.clearRect(0, 0, 256, 224);
     drawStoryCard(context, atlas, def);
   }, [atlas, def]);
 
