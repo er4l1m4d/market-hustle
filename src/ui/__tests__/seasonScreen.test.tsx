@@ -360,6 +360,7 @@ describe('Seasons screen', () => {
       ).toHaveAttribute('aria-valuenow', '50');
     });
     expect(claimButton).toHaveAttribute('data-glow', 'false');
+    expect(document.activeElement).not.toBe(screen.getByRole('heading', { name: 'Season 1' }));
   });
 
   it('claims reward tiers in order, opening chests without changing season points', async () => {
@@ -449,6 +450,7 @@ describe('Seasons screen', () => {
     });
     expect(document.querySelectorAll('canvas[data-sprite="chest_open"]')).toHaveLength(2);
     expect(document.querySelectorAll('canvas[data-sprite="chest_closed"]')).toHaveLength(4);
+    expect(document.activeElement).not.toBe(screen.getByRole('heading', { name: 'Season 1' }));
   });
 
   it('keeps an out-of-order reward disabled and ignores clicks on it', async () => {
