@@ -1,12 +1,13 @@
 /**
- * Settings switches (SFX / Music / Reduce Motion).
+ * Settings switches (Sound effects / Music / Reduce motion).
  *
- * Each row is a native switch button whose state comes straight from the
+ * Each row is a `SpriteToggle` switch whose state comes straight from the
  * save; toggling calls `updateSettings`, which the store persists
- * immediately. Works standalone and embedded in the More tab.
+ * immediately. Works standalone and embedded in the Settings sub-screen.
  */
 
 import { useGameSelector, useGameStore } from '../../store/useGame';
+import { SpriteToggle } from '../kit/SpriteToggle';
 
 export interface SettingsPanelProps {
   className?: string | undefined;
@@ -15,15 +16,15 @@ export interface SettingsPanelProps {
 interface SettingRow {
   key: 'sfx' | 'music' | 'reduceMotion';
   label: string;
-  hint?: string | undefined;
+  hint?: string;
 }
 
 const ROWS: readonly SettingRow[] = [
-  { key: 'sfx', label: 'SFX' },
+  { key: 'sfx', label: 'Sound effects' },
   { key: 'music', label: 'Music' },
   {
     key: 'reduceMotion',
-    label: 'Reduce Motion',
+    label: 'Reduce motion',
     hint: 'Calms stage animation and screen effects.',
   },
 ];
@@ -33,31 +34,23 @@ export function SettingsPanel({ className }: SettingsPanelProps) {
   const settings = useGameSelector((snapshot) => snapshot.save.settings);
 
   return (
-    <div className={`flex flex-col gap-2 ${className ?? ''}`}>
+    <div className={`flex flex-col gap-1 ${className ?? ''}`}>
       {ROWS.map((row) => {
         const checked = settings[row.key];
         return (
-          <div key={row.key} className="flex items-center justify-between gap-3">
-            <span className="min-w-0">
-              <span className="block text-sm font-bold">{row.label}</span>
-              {row.hint !== undefined ? (
-                <span className="block text-xs font-semibold">{row.hint}</span>
-              ) : null}
-            </span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={checked}
-              aria-label={row.label}
-              className={`btn btn-small min-w-[88px] ${checked ? 'btn-gold' : ''}`}
-              onClick={() => {
-                if (row.key === 'sfx') store.updateSettings({ sfx: !checked });
-                else if (row.key === 'music') store.updateSettings({ music: !checked });
-                else store.updateSettings({ reduceMotion: !checked });
+          <div key={row.key} className="flex flex-col">
+            <SpriteToggle
+              label={row.label}
+              checked={checked}
+              onChange={(next) => {
+                if (row.key === 'sfx') store.updateSettings({ sfx: next });
+                else if (row.key === 'music') store.updateSettings({ music: next });
+                else store.updateSettings({ reduceMotion: next });
               }}
-            >
-              {checked ? 'On' : 'Off'}
-            </button>
+            />
+            {row.hint !== undefined ? (
+              <p className="m-0 px-1 pb-1 text-xs font-semibold">{row.hint}</p>
+            ) : null}
           </div>
         );
       })}

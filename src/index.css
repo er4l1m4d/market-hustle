@@ -56,6 +56,14 @@ body {
   outline-offset: -3px;
 }
 
+/* Kept unlayered so sprite panels and hub cards get a cream ring on dark backing. */
+.sprite-panel:focus-visible,
+.sprite-hub-card:focus-visible {
+  outline: 3px solid var(--sprite-cream);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--sprite-ink);
+}
+
 button {
   min-height: 44px;
   touch-action: manipulation;
@@ -252,6 +260,12 @@ button:disabled {
   .sprite-toast {
     background-color: var(--sprite-panel);
     color: var(--sprite-cream);
+  }
+
+  .sprite-hub-card {
+    background-color: var(--sprite-blue-dark);
+    color: var(--sprite-cream);
+    border-radius: 4px;
   }
 }
 

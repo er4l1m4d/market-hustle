@@ -12,6 +12,7 @@ import type { GameStore } from './store/gameStore';
 import { GameStoreContext } from './store/useGame';
 import { AppShell } from './ui/AppShell';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { GameDataProvider } from './ui/providers';
 
 export default function App({ store }: { store: GameStore }) {
   useEffect(() => {
@@ -43,7 +44,9 @@ export default function App({ store }: { store: GameStore }) {
   return (
     <ErrorBoundary>
       <GameStoreContext.Provider value={store}>
-        <AppShell adProvider={store.getAdPresenter()} />
+        <GameDataProvider>
+          <AppShell adProvider={store.getAdPresenter()} />
+        </GameDataProvider>
       </GameStoreContext.Provider>
     </ErrorBoundary>
   );

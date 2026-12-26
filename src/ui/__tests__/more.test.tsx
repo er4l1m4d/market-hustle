@@ -1,12 +1,17 @@
 /**
- * MoreTab + SettingsPanel: records formatting, settings switches with
+ * MoreTab + SettingsPanel: hub records formatting, settings switches with
  * persistence, How to Play replay, Preview Tools (speed / simulate / new
  * game) and the disclaimer/version card.
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
+import {
+  createTestStore,
+  makeSave,
+  renderWithStore,
+  type TestStoreHandle,
+} from '../../test/fixtures';
 import { SettingsPanel } from '../modals/SettingsPanel';
 import { MoreTab } from '../tabs/MoreTab';
 
@@ -34,10 +39,22 @@ function exactAria(label: string): HTMLElement {
   return el as HTMLElement;
 }
 
+function renderMore(handle: TestStoreHandle) {
+  handle.store.setTab('more');
+  return renderWithStore(<MoreTab />, handle.store);
+}
+
+async function openPreviewTools(handle: TestStoreHandle) {
+  renderMore(handle);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Preview Tools' }));
+  return user;
+}
+
 describe('MoreTab records', () => {
   it('shows fixture records compactly with exact formatFull aria labels', () => {
     const handle = createTestStore({ save: recordsSave() });
-    renderWithStore(<MoreTab />, handle.store);
+    renderMore(handle);
 
     expect(screen.getByRole('heading', { name: 'Records' })).toBeTruthy();
     expect(exactAria('Lifetime coins: 1,234,567')).toHaveTextContent('1.23M');
@@ -59,7 +76,7 @@ describe('MoreTab records', () => {
 describe('MoreTab actions', () => {
   it('replays onboarding from How to Play', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<MoreTab />, handle.store);
+    renderMore(handle);
     const user = userEvent.setup();
 
     await user.click(screen.getByRole('button', { name: 'How to Play' }));
@@ -72,8 +89,7 @@ describe('MoreTab actions', () => {
 
   it('sets sim speed in runtime only, leaving the save untouched', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<MoreTab />, handle.store);
-    const user = userEvent.setup();
+    const user = await openPreviewTools(handle);
 
     const beforeSave = handle.store.getSnapshot().save;
     expect(screen.getByRole('button', { name: '×1' })).toHaveAttribute('aria-pressed', 'true');
@@ -91,8 +107,7 @@ describe('MoreTab actions', () => {
 
   it('opens the offline modal from Simulate 8h away', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<MoreTab />, handle.store);
-    const user = userEvent.setup();
+    const user = await openPreviewTools(handle);
 
     await user.click(screen.getByRole('button', { name: 'Simulate 8h away' }));
     const { runtime } = handle.store.getSnapshot();
@@ -103,8 +118,7 @@ describe('MoreTab actions', () => {
 
   it('opens the new-game confirmation without resetting progress', async () => {
     const handle = createTestStore({ save: recordsSave() });
-    renderWithStore(<MoreTab />, handle.store);
-    const user = userEvent.setup();
+    const user = await openPreviewTools(handle);
 
     const beforeSave = handle.store.getSnapshot().save;
     await user.click(screen.getByRole('button', { name: 'New Game…' }));
@@ -117,9 +131,9 @@ describe('MoreTab actions', () => {
     handle.store.dispose();
   });
 
-  it('labels Preview Tools as preview-only with the exact note and explanations', () => {
+  it('labels Preview Tools as preview-only with the exact note and explanations', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<MoreTab />, handle.store);
+    await openPreviewTools(handle);
 
     const section = screen.getByRole('region', { name: /Preview Tools/ });
     expect(within(section).getByText('Preview only')).toBeTruthy();
@@ -136,7 +150,7 @@ describe('MoreTab actions', () => {
 
   it('shows the exact disclaimer, Preview RP wording and version with no links', () => {
     const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<MoreTab />, handle.store);
+    renderMore(handle);
 
     expect(
       screen.getByText(
@@ -156,36 +170,40 @@ describe('SettingsPanel', () => {
     renderWithStore(<SettingsPanel />, handle.store);
     const user = userEvent.setup();
 
-    const sfx = screen.getByRole('switch', { name: 'SFX' });
+    const sfx = screen.getByRole('switch', { name: 'Sound effects' });
     expect(sfx).toHaveAttribute('aria-checked', 'true');
-    expect(sfx.textContent).toContain('On');
     await user.click(sfx);
     expect(sfx).toHaveAttribute('aria-checked', 'false');
-    expect(sfx.textContent).toContain('Off');
     expect(handle.store.getSnapshot().save.settings.sfx).toBe(false);
     expect(handle.memory?.writes.at(-1)?.settings.sfx).toBe(false);
 
     const music = screen.getByRole('switch', { name: 'Music' });
+    expect(music).toHaveAttribute('aria-checked', 'true');
     await user.click(music);
+    expect(music).toHaveAttribute('aria-checked', 'false');
     expect(handle.store.getSnapshot().save.settings.music).toBe(false);
     expect(handle.memory?.writes.at(-1)?.settings.music).toBe(false);
 
-    const motion = screen.getByRole('switch', { name: 'Reduce Motion' });
+    const motion = screen.getByRole('switch', { name: 'Reduce motion' });
     expect(motion).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText('Calms stage animation and screen effects.')).toBeTruthy();
     await user.click(motion);
+    expect(motion).toHaveAttribute('aria-checked', 'true');
     expect(handle.store.getSnapshot().save.settings.reduceMotion).toBe(true);
     expect(handle.memory?.writes.at(-1)?.settings.reduceMotion).toBe(true);
     handle.store.dispose();
   });
 
-  it('embeds in More with the same switches', () => {
+  it('embeds in More under the Settings sub-screen with the same switches', async () => {
     const handle = createTestStore({ save: makeSave(NOW) });
-    renderWithStore(<MoreTab />, handle.store);
+    renderMore(handle);
+    const user = userEvent.setup();
 
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeTruthy();
-    expect(screen.getByRole('switch', { name: 'SFX' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Sound effects' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Music' })).toBeTruthy();
-    expect(screen.getByRole('switch', { name: 'Reduce Motion' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Reduce motion' })).toBeTruthy();
     handle.store.dispose();
   });
 });
