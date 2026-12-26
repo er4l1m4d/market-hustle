@@ -267,6 +267,41 @@ button:disabled {
     color: var(--sprite-cream);
     border-radius: 4px;
   }
+
+  .rank-row {
+    background-color: #342c54;
+    color: var(--sprite-cream);
+    border-radius: 4px;
+  }
+
+  .rank-row-player {
+    background-color: #4267b8;
+    color: var(--sprite-cream);
+    box-shadow: inset 0 0 0 2px var(--sprite-cream);
+  }
+
+  .rank-podium-item {
+    background-color: #342c54;
+    color: var(--sprite-cream);
+    border-radius: 4px;
+  }
+
+  .rank-podium-item.rank-player {
+    background-color: #4267b8;
+    color: var(--sprite-cream);
+    box-shadow: inset 0 0 0 2px var(--sprite-cream);
+  }
+
+  .rank-you {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 2px;
+    background-color: var(--sprite-cream);
+    color: var(--sprite-ink);
+    padding: 0 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
 }
 
 .reduce-motion *,
