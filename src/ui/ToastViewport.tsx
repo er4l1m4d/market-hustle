@@ -18,7 +18,7 @@ export function ToastViewport() {
       data-testid="toast-viewport"
       aria-live="polite"
       aria-atomic="false"
-      className="toast-viewport pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex flex-col items-center gap-2 px-3"
+      className="toast-viewport pointer-events-none fixed inset-x-0 bottom-36 z-[90] flex flex-col items-center gap-2 px-3 lg:bottom-24"
     >
       {visible.map((toast) => (
         <div key={toast.id} role="status" className="pointer-events-auto w-full max-w-md">

@@ -86,6 +86,7 @@ export function SeasonScreen({ headingRef }: SeasonScreenProps = {}): ReactEleme
                 <PixelText
                   text={`SEASON ${String(overview.seasonNumber)}`}
                   size={2}
+                  color="cream"
                   label={`Season ${String(overview.seasonNumber)}`}
                 />
               </div>

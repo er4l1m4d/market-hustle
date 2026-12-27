@@ -187,7 +187,7 @@ test('S9 art and music assets return 200 non-empty and every Ogg decodes in-brow
   }
 });
 
-test('S9 HUD and More sound/music toggles flip aria state and persist across reload; boost chip shows', async ({
+test('S9 Settings sound/music switches flip aria state and persist across reload; boost chip shows', async ({
   page,
 }) => {
   await gotoSeeded(
@@ -200,20 +200,16 @@ test('S9 HUD and More sound/music toggles flip aria state and persist across rel
   );
 
   await expect(page.getByTestId('boost-indicator')).toContainText('×2 Boost');
-  const musicButton = page.getByRole('button', { name: 'Music' });
-  const sfxButton = page.getByRole('button', { name: 'Sound effects' });
-  await expect(musicButton).toHaveAttribute('aria-pressed', 'true');
-  await musicButton.click();
-  await expect(musicButton).toHaveAttribute('aria-pressed', 'false');
-  await expect(sfxButton).toHaveAttribute('aria-pressed', 'true');
 
   await openMoreCard(page, 'Settings');
-  await expect(page.getByRole('switch', { name: 'Music' })).toHaveAttribute('aria-checked', 'false');
-  await page.getByRole('switch', { name: 'Sound effects' }).click();
-  await expect(page.getByRole('switch', { name: 'Sound effects' })).toHaveAttribute(
-    'aria-checked',
-    'false',
-  );
+  const musicSwitch = page.getByRole('switch', { name: 'Music' });
+  const sfxSwitch = page.getByRole('switch', { name: 'Sound effects' });
+  await expect(musicSwitch).toHaveAttribute('aria-checked', 'true');
+  await expect(sfxSwitch).toHaveAttribute('aria-checked', 'true');
+  await musicSwitch.click();
+  await expect(musicSwitch).toHaveAttribute('aria-checked', 'false');
+  await sfxSwitch.click();
+  await expect(sfxSwitch).toHaveAttribute('aria-checked', 'false');
 
   const saved = await waitForSaved(
     page,
@@ -222,11 +218,6 @@ test('S9 HUD and More sound/music toggles flip aria state and persist across rel
   expect(saved.settings).toMatchObject({ sfx: false, music: false });
 
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByRole('button', { name: 'Sound effects' })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
   await openMoreCard(page, 'Settings');
   await expect(page.getByRole('switch', { name: 'Music' })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByRole('switch', { name: 'Sound effects' })).toHaveAttribute(

@@ -43,7 +43,7 @@ export function Onboarding({ replay }: OnboardingProps) {
       closeLabel="Close dialog"
     >
       <h2 id={headingId} tabIndex={-1} data-autofocus className="m-0 text-xl">
-        <PixelText text="HOW TO PLAY" size={2} label="How to Play" />
+        <PixelText text="HOW TO PLAY" size={2} color="cream" label="How to Play" />
       </h2>
       <p className="mt-3 text-base font-semibold">{STEPS[step]}</p>
       <p className="num mt-1 text-sm">

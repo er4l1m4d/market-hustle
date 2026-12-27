@@ -552,10 +552,11 @@ test('S7 purchase and setting persist across reload with no onboarding', async (
   await page.getByRole('button', { name: /^Buy Street Stand ×1 for / }).click();
   await expect(page.locator('[role="article"][aria-label="Street Stand"]').getByText('Lv 2', { exact: true })).toBeVisible();
 
-  const sfxButton = page.getByRole('button', { name: 'Sound effects' });
-  await expect(sfxButton).toHaveAttribute('aria-pressed', 'true');
-  await sfxButton.click();
-  await expect(sfxButton).toHaveAttribute('aria-pressed', 'false');
+  await openMoreCard(page, 'Settings');
+  const sfxSwitch = page.getByRole('switch', { name: 'Sound effects' });
+  await expect(sfxSwitch).toHaveAttribute('aria-checked', 'true');
+  await sfxSwitch.click();
+  await expect(sfxSwitch).toHaveAttribute('aria-checked', 'false');
 
   await waitForSaved(
     page,
@@ -564,8 +565,9 @@ test('S7 purchase and setting persist across reload with no onboarding', async (
   await page.reload();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('[role="article"][aria-label="Street Stand"]').getByText('Lv 2', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sound effects' })).toHaveAttribute(
-    'aria-pressed',
+  await openMoreCard(page, 'Settings');
+  await expect(page.getByRole('switch', { name: 'Sound effects' })).toHaveAttribute(
+    'aria-checked',
     'false',
   );
 });
@@ -642,19 +644,21 @@ test('S7 write-only storage failure shows the banner after a settings change and
     .toBe(false);
   await expect(page.locator('[role="article"][aria-label="Street Stand"]')).toContainText('Lv 0');
 
-  // Toggling a setting attempts the first persist, which fails -> banner.
-  expect(await domClickButton(page, { label: 'Sound effects' })).toBe(true);
+  // Toggling a setting (More -> Settings) attempts the first persist, which fails -> banner.
+  await openMoreCard(page, 'Settings');
+  const sfxSwitch = page.getByRole('switch', { name: 'Sound effects' });
+  await sfxSwitch.click();
   await expect
     .poll(async () => bodyTextHas(page, 'Storage unavailable'), { timeout: 5_000 })
     .toBe(true);
-  const sfxPressed = await page.evaluate(() =>
-    document.querySelector('button[aria-label="Sound effects"]')?.getAttribute('aria-pressed'),
-  );
-  expect(sfxPressed).toBe('false');
+  await expect(sfxSwitch).toHaveAttribute('aria-checked', 'false');
 
   // Gameplay continues in memory despite the failed write.
-  expect(await domClickButton(page, { label: 'Buy Street Stand ×1 for 10 coins' })).toBe(true);
-  await waitForDom(page, async (text) => bodyTextHas(page, text), 'Lv 1');
+  await page.getByRole('tab', { name: /Upgrades/ }).click();
+  const stand = page.getByRole('article', { name: 'Street Stand' });
+  await expect(stand).toContainText('Lv 0');
+  await page.getByRole('button', { name: /^Buy Street Stand ×1 for / }).click();
+  await expect(stand).toContainText('Lv 1');
 });
 
 test('S7 silent sub-60s load credit happens once and never double-credits', async ({ page }) => {

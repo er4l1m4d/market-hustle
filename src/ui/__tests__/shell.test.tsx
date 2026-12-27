@@ -491,6 +491,13 @@ describe('AppShell tabs and keyboard', () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     await renderShell(handle);
     expect(screen.getByTestId('app-grid').className).toContain('lg:grid-cols');
+    // Mobile-first order: console first, action column below it on phones and
+    // back on the left from the desktop breakpoint up.
+    const consoleMain = screen.getByRole('main', { name: 'Game console' });
+    expect(consoleMain.className).toContain('order-1');
+    expect(consoleMain.className).toContain('lg:order-2');
+    const tapButton = screen.getByRole('button', { name: /^Tap to earn / });
+    expect(tapButton.closest('.tap-dock')).not.toBeNull();
     const tablist = screen.getByRole('tablist', { name: 'Game sections' });
     // Game-layer stacking: below the modal overlay layer (z-60 in index.css).
     expect(tablist.className).toContain('z-10');
@@ -752,7 +759,7 @@ describe('Upgrades building sprites', () => {
 });
 
 describe('Hud', () => {
-  it('exposes city step heading, exact coin label, toggles and boost text', async () => {
+  it('exposes the city heading, exact coin label, RP chip and boost text without utility buttons', async () => {
     const handle = createTestStore({
       save: makeSave(NOW, {
         economy: { coins: 1234.5 },
@@ -782,24 +789,12 @@ describe('Hud', () => {
       expect(boost.querySelector('canvas[data-sprite="boost_hours"]')).not.toBeNull();
     });
 
-    const sfx = screen.getByRole('button', { name: 'Sound effects' });
-    expect(sfx).toHaveClass('sprite-button');
-    expect(sfx).toHaveAttribute('aria-pressed', 'true');
-    const user = userEvent.setup();
-    await user.click(sfx);
-    expect(handle.store.getSnapshot().save.settings.sfx).toBe(false);
-    expect(sfx).toHaveAttribute('aria-pressed', 'false');
-
-    const music = screen.getByRole('button', { name: 'Music' });
-    expect(music).toHaveClass('sprite-button');
-    expect(music).toHaveAttribute('aria-pressed', 'true');
-    await user.click(music);
-    expect(handle.store.getSnapshot().save.settings.music).toBe(false);
-
-    const howTo = screen.getByRole('button', { name: 'How to Play' });
-    expect(howTo).toHaveClass('sprite-button');
-    await user.click(howTo);
-    expect(handle.store.getSnapshot().runtime.modal).toEqual({ kind: 'onboarding', replay: true });
+    // The HUD is one compact status bar: sound, music and How to Play live in
+    // More -> Settings now, not above the game console.
+    expect(screen.queryByRole('button', { name: 'Sound effects' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Music' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'How to Play' })).toBeNull();
+    expect(screen.getByRole('banner').className).toContain('hud-bar');
     handle.store.dispose();
   });
 

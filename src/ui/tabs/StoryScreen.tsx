@@ -41,7 +41,7 @@ export function BackButton({ onClick }: BackButtonProps = {}): ReactElement {
       }}
     >
       <SpriteIcon name="btn_close" scale={1} />
-      <PixelText text="BACK" size={1} label="Back" />
+      <PixelText text="BACK" size={1} color="cream" label="Back" />
     </SpriteButton>
   );
 }

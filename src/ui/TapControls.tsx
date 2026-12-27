@@ -33,17 +33,19 @@ export function TapControls() {
 
   return (
     <section aria-label="Tap and boost" className="flex flex-col gap-3 px-3 sm:px-4">
-      <SpriteButton
-        glow
-        size="lg"
-        fullWidth
-        aria-label={`Tap to earn ${formatFull(gain)} coins`}
-        onClick={() => {
-          store.tapMain(undefined, 'button');
-        }}
-      >
-        Tap <span className="num">+{formatCompact(gain)}</span>
-      </SpriteButton>
+      <div className="tap-dock">
+        <SpriteButton
+          glow
+          size="lg"
+          fullWidth
+          aria-label={`Tap to earn ${formatFull(gain)} coins`}
+          onClick={() => {
+            store.tapMain(undefined, 'button');
+          }}
+        >
+          Tap <span className="num">+{formatCompact(gain)}</span>
+        </SpriteButton>
+      </div>
 
       {showTapHint ? (
         <div role="note" className="hint-note flex items-center gap-2">

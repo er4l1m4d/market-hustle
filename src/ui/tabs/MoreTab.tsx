@@ -156,7 +156,12 @@ export function MoreTab(): ReactElement {
                   }}
                 >
                   <SpriteIcon name={card.icon} scale={2} />
-                  <PixelText text={card.label.toUpperCase()} size={1} label={card.label} />
+                  <PixelText
+                    text={card.label.toUpperCase()}
+                    size={1}
+                    color="cream"
+                    label={card.label}
+                  />
                   <span className="text-xs font-semibold leading-snug">{card.hint}</span>
                   {card.badge === true ? (
                     <span

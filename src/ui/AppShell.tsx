@@ -197,13 +197,16 @@ export function AppShell({ adProvider = null }: AppShellProps) {
           <Hud />
           <div
             data-testid="app-grid"
-            className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 pb-24 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start lg:pb-6"
+            className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 pb-36 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start lg:pb-6"
           >
-            <div className="flex flex-col gap-3 lg:sticky lg:top-3">
+            {/* Mobile-first order: the console comes first and the action column
+                (boost, relocation) sits below it; on desktop the action column
+                returns to the left and sticks while the console scrolls. */}
+            <div className="order-2 flex flex-col gap-3 lg:order-1 lg:sticky lg:top-3">
               <TapControls />
               <RelocationBar />
             </div>
-            <main aria-label="Game console" className="min-w-0">
+            <main aria-label="Game console" className="order-1 min-w-0 lg:order-2">
               <div
                 role="tabpanel"
                 id={`panel-${tab}`}

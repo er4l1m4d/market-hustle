@@ -2,7 +2,7 @@
  * Relocation progress toward the next city, stay bonus, and the ready CTA.
  */
 
-import { formatCompact, formatFull } from '../game/format';
+import { formatCompact } from '../game/format';
 import { relocationPreview } from '../game/relocation';
 import { useGameSelector, useGameStore } from '../store/useGame';
 import { SpriteBar } from './kit/SpriteBar';
@@ -44,9 +44,8 @@ export function RelocationBar() {
         <p className="mt-1 text-sm">
           {preview.nextThresholdCoins !== null && preview.nextThresholdPct !== null ? (
             <>
-              Next bonus +{preview.nextThresholdPct}% at{' '}
-              <span className="num">{formatCompact(preview.nextThresholdCoins)}</span> coins (
-              <span className="num">{formatFull(preview.nextThresholdCoins)}</span>)
+              Next +{preview.nextThresholdPct}% at{' '}
+              <span className="num">{formatCompact(preview.nextThresholdCoins)}</span> coins
             </>
           ) : (
             'Max stay bonus reached'
