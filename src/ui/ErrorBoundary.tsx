@@ -5,8 +5,7 @@
 
 import { Component, type ReactNode } from 'react';
 import { SAVE_KEY } from '../game/save';
-import { SpriteButton } from './kit/SpriteButton';
-import { SpritePanel } from './kit/SpritePanel';
+import { Button } from './kit';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
@@ -54,26 +53,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!this.state.failed) return this.props.children;
     return (
       <main className="flex min-h-[100dvh] items-center justify-center p-4">
-        <SpritePanel
-          role="region"
-          aria-label="Error"
-          padded={false}
-          className="w-full max-w-md p-6 text-center"
-        >
-          <h1 className="text-2xl font-extrabold">Something went wrong</h1>
-          <p className="mt-2">
-            The game hit an unexpected problem. Reload the page, or reset the local save to
-            start over.
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            <SpriteButton glow onClick={this.handleReload}>
+        <section aria-label="Error" className="card w-full max-w-md p-6 text-center">
+          <h1 className="title text-2xl">Something went wrong</h1>
+          <p className="mt-2">Reload the page, or reset your local save to start over.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <Button tone="green" onClick={this.handleReload}>
               Reload
-            </SpriteButton>
-            <SpriteButton variant="danger" onClick={this.handleReset}>
-              Reset local save
-            </SpriteButton>
+            </Button>
+            <Button tone="red" onClick={this.handleReset}>
+              Reset save
+            </Button>
           </div>
-        </SpritePanel>
+        </section>
       </main>
     );
   }

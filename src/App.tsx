@@ -10,7 +10,7 @@ import { AudioManager } from './audio/audioManager';
 import { initTelegramShell } from './platform/telegram';
 import type { GameStore } from './store/gameStore';
 import { GameStoreContext } from './store/useGame';
-import { AppShell } from './ui/AppShell';
+import { Shell } from './ui/Shell';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { GameDataProvider } from './ui/providers';
 
@@ -45,7 +45,7 @@ export default function App({ store }: { store: GameStore }) {
     <ErrorBoundary>
       <GameStoreContext.Provider value={store}>
         <GameDataProvider>
-          <AppShell adProvider={store.getAdPresenter()} />
+          <Shell />
         </GameDataProvider>
       </GameStoreContext.Provider>
     </ErrorBoundary>

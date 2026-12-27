@@ -8,6 +8,33 @@
  * This module touches fetch/Image (browser APIs); keep it out of pure game code.
  */
 
+import commonJson from './assets/common.json';
+import commonPng from './assets/common.png';
+import brightportJson from './assets/brightport.json';
+import brightportPng from './assets/brightport.png';
+import amberfieldJson from './assets/amberfield.json';
+import amberfieldPng from './assets/amberfield.png';
+import neon_heightsJson from './assets/neon_heights.json';
+import neon_heightsPng from './assets/neon_heights.png';
+import pinevaleJson from './assets/pinevale.json';
+import pinevalePng from './assets/pinevale.png';
+import duskhavenJson from './assets/duskhaven.json';
+import duskhavenPng from './assets/duskhaven.png';
+import frostmereJson from './assets/frostmere.json';
+import frostmerePng from './assets/frostmere.png';
+import customersJson from './assets/customers.json';
+
+/** Art is bundled into the build so no runtime fetches can fail. */
+export const ATLAS_SOURCES: Record<string, { json: AtlasJson; url: string }> = {
+  common: { json: commonJson as unknown as AtlasJson, url: commonPng },
+  brightport: { json: brightportJson as unknown as AtlasJson, url: brightportPng },
+  amberfield: { json: amberfieldJson as unknown as AtlasJson, url: amberfieldPng },
+  neon_heights: { json: neon_heightsJson as unknown as AtlasJson, url: neon_heightsPng },
+  pinevale: { json: pinevaleJson as unknown as AtlasJson, url: pinevalePng },
+  duskhaven: { json: duskhavenJson as unknown as AtlasJson, url: duskhavenPng },
+  frostmere: { json: frostmereJson as unknown as AtlasJson, url: frostmerePng },
+};
+
 export interface AtlasSprite {
   name: string;
   x: number;
@@ -87,27 +114,19 @@ export function loadAtlas(name: string): Promise<Atlas> {
   return request;
 }
 
-/** Fetch the customer simulation metadata from /art/customers.json. */
-export async function loadCustomersMeta(): Promise<CustomersMeta> {
-  const response = await fetch('/art/customers.json');
-  if (!response.ok) {
-    throw new Error(`Failed to load customer metadata: HTTP ${String(response.status)}`);
-  }
-  return (await response.json()) as CustomersMeta;
+export function loadCustomersMeta(): Promise<CustomersMeta> {
+  return Promise.resolve(customersJson as unknown as CustomersMeta);
 }
 
 async function fetchAtlas(name: string): Promise<Atlas> {
-  const response = await fetch(`/art/${name}.json`);
-  if (!response.ok) {
-    throw new Error(`Failed to load atlas "${name}": HTTP ${String(response.status)}`);
-  }
-  const json = (await response.json()) as AtlasJson;
-  const image = await loadImage(`/art/${json.image}`);
+  const source = ATLAS_SOURCES[name];
+  if (!source) throw new Error(`Unknown atlas "${name}"`);
+  const image = await loadImage(source.url);
 
   const sprites: Record<string, AtlasSprite> = {};
-  for (const sprite of json.sprites) sprites[sprite.name] = sprite;
+  for (const sprite of source.json.sprites) sprites[sprite.name] = sprite;
 
-  return { image, sprites, json };
+  return { image, sprites, json: source.json };
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

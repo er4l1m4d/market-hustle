@@ -1,374 +1,234 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/plus-jakarta-sans/index.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
+@import '@fontsource/lilita-one/latin-400.css';
+@import '@fontsource/nunito/latin-700.css';
+@import '@fontsource/nunito/latin-900.css';
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
-  --color-paper: #fff6e6;
-  --color-cream: #fdeed3;
-  --color-ink: #241d1a;
-  --color-gold: #f4b740;
-  --color-gold-dark: #d99a26;
-  --color-teal: #157f78;
-  --color-mint: #bfe3d8;
-  --color-brick: #b84a3a;
-  --color-brick-dark: #9c3b2e;
+  --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --font-display: 'Lilita One', ui-rounded, system-ui, sans-serif;
+  --color-night: #17122f;
+  --color-panel: #2a2352;
+  --color-lilac: #b9b0e0;
+  --color-cream: #fbf3e3;
+  --color-gold: #ffc83d;
+  --color-leaf: #6fd455;
 }
 
-:root {
-  --z-game: 10;
-  --z-modal: 60;
-  --z-banner: 80;
-  --z-toast: 90;
-  --sprite-panel: #342c54;
-  --sprite-cream: #f7efe1;
-  --sprite-ink: #140f0c;
-  --sprite-blue: #4267b8;
-  --sprite-blue-dark: #2c3f82;
-  --sprite-green: #4a9444;
-  --sprite-disabled: #837e9c;
-  --sprite-ember: #e65c2e;
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
-  background-color: #fff6e6;
-  color: #241d1a;
+  background: radial-gradient(circle at 50% 0%, #2e2566, #0d0a1f 70%);
+  color: var(--color-cream);
   font-family: var(--font-sans);
-  overscroll-behavior-y: none;
+  font-weight: 700;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
+@layer base {
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
 :focus-visible {
-  outline: 3px solid #157f78;
+  outline: 3px solid var(--color-gold);
   outline-offset: 2px;
 }
 
-/* Kept unlayered so it beats the global :focus-visible rule above. */
-.sprite-button:focus-visible {
-  outline: 3px solid var(--sprite-cream);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px var(--sprite-ink);
-}
-
-/* Kept unlayered so the sprite tab ring beats the global :focus-visible rule. */
-.sprite-tab:focus-visible {
-  outline: 3px solid var(--sprite-cream);
-  outline-offset: -3px;
-}
-
-/* Kept unlayered so sprite panels and hub cards get a cream ring on dark backing. */
-.sprite-panel:focus-visible,
-.sprite-hub-card:focus-visible {
-  outline: 3px solid var(--sprite-cream);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px var(--sprite-ink);
-}
-
-button {
-  min-height: 44px;
-  touch-action: manipulation;
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.pixelated {
-  image-rendering: pixelated;
-}
-
 @layer components {
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    border: 2px solid #241d1a;
-    border-radius: 12px;
-    background-color: #fff6e6;
-    color: #241d1a;
-    font-weight: 700;
-    box-shadow: 4px 4px 0 #241d1a;
-    transition: transform 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
+  .app-frame {
+    --safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+    --safe-bottom: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    width: 100%;
+    max-width: 440px;
+    height: var(--tg-viewport-stable-height, 100dvh);
+    margin: 0 auto;
+    background: linear-gradient(#241d4a, var(--color-night) 45%);
   }
-
-  .btn:hover:not(:disabled) {
-    background-color: #fdeed3;
-  }
-
-  .btn:active:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 #241d1a;
-  }
-
-  .btn-gold {
-    background-color: #f4b740;
-  }
-
-  .btn-gold:hover:not(:disabled) {
-    background-color: #f7c45c;
-  }
-
-  .btn-brick {
-    background-color: #b84a3a;
-    color: #fff6e6;
-  }
-
-  .btn-brick:hover:not(:disabled) {
-    background-color: #c95645;
-  }
-
-  .btn-teal {
-    background-color: #157f78;
-    color: #fff6e6;
-  }
-
-  .btn-teal:hover:not(:disabled) {
-    background-color: #1a9189;
-  }
-
-  .btn-small {
-    min-height: 44px;
-    padding: 0.375rem 0.75rem;
-    font-size: 0.875rem;
-  }
-
-  .panel {
-    border: 3px solid #241d1a;
-    border-radius: 16px;
-    background-color: #fffbf2;
-    box-shadow: 4px 4px 0 #241d1a;
-  }
-
-  .pixel-frame {
-    border: 3px solid #241d1a;
-    border-radius: 14px;
-    background-color: #fffbf2;
-    box-shadow: 4px 4px 0 #241d1a;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    border: 2px solid #241d1a;
-    border-radius: 999px;
-    background-color: #fdeed3;
-    padding: 0.25rem 0.625rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    color: #241d1a;
-  }
-
-  .hint-note {
-    border: 2px dashed #157f78;
-    border-radius: 10px;
-    background-color: #e3f2ec;
-    padding: 0.375rem 0.5rem;
-  }
-
-  /* Sticky status bar: keeps coins/RP readable over the backdrop while the
-     console scrolls underneath. */
-  .hud-bar {
-    position: sticky;
-    top: 0;
-    padding-top: max(0.375rem, env(safe-area-inset-top));
-    background: linear-gradient(
-      to bottom,
-      rgb(36 29 26 / 0.78) 0%,
-      rgb(36 29 26 / 0.55) 72%,
-      rgb(36 29 26 / 0) 100%
-    );
-  }
-
-  /* Thumb-reachable tap button: docked above the tab bar on phones, and back
-     in the left action column from the lg breakpoint up. */
-  .tap-dock {
-    position: fixed;
-    left: 0.5rem;
-    right: 0.5rem;
-    bottom: calc(5rem + env(safe-area-inset-bottom));
-    z-index: 20;
-  }
-
-  @media (min-width: 1024px) {
-    .tap-dock {
-      position: static;
-      left: auto;
-      right: auto;
-      bottom: auto;
-      z-index: auto;
+  @media (min-width: 640px) and (min-height: 700px) {
+    .app-frame {
+      height: min(880px, calc(100dvh - 32px));
+      margin-top: 16px;
+      border-radius: 32px;
+      box-shadow: 0 0 0 8px #0a0718, 0 30px 80px #000a;
     }
   }
 
-  /* Layer order: game UI < modal < storage banner < toasts. */
-  .modal-overlay {
-    z-index: var(--z-modal);
+  .pixel {
+    image-rendering: pixelated;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-shadow: 0 2px 0 #0006;
   }
 
-  .storage-banner {
-    z-index: var(--z-banner);
+  .card {
+    background: linear-gradient(#352c66, var(--color-panel));
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 #ffffff1f, 0 4px 0 #0e0a22;
+  }
+  .card-ready {
+    box-shadow: inset 0 0 0 2px var(--color-gold), 0 4px 0 #0e0a22;
   }
 
-  .toast-viewport {
-    z-index: var(--z-toast);
-  }
-
-  .tabbar {
-    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-    background-color: transparent;
-  }
-
-  /* Full-viewport backdrop canvas sits behind all game UI layers. */
-  .city-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Sprite-kit surfaces: opaque backings under pixel-art canvases. */
-  .sprite-panel {
-    background-color: var(--sprite-panel);
-    color: var(--sprite-cream);
-    border-radius: 4px;
-  }
-
-  .sprite-button {
-    background-color: var(--sprite-blue);
-    color: var(--sprite-cream);
-    border-radius: 4px;
-    transition: transform 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
-  }
-
-  .sprite-button[data-glow='true'] {
-    background-color: var(--sprite-green);
-    color: var(--sprite-ink);
-  }
-
-  .sprite-button[data-pressed='true'] {
-    background-color: var(--sprite-blue-dark);
-  }
-
-  .sprite-button.sprite-button-danger,
-  .sprite-button[data-variant='danger'] {
-    background-color: #b84a3a;
-    color: var(--sprite-cream);
-  }
-
-  .sprite-button:disabled {
-    background-color: var(--sprite-disabled);
-    color: #e8e4ef;
-  }
-
-  .sprite-tab {
-    background-color: var(--sprite-panel);
-    color: var(--sprite-cream);
-  }
-
-  .sprite-tab[aria-selected='true'] {
-    background-color: #4267b8;
-    color: var(--sprite-cream);
-  }
-
-  .sprite-tab[aria-selected='false'] {
-    background-color: #342c54;
-    color: var(--sprite-cream);
-  }
-
-  .sprite-modal {
-    background-color: var(--sprite-panel);
-    color: var(--sprite-cream);
-  }
-
-  .sprite-toast {
-    background-color: var(--sprite-panel);
-    color: var(--sprite-cream);
-  }
-
-  .sprite-hub-card {
-    background-color: var(--sprite-blue-dark);
-    color: var(--sprite-cream);
-    border-radius: 4px;
-  }
-
-  .rank-row {
-    background-color: #342c54;
-    color: var(--sprite-cream);
-    border-radius: 4px;
-  }
-
-  .rank-row-player {
-    background-color: #4267b8;
-    color: var(--sprite-cream);
-    box-shadow: inset 0 0 0 2px var(--sprite-cream);
-  }
-
-  .rank-podium-item {
-    background-color: #342c54;
-    color: var(--sprite-cream);
-    border-radius: 4px;
-  }
-
-  .rank-podium-item.rank-player {
-    background-color: #4267b8;
-    color: var(--sprite-cream);
-    box-shadow: inset 0 0 0 2px var(--sprite-cream);
-  }
-
-  .rank-you {
+  .btn {
+    --face: #4a78e0;
+    --edge: #2c4a9a;
+    --ink: #fff;
     display: inline-flex;
     align-items: center;
-    border-radius: 2px;
-    background-color: var(--sprite-cream);
-    color: var(--sprite-ink);
-    padding: 0 0.375rem;
-    font-size: 0.75rem;
-    font-weight: 800;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 16px;
+    border-radius: 14px;
+    background: var(--face);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1.1;
+    box-shadow: inset 0 2px 0 #ffffff55, 0 4px 0 var(--edge);
+    transition: transform 60ms, box-shadow 60ms;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 0 #ffffff55, 0 1px 0 var(--edge);
+  }
+  .btn-gold { --face: #ffc83d; --edge: #b97a0c; --ink: #3a2300; }
+  .btn-green { --face: #56bd42; --edge: #2f7a23; }
+  .btn-red { --face: #e2533f; --edge: #94281b; }
+  .btn-ember { --face: #f57a35; --edge: #a8420f; }
+  .btn-dark { --face: #453a82; --edge: #1d1742; }
+  .btn:disabled {
+    --face: #3d3568;
+    --edge: #1d1742;
+    --ink: #8d84b8;
+    box-shadow: 0 4px 0 var(--edge);
+  }
+
+  .bar {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #0f0b26;
+    box-shadow: inset 0 1px 2px #000a;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    box-shadow: inset 0 2px 0 #ffffff55;
+    transition: width 200ms linear;
+  }
+  .bar-gold { background: #ffc83d; }
+  .bar-green { background: #56bd42; }
+  .bar-blue { background: #5b8cf5; }
+  .bar-ember { background: #f57a35; }
+
+  .badge {
+    position: absolute;
+    display: flex;
+    min-width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: #ef4444;
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 12px;
+    box-shadow: 0 0 0 2px var(--color-night);
+  }
+
+  .sheet {
+    padding: 22px 18px calc(22px + var(--safe-bottom));
+    border-radius: 28px 28px 0 0;
+    background: linear-gradient(#3a3072, #201a43);
+    box-shadow: 0 -3px 0 var(--color-gold);
+    animation: rise 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    padding: 4px 14px 20px;
   }
 }
+
+@keyframes rise { from { transform: translateY(60%); } }
+@keyframes float-up {
+  from { transform: translate(-50%, -50%) scale(0.8); opacity: 1; }
+  to { transform: translate(-50%, -260%) scale(1.15); opacity: 0; }
+}
+@keyframes pulse-soft { 50% { transform: scale(1.06); } }
+@keyframes drop-in { from { transform: translateY(-16px); opacity: 0; } }
+
+.float-up { animation: float-up 800ms ease-out forwards; pointer-events: none; }
+.pulse-soft { animation: pulse-soft 1.4s ease-in-out infinite; }
+.drop-in { animation: drop-in 200ms ease-out; }
 
 .reduce-motion *,
-.reduce-motion *::before,
-.reduce-motion *::after {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
+.reduce-motion *::before {
+  animation: none !important;
+  transition: none !important;
 }
+.reduce-motion .float-up { display: none; }
 
-.reduce-motion .btn:active:not(:disabled) {
-  transform: none;
-  box-shadow: 4px 4px 0 #241d1a;
-}
-
-/* prefers-reduced-motion is applied only as the first-run default in the save
-   (store seeds settings.reduceMotion from matchMedia). The persisted setting
-   drives `.reduce-motion` on the shell, so an explicit "off" override works
-   even when the OS requests reduced motion. */
-
-@keyframes stage-wipe-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
+@layer components {
+  .fab {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    width: 62px;
+    min-height: 62px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 18px;
+    background: #2a2352ee;
+    color: var(--color-cream);
+    font-family: var(--font-display);
+    font-size: 12px;
+    box-shadow: inset 0 0 0 2px #6a5cc0, 0 4px 0 #0e0a22;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .fab-hot {
+    background: linear-gradient(#f78a3d, #d84a22);
+    box-shadow: inset 0 0 0 2px #ffd9a8, 0 4px 0 #7a2608;
   }
 }
 
-.stage-wipe {
-  animation: stage-wipe-in 240ms ease-out;
+@layer components {
+  .icon-btn {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #453a82;
+    box-shadow: inset 0 2px 0 #ffffff33, 0 3px 0 #0e0a22;
+  }
 }

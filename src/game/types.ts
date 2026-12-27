@@ -376,7 +376,7 @@ export type GameEventType = GameEvent['type'];
 
 export type SimSpeed = 1 | 10 | 100;
 
-export type TabId = 'upgrades' | 'daily' | 'sprint' | 'crew' | 'more';
+export type TabId = 'home' | 'upgrades' | 'daily' | 'sprint' | 'crew' | 'more';
 
 export type CrewSegment = 'staff' | 'achievements';
 

@@ -71,7 +71,7 @@ const DEFAULT_AUTOSAVE_MS = 2000;
 const DEFAULT_TOAST_TTL_MS = 3500;
 const TOAST_LIMIT = 4;
 
-const TAB_IDS: readonly TabId[] = ['upgrades', 'daily', 'sprint', 'crew', 'more'];
+const TAB_IDS: readonly TabId[] = ['home', 'upgrades', 'daily', 'sprint', 'crew', 'more'];
 const CREW_SEGMENTS: readonly CrewSegment[] = ['staff', 'achievements'];
 const SIM_SPEEDS: readonly SimSpeed[] = [1, 10, 100];
 
@@ -250,7 +250,7 @@ class ExternalGameStore implements GameStore {
     // Runtime and time state first: load-time toasts need somewhere to go.
     this.runtime = {
       simSpeed: 1,
-      tab: 'upgrades',
+      tab: 'home',
       crewSegment: 'staff',
       moreView: 'hub',
       storyChapterId: null,
@@ -824,7 +824,7 @@ class ExternalGameStore implements GameStore {
     this.save = newGameSave(this.save.settings, at, this.makeSeed());
     this.runtime = {
       simSpeed: 1,
-      tab: 'upgrades',
+      tab: 'home',
       crewSegment: 'staff',
       moreView: 'hub',
       storyChapterId: null,
@@ -960,7 +960,7 @@ class ExternalGameStore implements GameStore {
     if (sprint === null || sprint.phase !== 'paused') return;
     if (this.runtime.modal?.kind !== 'pause' || this.runtime.adSession !== null) return;
 
-    this.patchRuntime({ sprint: null, modal: null, tab: 'upgrades' });
+    this.patchRuntime({ sprint: null, modal: null, tab: 'home' });
     this.notify();
   }
 
@@ -988,7 +988,7 @@ class ExternalGameStore implements GameStore {
     if (sprint === null || (sprint.phase !== 'won' && sprint.phase !== 'lost')) return;
     if (this.runtime.modal !== null || this.runtime.adSession !== null) return;
 
-    this.patchRuntime({ sprint: null, modal: null, tab: 'upgrades' });
+    this.patchRuntime({ sprint: null, modal: null, tab: 'home' });
     this.notify();
   }
 
@@ -1409,7 +1409,7 @@ class ExternalGameStore implements GameStore {
     if (this.runtime.tab === 'more' && this.runtime.moreView !== 'hub') {
       return { visible: true, action: 'return-more-hub' };
     }
-    if (this.runtime.tab !== 'upgrades') return { visible: true, action: 'return-upgrades' };
+    if (this.runtime.tab !== 'home') return { visible: true, action: 'return-upgrades' };
     return { visible: false, action: null };
   }
 }
