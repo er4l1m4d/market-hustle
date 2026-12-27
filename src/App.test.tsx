@@ -10,7 +10,6 @@ import { loadAtlas, loadCustomersMeta } from './art/atlas';
 import { drawBackdrop } from './art/cityStage';
 import { CITY_DEFS } from './game/config';
 import { createTestStore, makeSave } from './test/fixtures';
-import { clearAtlasHookCache } from './ui/kit/atlas';
 import App from './App';
 
 vi.mock('./art/atlas', async (importOriginal) => {
@@ -203,7 +202,6 @@ function setVisibility(state: 'visible' | 'hidden'): void {
 }
 
 beforeEach(() => {
-  clearAtlasHookCache();
   const ctx = {
     imageSmoothingEnabled: true,
     fillStyle: '',
@@ -251,11 +249,11 @@ describe('App', () => {
     const view = render(<App store={handle.store} />);
 
     expect(startSpy).toHaveBeenCalled();
-    expect(screen.getByRole('heading', { name: 'Brightport — City 1' })).toBeTruthy();
-    expect(screen.getByRole('tablist', { name: 'Game sections' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Upgrades/ })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Sprint/ })).toBeTruthy();
-    await screen.findByRole('img', { name: /market:/ });
+    expect(screen.getByRole('img', { name: 'Brightport' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Game sections' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Shop/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Sprint/ })).toBeTruthy();
+    expect(screen.getByText(/TAP TO SELL/)).toBeTruthy();
 
     view.unmount();
     expect(stopSpy).toHaveBeenCalled();
@@ -302,13 +300,13 @@ describe('App', () => {
         <App store={handle.store} />
       </StrictMode>,
     );
-    expect(screen.getByRole('heading', { name: 'Brightport — City 1' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Brightport' })).toBeTruthy();
     expect(handle.store.getSnapshot().save.economy.coins).toBe(coins);
     view.unmount();
 
     render(<App store={handle.store} />);
     expect(handle.store.getSnapshot().save.economy.coins).toBe(coins);
-    await screen.findByRole('img', { name: /market:/ });
+    expect(screen.getByText(/TAP TO SELL/)).toBeTruthy();
     handle.store.dispose();
   });
 
@@ -321,7 +319,7 @@ describe('App', () => {
     render(<App store={handle.store} />);
     expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Reset local save' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reset save' })).toBeTruthy();
     handle.store.dispose();
   });
 });

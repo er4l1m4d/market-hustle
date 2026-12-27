@@ -364,7 +364,7 @@ describe('New Game', () => {
     const after = store.getSnapshot();
     expect(after.runtime.moreView).toBe('hub');
     expect(after.runtime.storyChapterId).toBeNull();
-    expect(after.runtime.tab).toBe('upgrades');
+    expect(after.runtime.tab).toBe('home');
     expect(after.save.story.readIds).toEqual([]);
     expect(after.save.season).toEqual(createSeasonState(seasonIndexForDay(clock)));
     expect(after.save.season.history).toEqual([]);

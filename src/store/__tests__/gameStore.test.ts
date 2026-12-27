@@ -81,7 +81,7 @@ describe('construction and load', () => {
 
     expect(snapshot.runtime).toEqual({
       simSpeed: 1,
-      tab: 'upgrades',
+      tab: 'home',
       crewSegment: 'staff',
       moreView: 'hub',
       storyChapterId: null,
@@ -525,7 +525,7 @@ describe('new game', () => {
     expect(after.save.sprint.wins).toBe(0);
     expect(after.save.daily.claimedTemplateIds).toEqual([]);
     expect(after.runtime.modal).toEqual({ kind: 'onboarding', replay: false });
-    expect(after.runtime.tab).toBe('upgrades');
+    expect(after.runtime.tab).toBe('home');
     expect(after.runtime.simSpeed).toBe(1);
     expect(after.runtime.toasts).toEqual([]);
 

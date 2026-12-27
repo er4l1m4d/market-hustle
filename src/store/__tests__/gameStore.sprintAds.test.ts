@@ -381,7 +381,7 @@ describe('Sprint pause and abandon', () => {
     store.sprintQuit(clock);
     expect(sprintRun(store)).toBeNull();
     expect(store.getSnapshot().runtime.modal).toBeNull();
-    expect(store.getSnapshot().runtime.tab).toBe('upgrades');
+    expect(store.getSnapshot().runtime.tab).toBe('home');
     expect(sprintRecords(store.getSnapshot().save)).toEqual(records);
   });
 
@@ -466,7 +466,7 @@ describe('Sprint countdown and loss', () => {
     expect(sprintRun(store)?.phase).toBe('lost');
     store.exitSprint(clock);
     expect(sprintRun(store)).toBeNull();
-    expect(store.getSnapshot().runtime.tab).toBe('upgrades');
+    expect(store.getSnapshot().runtime.tab).toBe('home');
   });
 });
 
@@ -579,7 +579,7 @@ describe('Sprint win', () => {
 
     store.exitSprint(clock);
     expect(sprintRun(store)).toBeNull();
-    expect(store.getSnapshot().runtime.tab).toBe('upgrades');
+    expect(store.getSnapshot().runtime.tab).toBe('home');
   });
 });
 

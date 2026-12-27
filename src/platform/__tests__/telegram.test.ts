@@ -153,7 +153,7 @@ describe('initTelegramShell', () => {
     expect(back.show).toHaveBeenCalled();
 
     act(() => {
-      handle.store.setTab('upgrades');
+      handle.store.setTab('home');
     });
     expect(back.hide).toHaveBeenCalledTimes(2);
 
@@ -181,7 +181,7 @@ describe('initTelegramShell', () => {
     act(() => {
       back.click();
     });
-    expect(handle.store.getSnapshot().runtime.tab).toBe('upgrades');
+    expect(handle.store.getSnapshot().runtime.tab).toBe('home');
     cleanup();
     handle.store.dispose();
   });
@@ -244,7 +244,7 @@ describe('initTelegramShell', () => {
       back.click();
     });
     expect(setTab).toHaveBeenCalledTimes(1);
-    expect(setTab).toHaveBeenCalledWith('upgrades');
+    expect(setTab).toHaveBeenCalledWith('home');
     expect(closeMoreView).toHaveBeenCalledTimes(1);
     expect(handleEscape).not.toHaveBeenCalled();
 
