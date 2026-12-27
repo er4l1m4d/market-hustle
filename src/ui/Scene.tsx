@@ -83,7 +83,7 @@ export function Scene({
           lv.forEach((level, tier) => {
             const at = SIDE_SLOTS[slot];
             if (tier === hero.tier || level <= 0 || at === undefined) return;
-            drawSprite(ctx, city, `${def.businessIds[tier]}_icon`, at, at === 74 ? 108 : 166);
+            drawSprite(ctx, city, `${String(def.businessIds[tier])}_icon`, at, at === 74 ? 108 : 166);
             slot += 1;
           });
           drawCityDynamic(ctx, input);

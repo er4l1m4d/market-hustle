@@ -18,7 +18,7 @@ export function Toasts() {
         <button
           key={t.id}
           type="button"
-          onClick={() => store.dismissToast(t.id)}
+          onClick={() => { store.dismissToast(t.id); }}
           className="drop-in pointer-events-auto flex max-w-full items-center gap-2 rounded-2xl bg-cream px-3 py-2 text-left text-[13px] leading-tight text-night shadow-[0_5px_0_#0008]"
         >
           <Sprite name={t.tone === 'warn' ? 'toast_warn' : 'toast_ok'} scale={1.5} />
@@ -38,7 +38,7 @@ const STEPS = [
 function Onboarding({ replay }: { replay: boolean }) {
   const store = useGameStore();
   const [step, setStep] = useState(0);
-  const s = STEPS[step] ?? STEPS[0]!;
+  const s = STEPS[step] ?? STEPS[0] ?? { icon: 'coin', scale: 5, title: '', text: '' };
   const last = step === STEPS.length - 1;
   return (
     <Sheet
@@ -53,12 +53,15 @@ function Onboarding({ replay }: { replay: boolean }) {
           <Button
             tone={last ? 'green' : 'gold'}
             className="!min-h-14 !text-xl"
-            onClick={() => (last ? store.completeOnboarding(replay) : setStep(step + 1))}
+            onClick={() => {
+              if (last) store.completeOnboarding(replay);
+              else setStep(step + 1);
+            }}
           >
             {last ? 'Start hustling!' : 'Next'}
           </Button>
           {!last ? (
-            <button type="button" className="py-1 text-sm text-lilac" onClick={() => store.completeOnboarding(replay)}>
+            <button type="button" className="py-1 text-sm text-lilac" onClick={() => { store.completeOnboarding(replay); }}>
               Skip
             </button>
           ) : null}
@@ -83,7 +86,7 @@ function Relocation() {
     <Sheet
       title={`Move to ${p.destination.name}?`}
       icon={<Sprite name="truck" scale={3} />}
-      onClose={() => store.cancelModal()}
+      onClose={() => { store.cancelModal(); }}
       footer={
         <Button
           tone="gold"
@@ -97,10 +100,10 @@ function Relocation() {
       }
     >
       <p className="mb-2">Coins and upgrades reset. Your bonus stays forever.</p>
-      <Stat label="City bonus" value={`+${p.baseRampPct}%`} />
-      <Stat label="Stay bonus" value={`+${p.stayBonusPct}%`} />
+      <Stat label="City bonus" value={`+${String(p.baseRampPct)}%`} />
+      <Stat label="Stay bonus" value={`+${String(p.stayBonusPct)}%`} />
       {p.nextThresholdCoins !== null ? (
-        <Stat label={`Wait for +${p.nextThresholdPct}% stay`} value={`${formatCompact(p.nextThresholdCoins)} coins`} />
+        <Stat label={`Wait for +${String(p.nextThresholdPct)}% stay`} value={`${formatCompact(p.nextThresholdCoins)} coins`} />
       ) : null}
     </Sheet>
   );
@@ -114,14 +117,15 @@ function AdSheet({ provider }: { provider: AdPresentingProvider }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!snap.visible) return;
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 100);
-    return () => clearInterval(id);
+    const id = setInterval(() => {
+      setNow(Date.now());
+    }, 100);
+    return () => { clearInterval(id); };
   }, [snap]);
   if (!snap.visible) return null;
   const left = Math.min(snap.durationMs, Math.max(0, snap.endsAt - now));
   return (
-    <Sheet title="Test ad playing" icon={<Sprite name="icon_watch_ad" scale={4} />} onClose={() => provider.cancel()}>
+    <Sheet title="Test ad playing" icon={<Sprite name="icon_watch_ad" scale={4} />} onClose={() => { provider.cancel(); }}>
       <p className="mb-3">
         Reward: ×2 income and +{CONSTANTS.AD_BOOST_RP} RP. No real ad is shown in this demo.
       </p>
@@ -142,13 +146,13 @@ export function Overlays() {
       {modal?.kind === 'new-game' ? (
         <Sheet
           title="Start over?"
-          onClose={() => store.cancelModal()}
+          onClose={() => { store.cancelModal(); }}
           footer={
             <>
-              <Button tone="red" onClick={() => store.confirmNewGame()}>
+              <Button tone="red" onClick={() => { store.confirmNewGame(); }}>
                 Erase progress
               </Button>
-              <Button tone="dark" onClick={() => store.cancelModal()}>
+              <Button tone="dark" onClick={() => { store.cancelModal(); }}>
                 Keep playing
               </Button>
             </>

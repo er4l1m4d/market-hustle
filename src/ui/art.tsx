@@ -37,8 +37,8 @@ export function Sprite({
       style={{
         width: s.w * scale,
         height: s.h * scale,
-        backgroundPosition: `${-(s.x + frame * s.w) * scale}px ${-s.y * scale}px`,
-        backgroundSize: `${source.json.size[0] * scale}px ${source.json.size[1] * scale}px`,
+        backgroundPosition: `${String(-(s.x + frame * s.w) * scale)}px ${String(-s.y * scale)}px`,
+        backgroundSize: `${String(source.json.size[0] * scale)}px ${String(source.json.size[1] * scale)}px`,
       }}
     />
   );

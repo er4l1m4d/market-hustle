@@ -72,8 +72,8 @@ export function TapStage({
         <span
           key={f.id}
           className="float-up title absolute flex items-center gap-1 text-2xl text-gold [text-shadow:0_2px_0_#3a2300,0_0_6px_#0008]"
-          style={{ left: `${f.x}%`, top: `${f.y}%` }}
-          onAnimationEnd={() => setFloats((list) => list.filter((i) => i.id !== f.id))}
+          style={{ left: `${String(f.x)}%`, top: `${String(f.y)}%` }}
+          onAnimationEnd={() => { setFloats((list) => list.filter((i) => i.id !== f.id)); }}
         >
           <Sprite name="coin" scale={1} />
           {f.text}

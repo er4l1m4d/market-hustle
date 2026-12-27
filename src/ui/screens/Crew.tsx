@@ -21,11 +21,11 @@ export function Crew() {
   return (
     <>
       <div className="px-3.5 pb-2">
-        <ScreenTitle title="Crew" sub={`${hired} of ${STAFF_DEFS.length} hired`} />
+        <ScreenTitle title="Crew" sub={`${String(hired)} of ${String(STAFF_DEFS.length)} hired`} />
         <Segmented
           label="Crew section"
           value={segment}
-          onChange={(id) => store.setCrewSegment(id)}
+          onChange={(id) => { store.setCrewSegment(id); }}
           options={[
             { id: 'staff', label: 'Staff', badge: counts.sets },
             { id: 'achievements', label: 'Awards', badge: counts.achievements },
@@ -60,7 +60,7 @@ function Staff() {
                     store.claimStaffSet(set.id);
                   }}
                 >
-                  Set bonus <Gems amount={`+${set.bonusRp}`} />
+                  Set bonus <Gems amount={`+${String(set.bonusRp)}`} />
                 </Button>
               )}
             </div>
@@ -130,7 +130,7 @@ function Awards() {
                       store.claimAchievement(def.id);
                     }}
                   >
-                    <Gems amount={`+${def.rp}`} />
+                    <Gems amount={`+${String(def.rp)}`} />
                   </Button>
                 ) : (
                   <span className="title w-14 text-center text-sm text-lilac">

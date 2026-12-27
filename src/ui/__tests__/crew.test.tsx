@@ -31,7 +31,7 @@ describe('Crew', () => {
     expect(screen.getAllByText('Working').length).toBe(3);
     const bonus = screen.getAllByRole('button', { name: /Set bonus/ })[0];
     expect(bonus).toBeEnabled();
-    await user.click(bonus!);
+    await user.click(bonus as HTMLElement);
     expect(store.getSnapshot().save.staff.claimedSetIds).toContain('street-crew');
   });
 

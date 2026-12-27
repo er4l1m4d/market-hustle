@@ -242,7 +242,7 @@ afterEach(() => {
 });
 
 describe('App', () => {
-  it('starts the store on mount, renders the heading and tabs, and stops on unmount', async () => {
+  it('starts the store on mount, renders the heading and tabs, and stops on unmount', () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     const startSpy = vi.spyOn(handle.store, 'start');
     const stopSpy = vi.spyOn(handle.store, 'stop');
@@ -290,7 +290,7 @@ describe('App', () => {
     handle.store.dispose();
   });
 
-  it('does not reset state under StrictMode remount', async () => {
+  it('does not reset state under StrictMode remount', () => {
     const handle = createTestStore({
       save: makeSave(NOW, { economy: { coins: 42 } }),
     });

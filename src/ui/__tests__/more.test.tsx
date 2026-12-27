@@ -40,7 +40,7 @@ describe('Menu', () => {
     await user.click(screen.getByRole('button', { name: /^Story/ }));
     expect(store.getSnapshot().runtime.moreView).toBe('story');
     const chapters = screen.getAllByRole('button', { name: /Chapter 1/ });
-    await user.click(chapters[0]!);
+    await user.click(chapters[0] as HTMLElement);
     expect(store.getSnapshot().runtime.moreView).toBe('chapter');
   });
 

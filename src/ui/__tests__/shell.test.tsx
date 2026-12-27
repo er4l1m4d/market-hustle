@@ -20,7 +20,7 @@ describe('Shell', () => {
     const nav = screen.getByRole('navigation', { name: 'Game sections' });
     const labels = within(nav)
       .getAllByRole('button')
-      .map((b) => b.textContent?.replace(/\d+$/, '').trim());
+      .map((b) => b.textContent.replace(/\d+$/, '').trim());
     expect(labels).toEqual(['City', 'Shop', 'Sprint', 'Tasks', 'Crew']);
   });
 

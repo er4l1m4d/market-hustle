@@ -51,7 +51,7 @@ export function Bar({
       aria-valuemax={100}
       className={`bar ${className}`}
     >
-      <div className={`bar-fill bar-${tone}`} style={{ width: `${pct}%` }} />
+      <div className={`bar-fill bar-${tone}`} style={{ width: `${String(pct)}%` }} />
     </div>
   );
 }

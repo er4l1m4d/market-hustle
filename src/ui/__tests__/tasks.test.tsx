@@ -20,7 +20,7 @@ describe('Tasks', () => {
   it('shows the compact seven-day streak row', () => {
     setup();
     for (let day = 1; day <= 7; day += 1) {
-      expect(screen.getByText(`D${day}`)).toBeInTheDocument();
+      expect(screen.getByText(`D${String(day)}`)).toBeInTheDocument();
     }
   });
 

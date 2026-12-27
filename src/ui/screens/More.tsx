@@ -53,7 +53,7 @@ function Hub() {
     <Page title="Menu">
       <div className="grid shrink-0 grid-cols-3 gap-2.5">
         {items.map((item) => (
-          <button key={item.view} type="button" onClick={() => store.openMoreView(item.view)} className="card relative flex h-24 flex-col items-center justify-center gap-2 active:translate-y-1">
+          <button key={item.view} type="button" onClick={() => { store.openMoreView(item.view); }} className="card relative flex h-24 flex-col items-center justify-center gap-2 active:translate-y-1">
             <Sprite name={item.icon} scale={item.icon === 'toggle_on' ? 2 : 1.5} />
             <span className="title">{item.label}</span>
             {item.badge ? <span className="badge -right-1 -top-1">!</span> : null}
@@ -68,7 +68,7 @@ function Hub() {
         <Stat label="Upgrades bought" value={formatCompact(e.counters.levelsBought)} />
         <Stat label="Sprint wins" value={save.sprint.wins} />
       </section>
-      <Button tone="blue" className="shrink-0" onClick={() => store.replayOnboarding()}>
+      <Button tone="blue" className="shrink-0" onClick={() => { store.replayOnboarding(); }}>
         How to play
       </Button>
       <p className="text-center text-xs text-lilac">
@@ -88,7 +88,7 @@ function Story() {
 
   if (open) {
     return (
-      <Page title={open.def.title} sub={`Chapter ${open.def.number}`} onBack={() => store.openMoreView('story')}>
+      <Page title={open.def.title} sub={`Chapter ${String(open.def.number)}`} onBack={() => { store.openMoreView('story'); }}>
         <div className="flex shrink-0 justify-center rounded-3xl bg-[#8fc4c4] py-6">
           <Sprite name={open.def.scene} scale={5} />
         </div>
@@ -97,9 +97,9 @@ function Story() {
     );
   }
   return (
-    <Page title="Story" sub="From one stall to the skyline" onBack={() => store.closeMoreView()}>
+    <Page title="Story" sub="From one stall to the skyline" onBack={() => { store.closeMoreView(); }}>
       {chapters.map(({ def, unlocked, isNew }) => (
-        <button key={def.id} type="button" disabled={!unlocked} onClick={() => store.openStoryChapter(def.id)} className="card relative flex shrink-0 items-center gap-3 p-3 text-left">
+        <button key={def.id} type="button" disabled={!unlocked} onClick={() => { store.openStoryChapter(def.id); }} className="card relative flex shrink-0 items-center gap-3 p-3 text-left">
           <Sprite name={def.scene} scale={2} className={unlocked ? '' : 'opacity-30 grayscale'} />
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] text-lilac">Chapter {def.number}</span>
@@ -121,7 +121,7 @@ function Board({ board }: { board: RankedBoard }) {
         {podium.map((entry, i) =>
           entry ? (
             <div key={entry.id} className={`card flex flex-col items-center gap-1 px-1 ${i === 1 ? 'card-ready py-4' : 'py-2'}`}>
-              <Sprite name={`rank_${entry.rank}`} scale={i === 1 ? 3 : 2} />
+              <Sprite name={`rank_${String(entry.rank)}`} scale={i === 1 ? 3 : 2} />
               <span className="w-full truncate text-xs">{entry.isPlayer ? 'You' : entry.name}</span>
               <span className="title text-sm text-gold">{formatCompact(entry.score)}</span>
             </div>
@@ -148,7 +148,7 @@ function Rankings() {
   const { data, error, reload } = useRankingBoards();
   const [tab, setTab] = useState<'season' | 'sprint'>('season');
   return (
-    <Page title="Ranks" sub={data ? `Your rank: #${data[tab].playerRank}` : undefined} onBack={() => store.closeMoreView()}>
+    <Page title="Ranks" sub={data ? `Your rank: #${String(data[tab].playerRank)}` : undefined} onBack={() => { store.closeMoreView(); }}>
       <Segmented
         label="Leaderboard"
         value={tab}
@@ -175,7 +175,7 @@ function Settings() {
   const settings = useGameSelector((s) => s.save.settings);
   const speed = useGameSelector((s) => s.runtime.simSpeed);
   return (
-    <Page title="Settings" onBack={() => store.closeMoreView()}>
+    <Page title="Settings" onBack={() => { store.closeMoreView(); }}>
       <section className="card shrink-0 px-4">
         {TOGGLES.map(({ key, label }) => (
           <button
@@ -183,7 +183,7 @@ function Settings() {
             type="button"
             role="switch"
             aria-checked={settings[key]}
-            onClick={() => store.updateSettings({ [key]: !settings[key] })}
+            onClick={() => { store.updateSettings({ [key]: !settings[key] }); }}
             className="flex min-h-14 w-full items-center justify-between border-b border-white/10 last:border-0"
           >
             <span>{label}</span>
@@ -197,18 +197,18 @@ function Settings() {
         <Segmented<SimSpeed>
           label="Game speed"
           value={speed}
-          onChange={(v) => store.setSimSpeed(v)}
+          onChange={(v) => { store.setSimSpeed(v); }}
           options={[
             { id: 1, label: '×1' },
             { id: 10, label: '×10' },
             { id: 100, label: '×100' },
           ]}
         />
-        <Button tone="blue" className="mt-3 w-full" onClick={() => store.simulateEightHours()}>
+        <Button tone="blue" className="mt-3 w-full" onClick={() => { store.simulateEightHours(); }}>
           Simulate 8h away
         </Button>
       </details>
-      <Button tone="red" className="shrink-0" onClick={() => store.openNewGame()}>
+      <Button tone="red" className="shrink-0" onClick={() => { store.openNewGame(); }}>
         Reset progress
       </Button>
     </Page>

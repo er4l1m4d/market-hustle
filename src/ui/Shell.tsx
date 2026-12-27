@@ -39,7 +39,7 @@ function TopBar() {
   };
   return (
     <header className="flex items-center gap-2 px-3 pb-2 pt-[calc(10px+var(--safe-top))]">
-      <button type="button" onClick={() => store.setTab('home')} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+      <button type="button" onClick={() => { store.setTab('home'); }} className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <span className="rounded-xl bg-[#8fc4c4] p-0.5 shadow-[0_3px_0_#0e0a22]">
           <Sprite name="hq_tower_icon" atlas={city.atlasKey} scale={1} />
         </span>
@@ -51,10 +51,10 @@ function TopBar() {
         </span>
       </button>
       <Gems amount={rp} className="title h-10 rounded-full bg-black/35 px-3" />
-      <button type="button" aria-label="Leaderboards" onClick={() => open('rankings')} className="icon-btn">
+      <button type="button" aria-label="Leaderboards" onClick={() => { open('rankings'); }} className="icon-btn">
         <Sprite name="trophy" scale={1} />
       </button>
-      <button type="button" aria-label="Menu" onClick={() => open()} className="icon-btn title text-xl">
+      <button type="button" aria-label="Menu" onClick={() => { open(); }} className="icon-btn title text-xl">
         ☰
       </button>
     </header>
@@ -67,7 +67,7 @@ function NavBar() {
   const { atlasKey, cityIndex } = resolveCity(useGameSelector((s) => s.save.economy.relocationCount));
   const counts = useGameSelector(selectClaimableCounts, claimableCountsEqual);
   const items: { id: TabId; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'home', label: 'City', icon: <Sprite name={`${CITY_DEFS[cityIndex]?.businessIds[0]}_icon`} atlas={atlasKey} scale={1} /> },
+    { id: 'home', label: 'City', icon: <Sprite name={`${String(CITY_DEFS[cityIndex]?.businessIds[0])}_icon`} atlas={atlasKey} scale={1} /> },
     { id: 'upgrades', label: 'Shop', icon: <Sprite name="tab_business" /> },
     { id: 'sprint', label: 'Sprint', icon: <Sprite name="flame_3" scale={2} /> },
     { id: 'daily', label: 'Tasks', icon: <Sprite name="tab_goals" />, badge: counts.goals },
@@ -124,13 +124,14 @@ export function Shell() {
       if (event.key !== ' ' || event.repeat) return;
       const { runtime } = store.getSnapshot();
       if (runtime.modal || runtime.adSession) return;
-      if ((event.target as Element).closest?.('button, input, summary')) return;
+      const target = event.target as Element | null;
+      if (target?.closest('button, input, summary')) return;
       event.preventDefault();
       if (runtime.sprint) store.tapSprint();
       else if (runtime.tab === 'home') store.tapMain();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); };
   }, [store]);
 
   return (

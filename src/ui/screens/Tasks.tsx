@@ -36,6 +36,8 @@ export function Tasks() {
 function Daily() {
   const store = useGameStore();
   const save = useGameSelector((s) => s.save);
+  // Read the device clock on every render so frozen / streak state tracks the local date.
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const frozen = isCalendarFrozen(save, now);
   const streak = streakStatus(save, now);
@@ -76,7 +78,7 @@ function Daily() {
             store.claimStreak();
           }}
         >
-          {streak.claimedToday ? 'Come back tomorrow' : <>Claim <Gems amount={`+${streak.reward}`} /></>}
+          {streak.claimedToday ? 'Come back tomorrow' : <>Claim <Gems amount={`+${String(streak.reward)}`} /></>}
         </Button>
       </section>
 
@@ -103,11 +105,11 @@ function Daily() {
                   store.claimGoal(goal.templateId);
                 }}
               >
-                <Gems amount={`+${goal.rp}`} />
+                <Gems amount={`+${String(goal.rp)}`} />
               </Button>
             ) : (
               <span className="title w-16 text-center text-sm text-lilac">
-                {status.claimed ? 'Done' : <Gems amount={`+${goal.rp}`} />}
+                {status.claimed ? 'Done' : <Gems amount={`+${String(goal.rp)}`} />}
               </span>
             )}
           </article>
@@ -158,7 +160,7 @@ function Season() {
               <Button
                 tone="gold"
                 className="w-full !min-h-9 !px-1 !text-sm"
-                aria-label={`Open the ${tier.def.threshold} point chest`}
+                aria-label={`Open the ${String(tier.def.threshold)} point chest`}
                 onClick={() => {
                   haptic('success');
                   store.claimSeasonTier(tier.def.id);
@@ -168,7 +170,7 @@ function Season() {
               </Button>
             ) : (
               <span className="flex min-h-9 items-center text-xs text-lilac">
-                {tier.claimed ? 'Opened' : <Gems amount={`+${tier.def.rp}`} />}
+                {tier.claimed ? 'Opened' : <Gems amount={`+${String(tier.def.rp)}`} />}
               </span>
             )}
           </li>

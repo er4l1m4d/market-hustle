@@ -18,7 +18,7 @@ import { Sprite } from '../art';
 import { haptic } from '../haptics';
 import { Bar, Button, Coins, ScreenTitle, Segmented, Sheet, Stat } from '../kit';
 import { TapStage } from '../TapStage';
-import { BUY_MODES } from './Shop';
+import { BUY_MODES } from '../buyModes';
 
 export function SprintLobby() {
   const store = useGameStore();
@@ -49,7 +49,7 @@ export function SprintLobby() {
           ))}
         </ol>
 
-        <Button tone="ember" className="shrink-0 !min-h-16 !text-2xl" onClick={() => store.startSprint()}>
+        <Button tone="ember" className="shrink-0 !min-h-16 !text-2xl" onClick={() => { store.startSprint(); }}>
           START SPRINT
         </Button>
 
@@ -62,7 +62,7 @@ export function SprintLobby() {
             value={
               save.achievements.claimedIds.includes('hustle-badge')
                 ? '+5% tap ✓'
-                : `${Math.min(5, sprint.winningDays.length)}/5 winning days`
+                : `${String(Math.min(5, sprint.winningDays.length))}/5 winning days`
             }
           />
         </section>
@@ -101,7 +101,7 @@ export function SprintGame() {
         <div role="timer" className={`title text-5xl tabular-nums ${seconds <= 10 ? 'text-[#ff6b52]' : 'text-gold'}`}>
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </div>
-        <Button tone="dark" disabled={!playing} onClick={() => store.sprintPause()} aria-label="Pause">
+        <Button tone="dark" disabled={!playing} onClick={() => { store.sprintPause(); }} aria-label="Pause">
           ❚❚
         </Button>
       </header>
@@ -122,7 +122,7 @@ export function SprintGame() {
         levels={run.round.levels}
         gain={gain}
         disabled={!playing}
-        onTap={() => store.tapSprint()}
+        onTap={() => { store.tapSprint(); }}
         className="min-h-[110px] flex-1 rounded-3xl shadow-[0_0_0_3px_#f57a35]"
       >
         <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
@@ -151,7 +151,7 @@ export function SprintGame() {
                 }}
                 className={`card relative flex w-full flex-col items-center py-1 active:translate-y-0.5 ${can ? 'card-ready' : 'opacity-60'}`}
               >
-                <Sprite name={`${def.businessIds[tier]}_icon`} atlas={city.atlasKey} scale={1} />
+                <Sprite name={`${String(def.businessIds[tier])}_icon`} atlas={city.atlasKey} scale={1} />
                 <span className="title absolute left-2 top-1 text-xs">{level}</span>
                 <Coins className="title text-sm">{formatCompact(cost)}</Coins>
               </button>
@@ -162,14 +162,14 @@ export function SprintGame() {
 
       {run.phase === 'round_intro' ? (
         <Sheet
-          title={`Round ${round}`}
+          title={`Round ${String(round)}`}
           icon={<Sprite name="flame_3" scale={3} />}
           footer={
             <>
-              <Button tone="green" autoFocus onClick={() => store.beginSprintRound()}>
+              <Button tone="green" autoFocus onClick={() => { store.beginSprintRound(); }}>
                 GO!
               </Button>
-              <Button tone="dark" onClick={() => store.sprintQuit()}>
+              <Button tone="dark" onClick={() => { store.sprintQuit(); }}>
                 Back to city
               </Button>
             </>
@@ -183,10 +183,10 @@ export function SprintGame() {
 
       {run.phase === 'round_clear' && next ? (
         <Sheet
-          title={`Round ${round} clear!`}
+          title={`Round ${String(round)} clear!`}
           icon={<Sprite name="chest_open" scale={3} />}
           footer={
-            <Button tone="green" autoFocus onClick={() => store.startNextSprintRound()}>
+            <Button tone="green" autoFocus onClick={() => { store.startNextSprintRound(); }}>
               Start round {round + 1}
             </Button>
           }
@@ -202,13 +202,13 @@ export function SprintGame() {
           title="Paused"
           footer={
             <>
-              <Button tone="green" autoFocus onClick={() => store.sprintResume()}>
+              <Button tone="green" autoFocus onClick={() => { store.sprintResume(); }}>
                 Resume
               </Button>
-              <Button tone="blue" onClick={() => store.sprintRestart()}>
+              <Button tone="blue" onClick={() => { store.sprintRestart(); }}>
                 Restart run
               </Button>
-              <Button tone="red" onClick={() => store.sprintQuit()}>
+              <Button tone="red" onClick={() => { store.sprintQuit(); }}>
                 Quit to city
               </Button>
             </>
@@ -223,11 +223,11 @@ export function SprintGame() {
           footer={
             <>
               {awards > 0 ? (
-                <Button tone="gold" onClick={() => store.viewSprintAchievements()}>
+                <Button tone="gold" onClick={() => { store.viewSprintAchievements(); }}>
                   Claim awards
                 </Button>
               ) : null}
-              <Button tone="green" autoFocus onClick={() => store.exitSprint()}>
+              <Button tone="green" autoFocus onClick={() => { store.exitSprint(); }}>
                 Back to city
               </Button>
             </>
@@ -245,16 +245,16 @@ export function SprintGame() {
           icon={<Sprite name="icon_sleep" scale={3} />}
           footer={
             <>
-              <Button tone="ember" autoFocus onClick={() => store.sprintRetry()}>
+              <Button tone="ember" autoFocus onClick={() => { store.sprintRetry(); }}>
                 Try again
               </Button>
-              <Button tone="dark" onClick={() => store.exitSprint()}>
+              <Button tone="dark" onClick={() => { store.exitSprint(); }}>
                 Back to city
               </Button>
             </>
           }
         >
-          <Stat label="Round reached" value={`${round}/3`} />
+          <Stat label="Round reached" value={`${String(round)}/3`} />
           <Stat label="Earned" value={`${formatCompact(run.round.earned)} / ${formatCompact(run.round.quota)}`} />
           <Stat label="Score" value={formatFull(Math.floor(score))} />
         </Sheet>

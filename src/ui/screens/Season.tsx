@@ -23,11 +23,11 @@ export function Season() {
   return (
     <>
       <div className="flex items-center gap-3 px-3.5 pb-2">
-        <Button tone="dark" aria-label="Back" className="!px-3 !text-2xl" onClick={() => store.closeMoreView()}>
+        <Button tone="dark" aria-label="Back" className="!px-3 !text-2xl" onClick={() => { store.closeMoreView(); }}>
           ‹
         </Button>
         <ScreenTitle
-          title={overview ? `Season ${overview.seasonNumber}` : 'Seasons'}
+          title={overview ? `Season ${String(overview.seasonNumber)}` : 'Seasons'}
           sub="Season goals and reward chests"
         />
       </div>
@@ -112,7 +112,7 @@ export function Season() {
                 </span>
                 <Button
                   tone={tier.claimable ? 'gold' : 'dark'}
-                  aria-label={`Claim season reward: ${tier.def.threshold} points`}
+                  aria-label={`Claim season reward: ${String(tier.def.threshold)} points`}
                   disabled={!tier.claimable}
                   onClick={() => {
                     store.claimSeasonTier(tier.def.id);

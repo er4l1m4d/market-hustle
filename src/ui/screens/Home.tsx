@@ -83,10 +83,10 @@ export function Home() {
         cityIndex={city.cityIndex}
         levels={save.economy.levels}
         gain={gain}
-        onTap={() => store.tapMain()}
+        onTap={() => { store.tapMain(); }}
         className="min-h-[150px] flex-1 rounded-3xl shadow-[0_0_0_3px_#4a3f8c,0_6px_0_#0e0a22]"
       >
-        <button type="button" onClick={() => openStory(store)} className="fab left-2.5 top-2.5">
+        <button type="button" onClick={() => { openStory(store); }} className="fab left-2.5 top-2.5">
           <Sprite name="story_first_stall" scale={1} />
           <span>Story</span>
           {newStory ? <span className="badge -right-1 -top-1">!</span> : null}
@@ -99,7 +99,7 @@ export function Home() {
             haptic('select');
             store.watchAd();
           }}
-          aria-label={`Watch a test ad for double income and ${CONSTANTS.AD_BOOST_RP} RP`}
+          aria-label={`Watch a test ad for double income and ${String(CONSTANTS.AD_BOOST_RP)} RP`}
           title={ad.eligible ? undefined : adUnavailableMessage(ad.reason, ad.remainingMs ?? 0)}
           className={`fab right-2.5 top-2.5 ${ad.eligible ? 'fab-hot pulse-soft' : ''}`}
         >
@@ -134,7 +134,7 @@ export function Home() {
           <Bar label="Progress to next city" value={save.economy.cityLifetimeCoins} max={move.targetCoins} tone="blue" />
         </div>
         {move.canRelocate ? (
-          <Button tone="gold" onClick={() => store.openRelocation()}>
+          <Button tone="gold" onClick={() => { store.openRelocation(); }}>
             Move!
           </Button>
         ) : null}
@@ -142,7 +142,7 @@ export function Home() {
 
       {best ? (
         <div className="card flex items-center gap-2.5 py-2 pl-2 pr-3">
-          <Sprite name={`${def.businessIds[best.tier]}_icon`} atlas={city.atlasKey} scale={1.5} />
+          <Sprite name={`${String(def.businessIds[best.tier])}_icon`} atlas={city.atlasKey} scale={1.5} />
           <div className="min-w-0 flex-1">
             <p className="title truncate text-[17px] leading-tight">{bestName}</p>
             <p className="text-xs text-lilac">
@@ -153,7 +153,7 @@ export function Home() {
             tone="green"
             className="min-w-24"
             disabled={!best.ready}
-            aria-label={`Buy ${bestName} for ${formatFull(best.cost)} coins`}
+            aria-label={`Buy ${String(bestName)} for ${formatFull(best.cost)} coins`}
             onClick={() => {
               haptic('buy');
               store.buy(best.tier, 1);

@@ -16,14 +16,8 @@ import type { BuyMode } from '../../game/types';
 import { useGameSelector, useGameStore } from '../../store/useGame';
 import { Sprite } from '../art';
 import { haptic } from '../haptics';
+import { BUY_MODES } from '../buyModes';
 import { Bar, Button, Coins, ScreenTitle, Segmented } from '../kit';
-
-export const BUY_MODES = [
-  { id: 1, label: '×1' },
-  { id: 10, label: '×10' },
-  { id: 100, label: '×100' },
-  { id: 'max', label: 'MAX' },
-] as const satisfies readonly { id: BuyMode; label: string }[];
 
 export function Shop() {
   const store = useGameStore();
@@ -61,7 +55,7 @@ export function Shop() {
           return (
             <li key={name} aria-label={name} className={`card flex shrink-0 items-center gap-3 p-2.5 ${can ? 'card-ready' : ''}`}>
               <div className="relative rounded-2xl bg-[#8fc4c4] p-1">
-                <Sprite name={`${def.businessIds[tier]}_${locked ? 'locked' : 'idle'}`} atlas={city.atlasKey} scale={1} />
+                <Sprite name={`${String(def.businessIds[tier])}_${locked ? 'locked' : 'idle'}`} atlas={city.atlasKey} scale={1} />
                 {!locked ? (
                   <span className="title absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-night px-2 text-xs">
                     Lv {level}
@@ -103,7 +97,7 @@ export function Shop() {
                     store.buy(tier, mode);
                   }}
                 >
-                  <span className="text-xs opacity-80">{mode === 'max' ? `+${count} Lv` : `Buy ×${mode}`}</span>
+                  <span className="text-xs opacity-80">{mode === 'max' ? `+${String(count)} Lv` : `Buy ×${String(mode)}`}</span>
                   <Coins className="text-base">{formatCompact(cost)}</Coins>
                 </Button>
               )}
