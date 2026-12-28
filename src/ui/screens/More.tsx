@@ -22,7 +22,7 @@ function Page({ title, sub, onBack, children }: { title: string; sub?: string | 
         ) : null}
         <ScreenTitle title={title} sub={sub} />
       </div>
-      <div className="scroll flex flex-col gap-3">{children}</div>
+      <div tabIndex={0} className="scroll flex flex-col gap-3">{children}</div>
     </>
   );
 }

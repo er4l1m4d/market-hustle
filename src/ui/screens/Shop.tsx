@@ -41,7 +41,7 @@ export function Shop() {
         <Segmented label="Buy amount" options={BUY_MODES} value={mode} onChange={setMode} />
       </div>
 
-      <ul className="scroll flex flex-col gap-3">
+      <ul tabIndex={0} className="scroll flex flex-col gap-3">
         {def.businessNames.map((name, tier) => {
           const level = save.economy.levels[tier] ?? 0;
           const locked = !tierAvailable(save, tier);
@@ -97,7 +97,7 @@ export function Shop() {
                     store.buy(tier, mode);
                   }}
                 >
-                  <span className="text-xs opacity-80">{mode === 'max' ? `+${String(count)} Lv` : `Buy ×${String(mode)}`}</span>
+                  <span className="text-xs">{mode === 'max' ? `+${String(count)} Lv` : `Buy ×${String(mode)}`}</span>
                   <Coins className="text-base">{formatCompact(cost)}</Coins>
                 </Button>
               )}

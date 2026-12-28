@@ -90,8 +90,8 @@ body {
   }
 
   .btn {
-    --face: #4a78e0;
-    --edge: #2c4a9a;
+    --face: #3a63c8;
+    --edge: #24408f;
     --ink: #fff;
     display: inline-flex;
     align-items: center;
@@ -113,9 +113,9 @@ body {
     box-shadow: inset 0 2px 0 #ffffff55, 0 1px 0 var(--edge);
   }
   .btn-gold { --face: #ffc83d; --edge: #b97a0c; --ink: #3a2300; }
-  .btn-green { --face: #56bd42; --edge: #2f7a23; }
-  .btn-red { --face: #e2533f; --edge: #94281b; }
-  .btn-ember { --face: #f57a35; --edge: #a8420f; }
+  .btn-green { --face: #33812a; --edge: #205a18; }
+  .btn-red { --face: #c94432; --edge: #8f2318; }
+  .btn-ember { --face: #c24a12; --edge: #8a330b; }
   .btn-dark { --face: #453a82; --edge: #1d1742; }
   .btn:disabled {
     --face: #3d3568;

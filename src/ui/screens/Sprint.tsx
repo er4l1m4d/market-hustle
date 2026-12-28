@@ -29,7 +29,7 @@ export function SprintLobby() {
       <div className="px-3.5">
         <ScreenTitle title="Hustle Sprint" sub="A quick arcade challenge" />
       </div>
-      <div className="scroll flex flex-col gap-4">
+      <div tabIndex={0} className="scroll flex flex-col gap-4">
         <section className="card flex shrink-0 flex-col items-center gap-2 bg-gradient-to-b !from-[#b8481f] !to-[#3b1d4d] px-4 py-5 text-center">
           <div className="flex items-end gap-2">
             <Sprite name="flame_1" scale={2} />

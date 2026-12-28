@@ -28,7 +28,7 @@ export function Tasks() {
           ]}
         />
       </div>
-      <div className="scroll">{view === 'daily' ? <Daily /> : <Season />}</div>
+      <div tabIndex={0} className="scroll">{view === 'daily' ? <Daily /> : <Season />}</div>
     </>
   );
 }

@@ -290,7 +290,8 @@ export function expectNoConsoleErrors(errors: readonly string[]): void {
   expect(errors, `unexpected console/page errors:\n${errors.join('\n')}`).toEqual([]);
 }
 
-// --- HUD / DOM reads (work under both real and fake clocks) -------------------
+
+// --- New-UI DOM helpers (work under both real and fake clocks) ----------------
 
 function parseNumber(text: string | null | undefined): number {
   if (!text) return Number.NaN;
@@ -299,22 +300,64 @@ function parseNumber(text: string | null | undefined): number {
   return Number.isFinite(value) ? value : Number.NaN;
 }
 
-/** Current HUD coin balance parsed from the coins PixelText aria-label. */
+const NAV = 'nav[aria-label="Game sections"]';
+
+/** Click one of the five bottom-bar buttons (City, Shop, Sprint, Tasks, Crew). */
+export async function openTab(page: Page, label: 'City' | 'Shop' | 'Sprint' | 'Tasks' | 'Crew'): Promise<void> {
+  await page.locator(NAV).getByRole('button', { name: new RegExp(`^${label}`) }).click();
+}
+
+/** Open the Menu (More) screen from the top-bar hamburger button. */
+export async function openMenu(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('img', { name: 'Menu', exact: true })).toBeVisible();
+}
+
+const MENU_TILES: Record<string, RegExp> = {
+  Story: /^Story/,
+  Ranks: /^Ranks/,
+  Seasons: /^Seasons/,
+  Tools: /^Tools/,
+  Settings: /^Settings/,
+};
+
+const MENU_HEADINGS: Record<string, RegExp> = {
+  Story: /^Story$/,
+  Ranks: /^Ranks$/,
+  Seasons: /^Season \d+$/,
+  Tools: /^Settings$/,
+  Settings: /^Settings$/,
+};
+
+/** Open the Menu, click one hub tile and wait for its sub-screen title. */
+export async function openMenuCard(page: Page, name: keyof typeof MENU_TILES): Promise<void> {
+  await openMenu(page);
+  await page.getByRole('button', { name: MENU_TILES[name] as RegExp }).click();
+  await expect(page.getByRole('img', { name: MENU_HEADINGS[name] as RegExp }).first()).toBeVisible();
+}
+
+/** Header sub-screen back button (‹). */
+export async function backFromMenuSubscreen(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Back' }).click();
+}
+
+/** Current coin balance parsed from the City screen's coin count aria-label. */
 export async function hudCoins(page: Page): Promise<number> {
   const label = await page.evaluate(() => {
-    const el = document.querySelector('header [aria-label$=" coins"]');
+    const el = document.querySelector('[aria-label$=" coins"]');
     return el?.getAttribute('aria-label') ?? null;
   });
   return parseNumber(label);
 }
 
-/** Current HUD Preview RP balance parsed from its aria-label. */
+/** RP balance parsed from the top-bar RP pill. */
 export async function hudRp(page: Page): Promise<number> {
-  const label = await page.evaluate(() => {
-    const el = document.querySelector('[aria-label$="Preview RP, preview only"]');
-    return el?.getAttribute('aria-label') ?? null;
+  const text = await page.evaluate(() => {
+    const spans = [...document.querySelectorAll('header span')];
+    const pill = spans.find((s) => /^-?\d+ RP$/.test(s.textContent?.trim() ?? ''));
+    return pill?.textContent?.trim() ?? null;
   });
-  return parseNumber(label);
+  return parseNumber(text);
 }
 
 /** DOM-click a button by exact aria-label or visible text (fake-clock safe). */
@@ -364,46 +407,4 @@ export async function waitForDom(
   await expect
     .poll(async () => predicate(arg), { timeout, message: `DOM condition not met: ${arg}` })
     .toBe(true);
-}
-
-// --- Backdrop taps and More hub navigation ------------------------------------
-
-/**
- * Viewport point (8px grid scan) where the full-viewport backdrop canvas is
- * the top-most element, so a mouse tap lands on the scene instead of on
- * layered UI panels. Throws a clear message when nothing is uncovered.
- */
-export async function findBackdropPoint(page: Page): Promise<{ x: number; y: number }> {
-  const point = await page.evaluate(() => {
-    const backdrop = document.querySelector('[data-testid="stage-container"]');
-    if (backdrop === null) return null;
-    for (let y = 4; y < window.innerHeight; y += 8) {
-      for (let x = 4; x < window.innerWidth; x += 8) {
-        if (document.elementFromPoint(x, y) === backdrop) return { x, y };
-      }
-    }
-    return null;
-  });
-  if (point === null) {
-    throw new Error('No uncovered backdrop point found on the 8px viewport grid');
-  }
-  return point;
-}
-
-const MORE_SUBSCREEN_HEADINGS: Record<string, RegExp> = {
-  Story: /^Story$/,
-  Seasons: /^Season \d+$/,
-  Rankings: /^Rankings$/,
-  'Preview Tools': /^Preview Tools$/,
-  Settings: /^Settings$/,
-};
-
-/** Open the More tab, then one hub card, and wait for its sub-screen heading. */
-export async function openMoreCard(page: Page, name: string): Promise<void> {
-  const heading = MORE_SUBSCREEN_HEADINGS[name];
-  if (heading === undefined) throw new Error(`Unknown More hub card: ${name}`);
-  await page.getByRole('tab', { name: /More/ }).click();
-  await expect(page.getByRole('heading', { name: 'More', exact: true })).toBeVisible();
-  await page.getByRole('button', { name, exact: true }).click();
-  await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible();
 }

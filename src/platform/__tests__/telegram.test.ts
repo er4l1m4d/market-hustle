@@ -128,8 +128,8 @@ describe('initTelegramShell', () => {
 
     expect(ready).toHaveBeenCalledTimes(1);
     expect(expand).toHaveBeenCalledTimes(1);
-    expect(setHeaderColor).toHaveBeenCalledWith('#F4B740');
-    expect(setBackgroundColor).toHaveBeenCalledWith('#FFF6E6');
+    expect(setHeaderColor).toHaveBeenCalledWith('#1a1533');
+    expect(setBackgroundColor).toHaveBeenCalledWith('#1a1533');
     expect(document.documentElement.style.getPropertyValue('--tg-safe-top')).toBe('10px');
     expect(document.documentElement.style.getPropertyValue('--tg-safe-bottom')).toBe('20px');
     expect(document.documentElement.style.getPropertyValue('--tg-safe-left')).toBe('1px');

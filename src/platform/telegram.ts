@@ -65,10 +65,10 @@ export function initTelegramShell(store: TelegramStore): () => void {
     webApp.expand?.();
   });
   safeCall(() => {
-    webApp.setHeaderColor?.('#F4B740');
+    webApp.setHeaderColor?.('#1a1533');
   });
   safeCall(() => {
-    webApp.setBackgroundColor?.('#FFF6E6');
+    webApp.setBackgroundColor?.('#1a1533');
   });
 
   // Safe-area insets become CSS vars. Theme params are never applied to the

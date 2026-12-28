@@ -32,7 +32,7 @@ export function Crew() {
           ]}
         />
       </div>
-      <div className="scroll flex flex-col gap-4">{segment === 'staff' ? <Staff /> : <Awards />}</div>
+      <div tabIndex={0} className="scroll flex flex-col gap-4">{segment === 'staff' ? <Staff /> : <Awards />}</div>
     </>
   );
 }

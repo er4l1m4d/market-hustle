@@ -31,7 +31,7 @@ export function Season() {
           sub="Season goals and reward chests"
         />
       </div>
-      <div className="scroll flex flex-col gap-3">
+      <div tabIndex={0} className="scroll flex flex-col gap-3">
         {status === 'loading' ? <p className="text-center text-sm">Loading season…</p> : null}
         {status === 'error' ? (
           <div role="alert" className="flex flex-col items-stretch gap-3">
