@@ -9,7 +9,7 @@ import { Sprite } from '../art';
 import { haptic } from '../haptics';
 import { Bar, Button, Gems, ScreenTitle, Segmented } from '../kit';
 
-const RARITY = { common: 'bg-[#6c74a8]', rare: 'bg-[#3f7fe0]', epic: 'bg-[#e0682f]' } as const;
+const RARITY = { common: '!bg-[#8b93c4]', rare: '!bg-[#5b95ee]', epic: '!bg-[#ee8a52]' } as const;
 
 export function Crew() {
   const store = useGameStore();
@@ -47,7 +47,7 @@ function Staff() {
         return (
           <section key={set.id} className="shrink-0">
             <div className="mb-2 flex items-center justify-between">
-              <h3 className="title text-lg">{set.name}</h3>
+              <h3 className="section-title mr-2 flex-1">{set.name}</h3>
               {status.claimed ? (
                 <span className="text-xs text-leaf">Set bonus claimed ✓</span>
               ) : (
@@ -64,14 +64,16 @@ function Staff() {
                 </Button>
               )}
             </div>
-            <ul className="grid grid-cols-3 gap-2">
+            <ul className="grid grid-cols-3 gap-2.5">
               {status.staff.map((member) => {
                 const def = STAFF_DEFS.find((d) => d.id === member.id);
                 if (!def) return null;
                 const { current, target } = member.condition;
                 return (
-                  <li key={def.id} className={`card flex flex-col items-center p-1.5 text-center ${member.unlocked ? 'card-ready' : ''}`}>
-                    <div className={`relative flex w-full justify-center rounded-xl py-2 ${RARITY[def.rarity]}`}>
+                  <li key={def.id} className={`card flex flex-col items-center p-1.5 pb-2.5 text-center ${member.unlocked ? 'card-ready' : ''}`}>
+                    {/* Lanyard slot: each hire is an ID badge. */}
+                    <span aria-hidden="true" className="mb-1.5 h-1.5 w-8 bg-[#241a3a]" />
+                    <div className={`tile relative w-full py-2 ${RARITY[def.rarity]}`}>
                       <Sprite name={`staff_${def.id}`} scale={3} className={member.unlocked ? '' : 'brightness-0 opacity-50'} />
                       <Sprite name={`perk_${def.perk}`} scale={2} className="absolute bottom-1 right-1" />
                     </div>
@@ -106,7 +108,7 @@ function Awards() {
     <>
       {(['main', 'sprint'] as const).map((group) => (
         <section key={group} className="flex shrink-0 flex-col gap-2.5">
-          <h3 className="title text-lg">{group === 'main' ? 'Empire' : 'Sprint'}</h3>
+          <h3 className="section-title">{group === 'main' ? 'Empire' : 'Sprint'}</h3>
           {ACHIEVEMENT_DEFS.filter((d) => d.group === group).map((def) => {
             const { current, target } = achievementProgress(save, def.id);
             const ready = claimable.has(def.id);

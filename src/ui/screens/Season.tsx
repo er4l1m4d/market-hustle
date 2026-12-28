@@ -23,7 +23,7 @@ export function Season() {
   return (
     <>
       <div className="flex items-center gap-3 px-3.5 pb-2">
-        <Button tone="dark" aria-label="Back" className="!px-3 !text-2xl" onClick={() => { store.closeMoreView(); }}>
+        <Button tone="dark" aria-label="Back" className="!px-3.5 !text-2xl" onClick={() => { store.closeMoreView(); }}>
           ‹
         </Button>
         <ScreenTitle

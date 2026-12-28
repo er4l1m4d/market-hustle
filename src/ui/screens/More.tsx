@@ -14,15 +14,15 @@ import { useState, type ReactNode } from 'react';
 function Page({ title, sub, onBack, children }: { title: string; sub?: string | undefined; onBack?: (() => void) | undefined; children: ReactNode }) {
   return (
     <>
-      <div className="flex items-center gap-3 px-3.5 pb-2">
+      <div className="flex items-center gap-2 px-3 pb-1">
         {onBack ? (
-          <Button tone="dark" aria-label="Back" className="!px-3 !text-2xl" onClick={onBack}>
+          <Button tone="dark" aria-label="Back" className="!px-3.5 !text-2xl" onClick={onBack}>
             ‹
           </Button>
         ) : null}
         <ScreenTitle title={title} sub={sub} />
       </div>
-      <div tabIndex={0} className="scroll flex flex-col gap-3">{children}</div>
+      <div tabIndex={0} className="scroll flex flex-col gap-4">{children}</div>
     </>
   );
 }
@@ -51,12 +51,15 @@ function Hub() {
 
   return (
     <Page title="Menu">
-      <div className="grid shrink-0 grid-cols-3 gap-2.5">
+      <div className="flex shrink-0 flex-col gap-3">
         {items.map((item) => (
-          <button key={item.view} type="button" onClick={() => { store.openMoreView(item.view); }} className="card relative flex h-24 flex-col items-center justify-center gap-2 active:translate-y-1">
-            <Sprite name={item.icon} scale={item.icon === 'toggle_on' ? 2 : 1.5} />
-            <span className="title">{item.label}</span>
-            {item.badge ? <span className="badge -right-1 -top-1">!</span> : null}
+          <button key={item.view} type="button" onClick={() => { store.openMoreView(item.view); }} className="card press relative flex min-h-16 items-center gap-3 px-2 py-2 text-left">
+            <span className="tile h-12 w-12">
+              <Sprite name={item.icon} scale={item.icon === 'toggle_on' ? 1.5 : item.icon === 'item_gear' ? 3 : 1.25} />
+            </span>
+            <span className="title flex-1 text-xl">{item.label}</span>
+            {item.badge ? <span className="badge right-9">!</span> : null}
+            <span aria-hidden="true" className="title pr-2 text-2xl">›</span>
           </button>
         ))}
       </div>
@@ -89,7 +92,7 @@ function Story() {
   if (open) {
     return (
       <Page title={open.def.title} sub={`Chapter ${String(open.def.number)}`} onBack={() => { store.openMoreView('story'); }}>
-        <div className="flex shrink-0 justify-center rounded-3xl bg-[#8fc4c4] py-6">
+        <div className="tile mx-[3px] shrink-0 py-6 shadow-[0_0_0_3px_#241a3a]">
           <Sprite name={open.def.scene} scale={5} />
         </div>
         <p className="card p-4 text-base leading-relaxed">{open.def.paragraph}</p>
@@ -106,7 +109,7 @@ function Story() {
             <span className="title block text-lg">{def.title}</span>
             {!unlocked ? <span className="block text-xs text-lilac">🔒 {def.unlockHint}</span> : null}
           </span>
-          {isNew ? <span className="title rounded-full bg-gold px-2 text-xs text-[#3a2300]">NEW</span> : null}
+          {isNew ? <span className="title bg-gold px-2 text-xs text-[#3a2300]">NEW</span> : null}
         </button>
       ))}
     </Page>
@@ -123,7 +126,7 @@ function Board({ board }: { board: RankedBoard }) {
             <div key={entry.id} className={`card flex flex-col items-center gap-1 px-1 ${i === 1 ? 'card-ready py-4' : 'py-2'}`}>
               <Sprite name={`rank_${String(entry.rank)}`} scale={i === 1 ? 3 : 2} />
               <span className="w-full truncate text-xs">{entry.isPlayer ? 'You' : entry.name}</span>
-              <span className="title text-sm text-gold">{formatCompact(entry.score)}</span>
+              <span className="plate">{formatCompact(entry.score)}</span>
             </div>
           ) : (
             <div key={i} />
@@ -132,7 +135,7 @@ function Board({ board }: { board: RankedBoard }) {
       </div>
       <ol className="flex shrink-0 flex-col gap-1.5">
         {board.entries.slice(3).map((entry) => (
-          <li key={entry.id} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm ${entry.isPlayer ? 'bg-[#3f63c8]' : 'bg-panel'}`}>
+          <li key={entry.id} className={`flex items-center gap-3 mx-[3px] px-3 py-2 text-sm ${entry.isPlayer ? 'bg-gold text-[#3a2300]' : 'bg-panel'}`}>
             <span className="title w-6 text-right">{entry.rank}</span>
             <span className="min-w-0 flex-1 truncate">{entry.isPlayer ? 'You' : entry.name}</span>
             <span className="title">{formatFull(entry.score)}</span>
@@ -184,7 +187,7 @@ function Settings() {
             role="switch"
             aria-checked={settings[key]}
             onClick={() => { store.updateSettings({ [key]: !settings[key] }); }}
-            className="flex min-h-14 w-full items-center justify-between border-b border-white/10 last:border-0"
+            className="flex min-h-14 w-full items-center justify-between border-b-2 border-dashed border-current/15 last:border-0"
           >
             <span>{label}</span>
             <Sprite name={settings[key] ? 'toggle_on' : 'toggle_off'} scale={2} />

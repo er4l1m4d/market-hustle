@@ -40,8 +40,11 @@ export function PixelText({ text, size, color = 'ink', label, className }: Pixel
 
   useEffect(() => {
     if (!atlas) return;
-    const context = canvasRef.current?.getContext('2d');
-    if (!context) return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return;
+    // Assigning the width wipes the bitmap, so a rolling counter never smears.
+    canvas.width = text.length * 6 * size;
     drawPixelText(context, atlas, text, { size, color });
   }, [atlas, text, size, color]);
 

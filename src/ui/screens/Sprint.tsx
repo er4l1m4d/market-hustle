@@ -26,24 +26,24 @@ export function SprintLobby() {
   const { sprint } = save;
   return (
     <>
-      <div className="px-3.5">
+      <div className="px-3">
         <ScreenTitle title="Hustle Sprint" sub="A quick arcade challenge" />
       </div>
       <div tabIndex={0} className="scroll flex flex-col gap-4">
-        <section className="card flex shrink-0 flex-col items-center gap-2 bg-gradient-to-b !from-[#b8481f] !to-[#3b1d4d] px-4 py-5 text-center">
+        <section className="card-night flex shrink-0 flex-col items-center gap-2 !bg-[#6d2c1c] px-4 py-5 text-center">
           <div className="flex items-end gap-2">
             <Sprite name="flame_1" scale={2} />
             <Sprite name="flame_3" scale={4} className="pulse-soft" />
             <Sprite name="flame_2" scale={2} />
           </div>
-          <h3 className="title text-3xl">Stage {sprint.stage}</h3>
+          <h3 className="title bg-night px-5 py-1 text-3xl text-gold">Stage {sprint.stage}</h3>
           <p className="text-sm">Quota ×{(1 + SPRINT_STAGE_STEP * (sprint.stage - 1)).toFixed(2)}</p>
         </section>
 
         <ol className="grid shrink-0 grid-cols-3 gap-2 text-center text-xs">
           {['3 rounds of 60 seconds', 'Tap & upgrade fast', 'Beat every quota'].map((text, i) => (
             <li key={text} className="card flex flex-col items-center gap-1 px-2 py-3">
-              <span className="title flex h-7 w-7 items-center justify-center rounded-full bg-gold text-[#3a2300]">{i + 1}</span>
+              <span className="title flex h-7 w-7 items-center justify-center bg-gold text-[#3a2300]">{i + 1}</span>
               {text}
             </li>
           ))}
@@ -98,7 +98,7 @@ export function SprintGame() {
           <br />
           <span className="text-lilac">Round {round}/3</span>
         </div>
-        <div role="timer" className={`title text-5xl tabular-nums ${seconds <= 10 ? 'text-[#ff6b52]' : 'text-gold'}`}>
+        <div role="timer" className={`title bg-[#0e0a22] px-4 py-1 text-5xl tabular-nums shadow-[0_0_0_3px_#f57a35] ${seconds <= 10 ? 'text-[#ff6b52]' : 'text-gold'}`}>
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </div>
         <Button tone="dark" disabled={!playing} onClick={() => { store.sprintPause(); }} aria-label="Pause">
@@ -107,7 +107,7 @@ export function SprintGame() {
       </header>
       <Bar label="Time left" value={run.timeRemainingMs} max={CONSTANTS.SPRINT_ROUND_MS} tone="ember" />
 
-      <div className="card px-3 py-2">
+      <div className="card mx-[3px] px-3 py-2">
         <div className="mb-1 flex justify-between text-xs">
           <span>Quota</span>
           <span>
@@ -123,17 +123,17 @@ export function SprintGame() {
         gain={gain}
         disabled={!playing}
         onTap={() => { store.tapSprint(); }}
-        className="min-h-[110px] flex-1 rounded-3xl shadow-[0_0_0_3px_#f57a35]"
+        className="mx-[3px] min-h-[110px] flex-1 shadow-[0_0_0_3px_#f57a35]"
       >
         <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
-          <Coins className="title rounded-full bg-black/60 px-4 py-1 text-2xl tabular-nums">
+          <Coins className="title bg-[#241a3a] px-4 py-1 text-2xl tabular-nums shadow-[0_0_0_2px_#ffc83d]">
             {formatCompact(Math.floor(run.round.coins))}
           </Coins>
         </div>
       </TapStage>
 
       <Segmented label="Buy amount" options={BUY_MODES} value={mode} onChange={setMode} />
-      <ul className="grid grid-cols-3 gap-2">
+      <ul className="grid grid-cols-3 gap-2.5">
         {def.businessNames.map((name, tier) => {
           const level = run.round.levels[tier] ?? 0;
           const count = mode === 'max' ? sprintMaxAffordableLevels(run, tier) : mode;
@@ -149,7 +149,7 @@ export function SprintGame() {
                   haptic('buy');
                   store.buySprint(tier, mode);
                 }}
-                className={`card relative flex w-full flex-col items-center py-1 active:translate-y-0.5 ${can ? 'card-ready' : 'opacity-60'}`}
+                className={`card press relative !m-0 flex w-full flex-col items-center py-1 pb-2 ${can ? 'card-ready' : 'opacity-60'}`}
               >
                 <Sprite name={`${String(def.businessIds[tier])}_icon`} atlas={city.atlasKey} scale={1} />
                 <span className="title absolute left-2 top-1 text-xs">{level}</span>

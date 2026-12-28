@@ -43,7 +43,7 @@ function Daily() {
   const streak = streakStatus(save, now);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <section className="card p-3">
         <div className="mb-2 flex items-center gap-2">
           <Sprite name={streak.cycleDay >= 7 ? 'flame_3' : streak.cycleDay >= 3 ? 'flame_2' : 'flame_1'} scale={1.5} />
@@ -58,8 +58,8 @@ function Daily() {
               <li
                 key={day}
                 aria-current={today ? 'step' : undefined}
-                className={`flex flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] ${
-                  today ? 'bg-gold text-[#3a2300]' : done ? 'bg-[#2f6b30]' : 'bg-black/30 text-lilac'
+                className={`flex flex-col items-center gap-1 py-2 text-[11px] ${
+                  today ? 'bg-gold text-[#3a2300] shadow-[0_0_0_2px_#241a3a,inset_0_-4px_0_#c98a14]' : done ? 'bg-[#2f6b30] text-cream' : 'bg-paper text-ink'
                 }`}
               >
                 <span>D{day}</span>
@@ -82,7 +82,7 @@ function Daily() {
         </Button>
       </section>
 
-      <h3 className="title mt-1 text-lg">Today’s goals</h3>
+      <h3 className="section-title">Today’s goals</h3>
       {save.daily.goals.map((goal) => {
         const label = DAILY_TEMPLATE_DEFS.find((d) => d.id === goal.templateId)?.label ?? goal.templateId;
         const status = goalStatus(save, goal.templateId);
@@ -137,7 +137,7 @@ function Season() {
   const cap = data.tiers[data.tiers.length - 1]?.def.threshold ?? 400;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <section className="card p-3 text-center">
         <Sprite name="trophy" scale={2.5} />
         <h3 className="title text-2xl">Season {data.seasonNumber}</h3>
@@ -150,7 +150,7 @@ function Season() {
         </p>
       </section>
 
-      <h3 className="title text-lg">Reward chests</h3>
+      <h3 className="section-title">Reward chests</h3>
       <ol className="grid grid-cols-3 gap-2.5">
         {data.tiers.map((tier) => (
           <li key={tier.def.id} className={`card flex flex-col items-center gap-1 p-2 ${tier.claimable ? 'card-ready' : ''}`}>
@@ -177,7 +177,7 @@ function Season() {
         ))}
       </ol>
 
-      <h3 className="title text-lg">Season goals</h3>
+      <h3 className="section-title">Season goals</h3>
       {data.goals.map((goal) => (
         <article key={goal.def.id} className={`card flex items-center gap-3 p-3 ${goal.claimable ? 'card-ready' : ''}`}>
           <div className="min-w-0 flex-1">

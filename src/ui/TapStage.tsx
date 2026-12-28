@@ -4,6 +4,7 @@ import { formatCompact, formatFull } from '../game/format';
 import { useGameEvents, useGameSelector } from '../store/useGame';
 import { Sprite } from './art';
 import { haptic } from './haptics';
+import { animate } from './motion';
 import { Scene } from './Scene';
 
 interface Float {
@@ -34,10 +35,15 @@ export function TapStage({
   const [floats, setFloats] = useState<Float[]>([]);
   const point = useRef({ x: 50, y: 55 });
   const nextId = useRef(0);
+  const sceneRef = useRef<HTMLDivElement>(null);
 
   useGameEvents((event) => {
     if (event.type !== 'tap') return;
     haptic('tap');
+    // A tiny bump of the city so every sale lands.
+    if (!reduceMotion) {
+      animate(sceneRef.current, [{ transform: 'scale(1)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], 120);
+    }
     const id = nextId.current++;
     const jitter = () => Math.random() * 8 - 4;
     setFloats((list) => [
@@ -48,12 +54,14 @@ export function TapStage({
 
   return (
     <div className={`relative min-h-0 overflow-hidden ${className}`}>
-      <Scene cityIndex={cityIndex} levels={levels} reduceMotion={reduceMotion} />
+      <div ref={sceneRef} className="absolute inset-0">
+        <Scene cityIndex={cityIndex} levels={levels} reduceMotion={reduceMotion} />
+      </div>
       <button
         type="button"
         disabled={disabled}
         aria-label={`Tap to earn ${formatFull(gain)} coins`}
-        className="absolute inset-0 h-full w-full touch-none"
+        className="tap-area absolute inset-0 h-full w-full touch-none"
         onPointerDown={(e) => {
           const box = e.currentTarget.getBoundingClientRect();
           point.current = {

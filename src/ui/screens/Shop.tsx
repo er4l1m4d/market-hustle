@@ -1,10 +1,9 @@
 /** Business upgrades for the current city. */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CITY_DEFS, CONSTANTS } from '../../game/config';
 import {
   bulkCost,
   canAfford,
-  effectiveIncomePerSec,
   incomePerTier,
   maxAffordableLevels,
   nextMilestone,
@@ -16,8 +15,28 @@ import type { BuyMode } from '../../game/types';
 import { useGameSelector, useGameStore } from '../../store/useGame';
 import { Sprite } from '../art';
 import { haptic } from '../haptics';
+import { usePop } from '../motion';
 import { BUY_MODES } from '../buyModes';
 import { Bar, Button, Coins, ScreenTitle, Segmented } from '../kit';
+
+function ShopRow({ name, level, can, children }: { name: string; level: number; can: boolean; children: ReactNode }) {
+  // The whole price tag squashes when its business levels up.
+  const ref = usePop<HTMLLIElement>(level, 0.05);
+  return (
+    <li ref={ref} aria-label={name} className={`card flex shrink-0 items-center gap-3 p-2 ${can ? 'card-ready' : ''}`}>
+      {children}
+    </li>
+  );
+}
+
+function LevelTile({ level, locked, children }: { level: number; locked: boolean; children: ReactNode }) {
+  return (
+    <div className="tile relative h-[72px] w-[68px]">
+      {children}
+      {!locked ? <span className="plate absolute -bottom-1.5 left-1/2 -translate-x-1/2">Lv {level}</span> : null}
+    </div>
+  );
+}
 
 export function Shop() {
   const store = useGameStore();
@@ -29,19 +48,11 @@ export function Shop() {
   return (
     <>
       <div className="px-3.5 pb-2">
-        <ScreenTitle
-          title="Shop"
-          sub={<span className="text-leaf">+{formatCompact(effectiveIncomePerSec(save))} / sec</span>}
-          right={
-            <Coins className="title rounded-full bg-black/35 px-3 py-1 text-xl tabular-nums">
-              {formatCompact(Math.floor(save.economy.coins))}
-            </Coins>
-          }
-        />
+        <ScreenTitle title="Shop" sub={`${city.name} businesses`} />
         <Segmented label="Buy amount" options={BUY_MODES} value={mode} onChange={setMode} />
       </div>
 
-      <ul tabIndex={0} className="scroll flex flex-col gap-3">
+      <ul tabIndex={0} className="scroll flex flex-col gap-4">
         {def.businessNames.map((name, tier) => {
           const level = save.economy.levels[tier] ?? 0;
           const locked = !tierAvailable(save, tier);
@@ -53,15 +64,10 @@ export function Shop() {
           const step = CONSTANTS.MILESTONE_STEP;
 
           return (
-            <li key={name} aria-label={name} className={`card flex shrink-0 items-center gap-3 p-2.5 ${can ? 'card-ready' : ''}`}>
-              <div className="relative rounded-2xl bg-[#8fc4c4] p-1">
+            <ShopRow key={name} name={name} level={level} can={can}>
+              <LevelTile level={level} locked={locked}>
                 <Sprite name={`${String(def.businessIds[tier])}_${locked ? 'locked' : 'idle'}`} atlas={city.atlasKey} scale={1} />
-                {!locked ? (
-                  <span className="title absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-night px-2 text-xs">
-                    Lv {level}
-                  </span>
-                ) : null}
-              </div>
+              </LevelTile>
 
               <div className="min-w-0 flex-1">
                 <h3 className="title text-[17px] leading-tight">{name}</h3>
@@ -89,7 +95,7 @@ export function Shop() {
               {locked ? null : (
                 <Button
                   tone="green"
-                  className="w-[88px] shrink-0 flex-col !gap-0 !px-1 py-2"
+                  className="w-[86px] min-h-[64px] shrink-0 flex-col !gap-0.5 !px-1"
                   disabled={!can}
                   aria-label={`Buy ${name} for ${formatFull(cost)} coins`}
                   onClick={() => {
@@ -101,7 +107,7 @@ export function Shop() {
                   <Coins className="text-base">{formatCompact(cost)}</Coins>
                 </Button>
               )}
-            </li>
+            </ShopRow>
           );
         })}
       </ul>
