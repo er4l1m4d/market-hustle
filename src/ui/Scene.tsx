@@ -1,14 +1,13 @@
 /**
- * The living city: parallax backdrop, the player's businesses and the
- * customer simulation, cover-fitted into whatever box it is given.
+ * The living city: parallax backdrop, the player's businesses on their own
+ * plots and the customer simulation, fitted into whatever box it is given.
  */
 import { useEffect, useRef } from 'react';
 import { loadAtlas, loadCustomersMeta, type Atlas, type CustomersMeta } from '../art/atlas';
-import { drawCityBackground, drawCityDynamic, drawSprite, heroTierFromLevels } from '../art/cityStage';
+import { drawCityBackground, drawCityDynamic, heroTierFromLevels, STAGE_HEIGHT, STAGE_WIDTH } from '../art/cityStage';
 import { advanceCustomerSim, createCustomerSim } from '../art/customerSim';
+import { drawHarbourLife, drawStreet, MIN_VIEW_HEIGHT, STREET_FLOOR_Y, STREET_SLOTS_X } from '../art/street';
 import { CITY_DEFS } from '../game/config';
-
-const SIDE_SLOTS = [24, 124, 0, 148, 74] as const;
 
 export function Scene({
   cityIndex,
@@ -20,12 +19,13 @@ export function Scene({
   reduceMotion: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const live = useRef({ levels, reduceMotion, flashUntil: 0, total: 0 });
+  const live = useRef({ levels, reduceMotion, flashUntil: 0, flashTier: -1 });
 
   useEffect(() => {
-    const total = levels.reduce((a, b) => a + b, 0);
-    if (total > live.current.total) live.current.flashUntil = performance.now() + 350;
-    live.current = { ...live.current, levels, reduceMotion, total };
+    const before = live.current.levels;
+    const bought = levels.findIndex((level, tier) => level > (before[tier] ?? 0));
+    const flash = bought >= 0 ? { flashTier: bought, flashUntil: performance.now() + 350 } : {};
+    live.current = { ...live.current, ...flash, levels, reduceMotion };
   }, [levels, reduceMotion]);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function Scene({
           const canvas = canvasRef.current;
           const ctx = canvas?.getContext('2d');
           if (!canvas || !ctx) return;
-          const { levels: lv, reduceMotion: still, flashUntil } = live.current;
+          const { levels: lv, reduceMotion: still, flashUntil, flashTier } = live.current;
           if (!still) elapsed += Math.min(100, now - last);
           last = now;
 
@@ -55,18 +55,20 @@ export function Scene({
             canvas.width = w;
             canvas.height = h;
           }
-          const s = Math.max(1, Math.ceil(Math.max(w / 180, h / 320)));
-          const x = Math.round((w - 180 * s) / 2);
-          const y = Math.round(Math.min(0, Math.max(h - 320 * s, h * 0.5 - 172 * s)));
-          ctx.setTransform(s, 0, 0, s, x, y);
-          ctx.imageSmoothingEnabled = false;
+          // Whole-number scale that keeps all six plots in view, pinned to the road.
+          const s = Math.max(1, Math.floor(Math.min(w / STAGE_WIDTH, h / MIN_VIEW_HEIGHT)));
+          const x = Math.round((w - STAGE_WIDTH * s) / 2);
+          const y = h - STAGE_HEIGHT * s;
 
           const hero = heroTierFromLevels([...lv]);
-          const base = createCustomerSim(meta, {
-            businessId: def.businessIds[hero.tier] ?? 'street_stand',
-            heroLevel: hero.level,
-            reduceMotion: still,
-          });
+          const base = createCustomerSim(
+            { ...meta, floor_y: STREET_FLOOR_Y, slots_x: STREET_SLOTS_X },
+            {
+              businessId: def.businessIds[hero.tier] ?? 'street_stand',
+              heroLevel: hero.level,
+              reduceMotion: still,
+            },
+          );
           const { sim } = advanceCustomerSim(base, elapsed);
           const input = {
             common,
@@ -74,17 +76,27 @@ export function Scene({
             cityIndex,
             heroTier: hero.tier,
             heroOwned: true,
-            flash: now < flashUntil,
+            hideHero: true,
+            flash: false,
             sim,
           };
-          drawCityBackground(ctx, input);
-          // Every other business you own joins the street.
-          let slot = 0;
-          lv.forEach((level, tier) => {
-            const at = SIDE_SLOTS[slot];
-            if (tier === hero.tier || level <= 0 || at === undefined) return;
-            drawSprite(ctx, city, `${String(def.businessIds[tier])}_icon`, at, at === 74 ? 108 : 166);
-            slot += 1;
+
+          // Sky behind everything, then the backdrop repeated to fill wide boxes.
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = '#4f93bd';
+          ctx.fillRect(0, 0, w, h);
+          const extra = Math.ceil(Math.max(0, x) / (STAGE_WIDTH * s));
+          for (let col = -extra; col <= extra; col += 1) {
+            ctx.setTransform(s, 0, 0, s, x + col * STAGE_WIDTH * s, y);
+            drawCityBackground(ctx, input);
+          }
+          ctx.setTransform(s, 0, 0, s, x, y);
+          if (def.atlasKey === 'brightport') drawHarbourLife(ctx, elapsed, still);
+          drawStreet(ctx, city, def.businessIds, lv, {
+            elapsedMs: elapsed,
+            still,
+            flashTier: now < flashUntil ? flashTier : -1,
           });
           drawCityDynamic(ctx, input);
         };

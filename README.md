@@ -167,7 +167,9 @@ the backdrop captures to the city atlas composite and exits non-zero on any mism
 ### Art
 
 City/customer/staff sprite atlases in `public/art/` come from the CC0 pixel-art pack in
-`market_hustle_art.zip`, copied **unmodified** into `public/art/`. The supplied pack is the
+`market_hustle_art.zip`, copied **unmodified** into `public/art/`. The bundled copy in
+`src/art/assets/` has one change: Brightport's four background layers are repainted by
+`tools/art/paint_brightport.py`. The supplied pack is the
 game's design system: every panel, modal, button, tab, toggle, progress/timer bar, icon,
 staff card, toast, story card and the pixel font is drawn from the shared `common` atlas
 with integer nearest-neighbour scaling, and the full-viewport city backdrop is composed

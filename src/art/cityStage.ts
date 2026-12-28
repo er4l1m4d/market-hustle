@@ -72,6 +72,8 @@ export interface CityStageInput {
   heroTier: number;
   heroOwned: boolean;
   flash: boolean;
+  /** Set when the caller lays out the buildings itself. */
+  hideHero?: boolean;
   sim: CustomerSim;
   banner?: { text: string; alpha: number };
   particles?: StageParticle[];
@@ -158,7 +160,9 @@ export function drawCityDynamic(ctx: StageContext, input: CityStageInput): void 
   const cityDef = CITY_DEFS[input.cityIndex] ?? CITY_DEFS[0];
   const names = heroSpriteNames(cityDef.id, input.heroTier, input.heroOwned);
 
-  if (!input.heroOwned) {
+  if (input.hideHero) {
+    // Buildings are already on screen.
+  } else if (!input.heroOwned) {
     drawSprite(ctx, city, names.locked, HERO_X, HERO_Y);
   } else if (input.flash && !sim.reduceMotion) {
     drawSprite(ctx, city, names.flash, HERO_X, HERO_Y);
