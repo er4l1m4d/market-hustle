@@ -170,6 +170,7 @@ export function relocate(save: SaveV1, now: number): RelocateResult {
       ...save.economy,
       coins: 0,
       levels: save.economy.levels.map(() => 0),
+      deals: save.economy.deals.map(() => 0),
       relocationCount,
       cityLifetimeCoins: 0,
       permanentBonusPct: save.economy.permanentBonusPct + awarded,

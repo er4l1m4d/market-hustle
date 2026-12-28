@@ -4,6 +4,9 @@ import { CITY_DEFS, CONSTANTS } from '../../game/config';
 import {
   bulkCost,
   canAfford,
+  dealAvailable,
+  dealCost,
+  dealMultiplier,
   incomePerTier,
   maxAffordableLevels,
   nextMilestone,
@@ -50,6 +53,31 @@ export function Shop() {
       <div className="px-3.5 pb-2">
         <ScreenTitle title="Shop" sub={`${city.name} businesses`} />
         <Segmented label="Buy amount" options={BUY_MODES} value={mode} onChange={setMode} />
+        <ul aria-label="Supplier deals" className="mt-2 flex gap-2 overflow-x-auto pb-1">
+          {def.businessNames.map((name, tier) => {
+            if (!dealAvailable(save, tier)) return null;
+            const cost = dealCost(save, tier);
+            const can = canAfford(save.economy.coins, cost);
+            return (
+              <li key={name}>
+                <button
+                  type="button"
+                  disabled={!can}
+                  aria-label={`Buy ${name} supplier deal for ${formatFull(cost)} coins`}
+                  onClick={() => {
+                    haptic('buy');
+                    store.buyDeal(tier);
+                  }}
+                  className={`card flex w-24 shrink-0 flex-col items-center gap-0.5 px-2 py-1.5 text-center ${can ? 'card-ready' : 'opacity-60'}`}
+                >
+                  <span className="title text-[11px] text-gold">{name}</span>
+                  <span className="title text-base">×{String(dealMultiplier(tier))}</span>
+                  <Coins className="text-xs">{formatCompact(cost)}</Coins>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       <ul tabIndex={0} className="scroll flex flex-col gap-4">
@@ -61,7 +89,7 @@ export function Shop() {
           const cost = bulkCost(save, tier, Math.max(1, count));
           const can = !locked && count >= 1 && canAfford(save.economy.coins, cost);
           const prev = save.economy.levels[tier - 1] ?? 0;
-          const step = CONSTANTS.MILESTONE_STEP;
+          const step = CONSTANTS.MILESTONE_STEPS[tier] ?? CONSTANTS.MILESTONE_STEP;
 
           return (
             <ShopRow key={name} name={name} level={level} can={can}>

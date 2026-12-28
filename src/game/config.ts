@@ -404,11 +404,13 @@ export const CONSTANTS = {
   STAY_STEP_PCT: 30,
   STAY_MAX_STEPS: 3,
   MILESTONE_STEP: 25,
+  /** Per-tier doubling step: tier 0 doubles every 10 levels, the rest every 25. */
+  MILESTONE_STEPS: [10, 25, 25, 25, 25, 25] as readonly number[],
 
   BOOST_CAP_MS: 3 * 60 * 60 * 1000,
-  BOOST_COOLDOWN_MS: 20_000,
+  BOOST_COOLDOWN_MS: 5 * 60 * 1000,
   AD_BOOST_RP: 10,
-  AD_BOOST_BASE_MS: 60 * 60 * 1000,
+  AD_BOOST_BASE_MS: 15 * 60 * 1000,
   AD_BOOST_PERFORMER_MS: 10 * 60 * 1000,
   AD_DAILY_CAP_BEFORE_RELOCATION: 8,
   AD_DAILY_CAP_AFTER_RELOCATION: 20,

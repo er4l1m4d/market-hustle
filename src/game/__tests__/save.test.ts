@@ -70,6 +70,7 @@ describe('createFreshSave', () => {
     expect(fresh.economy).toEqual({
       coins: 0,
       levels: [0, 0, 0, 0, 0, 0],
+      deals: [0, 0, 0, 0, 0, 0],
       relocationCount: 0,
       cityLifetimeCoins: 0,
       permanentBonusPct: 0,
@@ -434,7 +435,8 @@ describe('normalizeSave', () => {
       offlineHauls: 0,
     });
     expect(save?.economy.bestLevelByTier[0]).toBe(2);
-    expect(save?.boost).toEqual({ remainingMs: 3 * 60 * 60 * 1000, cooldownMs: 20_000 });
+    expect(save?.economy.deals).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(save?.boost).toEqual({ remainingMs: 3 * 60 * 60 * 1000, cooldownMs: 5 * 60 * 1000 });
     expect(save?.ads).toEqual({ dayKey: TODAY, watchedToday: 20 });
   });
 

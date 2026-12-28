@@ -19,6 +19,11 @@ const COST_GROWTH = 1.15;
 const COST_GROWTH_SPAN = 0.15;
 const MAX_BUY_LEVELS = CONSTANTS.MAX_BUY_LEVELS;
 const MILESTONE_STEP = CONSTANTS.MILESTONE_STEP;
+
+/** Doubling step for one tier: tier 0 doubles every 10 levels, the rest every 25. */
+export function milestoneStep(tier: number): number {
+  return CONSTANTS.MILESTONE_STEPS[tier] ?? MILESTONE_STEP;
+}
 /** Runtime validation list; typed wide so an invalid mode is still checked. */
 const VALID_BUY_MODES: readonly unknown[] = [1, 10, 100, 'max'];
 
@@ -121,18 +126,49 @@ export function maxAffordableLevels(save: SaveV1, tier: number): number {
   return levels;
 }
 
-/** True when a tier may be bought: tier 0, owned tiers, or 25 levels in the previous tier. */
+/** True when a tier may be bought: tier 0, owned tiers, or a full milestone step in the previous tier. */
 export function tierAvailable(save: SaveV1, tier: number): boolean {
   if (!isValidTier(tier)) return false;
   if (tier === 0) return true;
-  return levelOf(save, tier) > 0 || levelOf(save, tier - 1) >= MILESTONE_STEP;
+  return levelOf(save, tier) > 0 || levelOf(save, tier - 1) >= milestoneStep(tier - 1);
 }
 
 /** Next income-doubling milestone for a tier. */
 export function nextMilestone(save: SaveV1, tier: number): { level: number; remaining: number } {
   const level = levelOf(save, tier);
-  const nextLevel = (Math.floor(level / MILESTONE_STEP) + 1) * MILESTONE_STEP;
+  const step = milestoneStep(tier);
+  const nextLevel = (Math.floor(level / step) + 1) * step;
   return { level: nextLevel, remaining: nextLevel - level };
+}
+
+/** One-off supplier deal multiplier per tier (×2 for tiers 0-2, ×3 for tiers 3-5). */
+const DEAL_MULT = [2, 2, 2, 3, 3, 3] as const;
+
+/** The multiplier a tier's supplier deal grants (×2 or ×3). */
+export function dealMultiplier(tier: number): number {
+  return DEAL_MULT[tier] ?? 1;
+}
+/** A deal costs this many next-level prices for its tier. */
+const DEAL_COST_FACTOR = 25;
+
+/** True when the tier's supplier deal has been bought this city. */
+export function dealOwned(save: SaveV1, tier: number): boolean {
+  return (save.economy.deals[tier] ?? 0) > 0;
+}
+
+/** Income multiplier from a bought supplier deal (1 when not bought). */
+export function dealIncomeMultiplier(save: SaveV1, tier: number): number {
+  return dealOwned(save, tier) ? (DEAL_MULT[tier] ?? 1) : 1;
+}
+
+/** Price of the tier's supplier deal, scaled off its next level cost. */
+export function dealCost(save: SaveV1, tier: number): number {
+  return nextLevelCost(save, tier) * DEAL_COST_FACTOR;
+}
+
+/** A deal is on offer once the tier is open and owned, and only once per city. */
+export function dealAvailable(save: SaveV1, tier: number): boolean {
+  return !dealOwned(save, tier) && tierAvailable(save, tier) && levelOf(save, tier) > 0;
 }
 
 /** Permanent relocation bonus and Cashier perk applied to all income. */
@@ -148,7 +184,7 @@ export function incomePerTier(save: SaveV1, tier: number): number {
   const level = levelOf(save, tier);
   if (base === undefined || level <= 0) return 0;
   return (
-    base * level * 2 ** Math.floor(level / MILESTONE_STEP) * globalIncomeMultiplier(save)
+    base * level * 2 ** Math.floor(level / milestoneStep(tier)) * dealIncomeMultiplier(save, tier) * globalIncomeMultiplier(save)
   );
 }
 
@@ -206,7 +242,7 @@ export function buyBusiness(save: SaveV1, tier: number, mode: BuyMode, now = 0):
   const events: GameEvent[] = [{ type: 'purchase', tier, levels, cost, sprint: false }];
   if (previousLevel === 0 && newLevel > 0) events.push({ type: 'unlock', tier });
   for (let level = previousLevel + 1; level <= newLevel; level += 1) {
-    if (level % MILESTONE_STEP === 0) events.push({ type: 'milestone', tier, level });
+    if (level % milestoneStep(tier) === 0) events.push({ type: 'milestone', tier, level });
   }
 
   const next: SaveV1 = {

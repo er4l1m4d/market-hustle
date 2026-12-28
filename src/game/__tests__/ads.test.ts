@@ -15,6 +15,9 @@ import { makeSave, type DeepPartialSave } from '../../test/fixtures';
 const NOW = new Date(2027, 0, 5, 12, 0, 0).getTime();
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const BOOST = 15 * MINUTE;
+const BOOST_WITH_PERFORMER = 25 * MINUTE;
+const COOLDOWN = 5 * MINUTE;
 const DAY = 24 * HOUR;
 
 /** A save with the Performer already unlocked (70-minute ad boost). */
@@ -55,20 +58,20 @@ describe('adAvailability', () => {
   });
 
   it('requires the boost to fit within the 3h cap', () => {
-    const almostFull = { boost: { remainingMs: CONSTANTS.BOOST_CAP_MS - HOUR } };
+    const almostFull = { boost: { remainingMs: CONSTANTS.BOOST_CAP_MS - BOOST } };
 
-    // 60-minute ad fits exactly without the Performer, but 70 minutes does not.
+    // A 15-minute ad fits exactly without the Performer, but 25 minutes does not.
     expect(adAvailability(makeSave(NOW, almostFull), { adActive: false }).eligible).toBe(true);
     expect(adAvailability(withPerformer(almostFull), { adActive: false })).toEqual({
       eligible: false,
       reason: 'storage_full',
     });
 
-    // 70-minute ad: exact fit is eligible, one millisecond over is full.
+    // 25-minute ad: exact fit is eligible, one millisecond over is full.
     const performerAt = (remainingMs: number) =>
       adAvailability(withPerformer({ boost: { remainingMs } }), { adActive: false });
-    expect(performerAt(CONSTANTS.BOOST_CAP_MS - 70 * MINUTE).eligible).toBe(true);
-    expect(performerAt(CONSTANTS.BOOST_CAP_MS - 70 * MINUTE + 1).reason).toBe('storage_full');
+    expect(performerAt(CONSTANTS.BOOST_CAP_MS - BOOST_WITH_PERFORMER).eligible).toBe(true);
+    expect(performerAt(CONSTANTS.BOOST_CAP_MS - BOOST_WITH_PERFORMER + 1).reason).toBe('storage_full');
   });
 
   it('reports the cooldown remaining and is eligible at zero', () => {
@@ -120,12 +123,12 @@ describe('createAdSession', () => {
 
     expect(created.ok).toBe(true);
     expect(created.availability).toEqual({ eligible: true, reason: null });
-    expect(created.session).toEqual({ ticketId: 'ticket-1', boostDurationMs: HOUR, startedAt: NOW });
+    expect(created.session).toEqual({ ticketId: 'ticket-1', boostDurationMs: BOOST, startedAt: NOW });
   });
 
-  it('uses 70 minutes when the Performer is already unlocked', () => {
+  it('uses 25 minutes when the Performer is already unlocked', () => {
     const created = createAdSession(withPerformer(), 'ticket-2', NOW, { adActive: false });
-    expect(created.session?.boostDurationMs).toBe(70 * MINUTE);
+    expect(created.session?.boostDurationMs).toBe(BOOST_WITH_PERFORMER);
   });
 
   it('returns no session when an ad is already active', () => {
@@ -136,10 +139,10 @@ describe('createAdSession', () => {
     expect(created.availability.reason).toBe('ad_active');
   });
 
-  it('snapshots the duration at start, so the unlocking ad still grants 60 minutes', () => {
+  it('snapshots the duration at start, so the unlocking ad still grants 15 minutes', () => {
     const before = makeSave(NOW, { economy: { counters: { adsWatched: 2 } } });
     const session = startedSession(before);
-    expect(session.boostDurationMs).toBe(HOUR);
+    expect(session.boostDurationMs).toBe(BOOST);
 
     const completed = completeAdReward(before, session, NOW);
     expect(completed.state.staff.unlockedIds).toContain('performer');
@@ -148,7 +151,7 @@ describe('createAdSession', () => {
       ...completed.state,
       boost: { ...completed.state.boost, cooldownMs: 0 },
     };
-    expect(startedSession(afterCooldown).boostDurationMs).toBe(70 * MINUTE);
+    expect(startedSession(afterCooldown).boostDurationMs).toBe(BOOST_WITH_PERFORMER);
   });
 });
 
@@ -159,7 +162,7 @@ describe('completeAdReward', () => {
     const result = completeAdReward(save, session, NOW);
 
     expect(result.state.economy.coins).toBe(250);
-    expect(result.state.boost).toEqual({ remainingMs: HOUR, cooldownMs: 20_000 });
+    expect(result.state.boost).toEqual({ remainingMs: BOOST, cooldownMs: COOLDOWN });
     expect(rpBalance(result.state)).toBe(10);
     expect(result.state.rp.entries).toEqual([
       { id: 1, at: NOW, type: 'ad', amount: 10, source: 'ad:ticket-1' },
@@ -168,7 +171,7 @@ describe('completeAdReward', () => {
     expect(result.state.economy.counters.adsWatched).toBe(1);
     expect(result.state.daily.counters.adsWatched).toBe(1);
     expect(result.events).toEqual([
-      { type: 'adRewarded', rp: 10, boostMs: HOUR, ticketId: 'ticket-1' },
+      { type: 'adRewarded', rp: 10, boostMs: BOOST, ticketId: 'ticket-1' },
     ]);
 
     // The input save is never mutated.
@@ -183,7 +186,7 @@ describe('completeAdReward', () => {
 
     expect(result.state.staff.unlockedIds).toEqual(['performer']);
     expect(result.events).toEqual([
-      { type: 'adRewarded', rp: 10, boostMs: HOUR, ticketId: 'ticket-1' },
+      { type: 'adRewarded', rp: 10, boostMs: BOOST, ticketId: 'ticket-1' },
       { type: 'staffUnlocked', staffId: 'performer' },
     ]);
   });

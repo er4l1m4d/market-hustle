@@ -120,12 +120,14 @@ describe('tierAvailable', () => {
     expect(tierAvailable(fresh(), 1.5)).toBe(false);
   });
 
-  it('unlocks the next tier at level 25', () => {
+  it('unlocks the next tier at its milestone step (10 for tier 0)', () => {
     expect(tierAvailable(fresh(), 1)).toBe(false);
-    const withTier0 = withLevels(fresh(), [25, 0, 0, 0, 0, 0]);
+    const withTier0 = withLevels(fresh(), [10, 0, 0, 0, 0, 0]);
     expect(tierAvailable(withTier0, 1)).toBe(true);
     expect(tierAvailable(withTier0, 2)).toBe(false);
-    expect(tierAvailable(withLevels(fresh(), [24, 0, 0, 0, 0, 0]), 1)).toBe(false);
+    expect(tierAvailable(withLevels(fresh(), [9, 0, 0, 0, 0, 0]), 1)).toBe(false);
+    expect(tierAvailable(withLevels(fresh(), [0, 24, 0, 0, 0, 0]), 2)).toBe(false);
+    expect(tierAvailable(withLevels(fresh(), [0, 25, 0, 0, 0, 0]), 2)).toBe(true);
   });
 
   it('keeps a tier available once it is owned', () => {
@@ -134,20 +136,21 @@ describe('tierAvailable', () => {
 });
 
 describe('nextMilestone', () => {
-  it('reports the next multiple of 25 and the levels remaining', () => {
-    expect(nextMilestone(fresh(), 0)).toEqual({ level: 25, remaining: 25 });
-    expect(nextMilestone(withLevels(fresh(), [24, 0, 0, 0, 0, 0]), 0)).toEqual({ level: 25, remaining: 1 });
-    expect(nextMilestone(withLevels(fresh(), [25, 0, 0, 0, 0, 0]), 0)).toEqual({ level: 50, remaining: 25 });
+  it('reports the next milestone and the levels remaining', () => {
+    expect(nextMilestone(fresh(), 0)).toEqual({ level: 10, remaining: 10 });
+    expect(nextMilestone(withLevels(fresh(), [9, 0, 0, 0, 0, 0]), 0)).toEqual({ level: 10, remaining: 1 });
+    expect(nextMilestone(withLevels(fresh(), [10, 0, 0, 0, 0, 0]), 0)).toEqual({ level: 20, remaining: 10 });
     expect(nextMilestone(withLevels(fresh(), [99, 0, 0, 0, 0, 0]), 0)).toEqual({ level: 100, remaining: 1 });
+    expect(nextMilestone(withLevels(fresh(), [0, 25, 0, 0, 0, 0]), 1)).toEqual({ level: 50, remaining: 25 });
   });
 });
 
 describe('income', () => {
-  it('is baseIncome x level x 2^floor(level/25)', () => {
-    expect(incomePerTier(withLevels(fresh(), [25, 0, 0, 0, 0, 0]), 0)).toBeCloseTo(0.5 * 25 * 2, 10);
+  it('is baseIncome x level x 2^milestones reached', () => {
+    expect(incomePerTier(withLevels(fresh(), [25, 0, 0, 0, 0, 0]), 0)).toBeCloseTo(0.5 * 25 * 4, 10);
     expect(incomePerTier(withLevels(fresh(), [0, 0, 0, 0, 0, 0]), 0)).toBe(0);
     expect(incomePerTier(withLevels(fresh(), [0, 10, 0, 0, 0, 0]), 1)).toBeCloseTo(5 * 10, 10);
-    expect(incomePerTier(withLevels(fresh(), [50, 0, 0, 0, 0, 0]), 0)).toBeCloseTo(0.5 * 50 * 4, 10);
+    expect(incomePerTier(withLevels(fresh(), [50, 0, 0, 0, 0, 0]), 0)).toBeCloseTo(0.5 * 50 * 32, 10);
   });
 
   it('applies the permanent bonus and Cashier multipliers', () => {
@@ -155,18 +158,18 @@ describe('income', () => {
       withLevels(fresh({ economy: { permanentBonusPct: 50 } }), [25, 0, 0, 0, 0, 0]),
       'cashier',
     );
-    expect(incomePerTier(save, 0)).toBeCloseTo(0.5 * 25 * 2 * 1.5 * 1.05, 10);
+    expect(incomePerTier(save, 0)).toBeCloseTo(0.5 * 25 * 4 * 1.5 * 1.05, 10);
   });
 
   it('sums every tier and doubles while boosted', () => {
     const save = withLevels(fresh(), [25, 10, 0, 0, 0, 0]);
-    expect(unboostedIncomePerSec(save)).toBeCloseTo(25 + 50, 10);
+    expect(unboostedIncomePerSec(save)).toBeCloseTo(50 + 50, 10);
     expect(boostActive(save)).toBe(false);
-    expect(effectiveIncomePerSec(save)).toBeCloseTo(75, 10);
+    expect(effectiveIncomePerSec(save)).toBeCloseTo(100, 10);
 
     const boosted = { ...save, boost: { remainingMs: 5000, cooldownMs: 0 } };
     expect(boostActive(boosted)).toBe(true);
-    expect(effectiveIncomePerSec(boosted)).toBeCloseTo(150, 10);
+    expect(effectiveIncomePerSec(boosted)).toBeCloseTo(200, 10);
   });
 });
 
@@ -178,10 +181,10 @@ describe('tapGain', () => {
 
   it('adds 5% of effective income', () => {
     const save = withLevels(fresh(), [20, 0, 0, 0, 0, 0]);
-    expect(tapGain(save)).toBeCloseTo(1 + 0.05 * 10, 10);
+    expect(tapGain(save)).toBeCloseTo(1 + 0.05 * 40, 10);
 
     const boosted = { ...save, boost: { remainingMs: 5000, cooldownMs: 0 } };
-    expect(tapGain(boosted)).toBeCloseTo(1 + 0.05 * 20, 10);
+    expect(tapGain(boosted)).toBeCloseTo(1 + 0.05 * 80, 10);
   });
 
   it('applies the Hustle Badge only once claimed', () => {
@@ -197,7 +200,7 @@ describe('tapGain', () => {
       }),
       [20, 0, 0, 0, 0, 0],
     );
-    expect(tapGain(both)).toBeCloseTo((1 + 0.05 * 20) * 1.05, 10);
+    expect(tapGain(both)).toBeCloseTo((1 + 0.05 * 80) * 1.05, 10);
   });
 });
 
@@ -220,17 +223,18 @@ describe('buyBusiness', () => {
     expect(result.events).toEqual([
       { type: 'purchase', tier: 0, levels: 10, cost: result.cost, sprint: false },
       { type: 'unlock', tier: 0 },
+      { type: 'milestone', tier: 0, level: 10 },
     ]);
     // Input is untouched.
     expect(save.economy.levels).toEqual([0, 0, 0, 0, 0, 0]);
     expect(save.economy.coins).toBe(1_000_000);
   });
 
-  it('emits a milestone event for every multiple of 25 crossed', () => {
+  it('emits a milestone event for every milestone crossed', () => {
     const cases: Array<{ level: number; milestone: number }> = [
-      { level: 24, milestone: 25 },
-      { level: 49, milestone: 50 },
-      { level: 74, milestone: 75 },
+      { level: 9, milestone: 10 },
+      { level: 19, milestone: 20 },
+      { level: 29, milestone: 30 },
     ];
     for (const { level, milestone } of cases) {
       const save = withBestLevels(
@@ -397,7 +401,7 @@ describe('applyMainTap', () => {
       [20, 0, 0, 0, 0, 0],
     );
     const result = applyMainTap(save);
-    expect(result.gain).toBeCloseTo((1 + 0.05 * 20) * 1.05, 10);
+    expect(result.gain).toBeCloseTo((1 + 0.05 * 80) * 1.05, 10);
     expect(result.state.economy.coins).toBeCloseTo(result.gain, 10);
   });
 });
@@ -413,7 +417,7 @@ describe('advanceWorld', () => {
   });
 
   it('credits one second of income at 10/s', () => {
-    const save = withLevels(fresh(), [20, 0, 0, 0, 0, 0]);
+    const save = withLevels(fresh(), [10, 0, 0, 0, 0, 0]);
     const result = advanceWorld(save, 1000);
 
     expect(result.income).toBeCloseTo(10, 8);
@@ -429,10 +433,10 @@ describe('advanceWorld', () => {
     const save = withLevels(fresh({ boost: { remainingMs: 30_000, cooldownMs: 90_000 } }), [20, 0, 0, 0, 0, 0]);
     const result = advanceWorld(save, 60_000);
 
-    expect(result.income).toBeCloseTo(10 * (2 * 30 + 30), 8);
+    expect(result.income).toBeCloseTo(40 * (2 * 30 + 30), 8);
     expect(result.state.boost).toEqual({ remainingMs: 0, cooldownMs: 30_000 });
     expect(result.state.daily.counters.boostMs).toBe(30_000);
-    expect(result.state.daily.counters.coinsEarned).toBeCloseTo(900, 8);
+    expect(result.state.daily.counters.coinsEarned).toBeCloseTo(3600, 8);
   });
 
   it('floors boost and cooldown at zero', () => {

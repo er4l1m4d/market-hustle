@@ -171,6 +171,7 @@ export function createFreshSave(now: number, opts: CreateFreshSaveOptions): Save
     economy: {
       coins: 0,
       levels: [0, 0, 0, 0, 0, 0],
+      deals: [0, 0, 0, 0, 0, 0],
       relocationCount: 0,
       cityLifetimeCoins: 0,
       permanentBonusPct: 0,
@@ -345,6 +346,7 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
   const economy: SaveEconomy = {
     coins: finiteNonNeg(economyRaw.coins),
     levels,
+    deals: sixLevels(economyRaw.deals).map((deal) => (deal > 0 ? 1 : 0)),
     relocationCount: nonNegInt(economyRaw.relocationCount),
     cityLifetimeCoins: finiteNonNeg(economyRaw.cityLifetimeCoins),
     permanentBonusPct: finiteNonNeg(economyRaw.permanentBonusPct),

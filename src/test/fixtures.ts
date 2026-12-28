@@ -55,6 +55,7 @@ export function makeSave(now: number, overrides: DeepPartialSave = {}): SaveV1 {
     economy: {
       coins: 0,
       levels: [0, 0, 0, 0, 0, 0],
+      deals: [0, 0, 0, 0, 0, 0],
       relocationCount: 0,
       cityLifetimeCoins: 0,
       permanentBonusPct: 0,

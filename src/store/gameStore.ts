@@ -19,7 +19,15 @@ import {
   STAFF_SET_DEFS,
 } from '../game/config';
 import { claimDailyGoal, claimStreak, ensureCalendarDay } from '../game/daily';
-import { advanceWorld, applyMainTap, buyBusiness, consumeTapWindow } from '../game/economy';
+import {
+  advanceWorld,
+  applyMainTap,
+  buyBusiness,
+  canAfford,
+  consumeTapWindow,
+  dealAvailable,
+  dealCost,
+} from '../game/economy';
 import { formatCompact, formatDuration } from '../game/format';
 import { collectOfflineHaul, settleOfflineOnLoad, simulateOffline8h } from '../game/offline';
 import { relocate, relocationPreview, resolveCity } from '../game/relocation';
@@ -81,6 +89,7 @@ const KNOWN_TIPS: readonly string[] = [
   'unlock-hint',
   'boost-hint',
   'relocation-ready',
+  'relocate-hint',
 ];
 
 // --- Small defaults -------------------------------------------------------
@@ -156,6 +165,7 @@ export interface GameStore {
   flushSave(now?: number): boolean;
   tapMain(now?: number, source?: 'button' | 'stage' | 'keyboard'): void;
   buy(tier: number, mode: BuyMode, now?: number): void;
+  buyDeal(tier: number, now?: number): void;
   openRelocation(now?: number): void;
   confirmRelocation(now?: number): void;
   openNewGame(now?: number): void;
@@ -775,6 +785,26 @@ class ExternalGameStore implements GameStore {
       return;
     }
     this.applySave(result.state, result.events);
+  }
+
+  buyDeal(tier: number, now?: number): void {
+    if (this.runtime.sprint !== null || this.runtime.adSession !== null || this.runtime.modal !== null) {
+      return;
+    }
+    const at = this.resolveNow(now);
+    this.tick(at);
+    if (!dealAvailable(this.save, tier)) return;
+    const cost = dealCost(this.save, tier);
+    if (!canAfford(this.save.economy.coins, cost)) return;
+    const next: SaveV1 = {
+      ...this.save,
+      economy: {
+        ...this.save.economy,
+        coins: this.save.economy.coins - cost,
+        deals: this.save.economy.deals.map((owned, index) => (index === tier ? 1 : owned)),
+      },
+    };
+    this.applySave(next, [{ type: 'purchase', tier, levels: 0, cost, sprint: false }]);
   }
 
   openRelocation(now?: number): void {

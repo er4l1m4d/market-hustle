@@ -20,7 +20,6 @@ import { createGameStore, type GameStore, type GameStoreDeps } from '../gameStor
 // --- Harness --------------------------------------------------------------
 
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
-const MINUTE = 60_000;
 let clock = NOW;
 
 beforeEach(() => {
@@ -958,14 +957,15 @@ describe('simulated ads', () => {
     expect(
       events.filter((event) => event.type === 'staffUnlocked' && event.staffId === 'performer'),
     ).toHaveLength(1);
-    // Three boosts, minus the two 20s cooldown waits that also burned boost.
+    // Three boosts, minus the two cooldown waits that also burned boost.
     const boostAfterThree = 3 * CONSTANTS.AD_BOOST_BASE_MS - 2 * CONSTANTS.BOOST_COOLDOWN_MS;
     expect(store.getSnapshot().save.boost.remainingMs).toBe(boostAfterThree);
 
-    // Burn 70 minutes of boost to make room for one more 70-minute session.
-    clock += 70 * MINUTE;
+    // Burn one full Performer boost to make room for another session.
+    const performerBoost = CONSTANTS.AD_BOOST_BASE_MS + CONSTANTS.AD_BOOST_PERFORMER_MS;
+    clock += performerBoost;
     store.tick(clock);
-    expect(store.getSnapshot().save.boost.remainingMs).toBe(boostAfterThree - 70 * MINUTE);
+    expect(store.getSnapshot().save.boost.remainingMs).toBe(boostAfterThree - performerBoost);
 
     store.watchAd(clock);
     expect(store.getSnapshot().runtime.adSession?.boostDurationMs).toBe(

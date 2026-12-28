@@ -201,6 +201,8 @@ export interface SaveEconomy {
   coins: number;
   /** Length 6: levels in the current city. */
   levels: number[];
+  /** Length 6: 1 when that tier's one-off supplier deal is bought this city. */
+  deals: number[];
   relocationCount: number;
   cityLifetimeCoins: number;
   permanentBonusPct: number;

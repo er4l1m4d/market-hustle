@@ -31,7 +31,7 @@ export function Toasts() {
 
 const STEPS = [
   { icon: 'coin', scale: 5, title: 'Tap to sell', text: 'Tap your city to make sales and earn your first coins.' },
-  { icon: 'badge_shop', scale: 4, title: 'Grow your street', text: 'Upgrades earn coins for you, even while you’re away. Every 25 levels doubles income.' },
+  { icon: 'badge_shop', scale: 4, title: 'Grow your street', text: 'Upgrades earn coins for you, even while you’re away. Your first business doubles income every 10 levels, the rest every 25.' },
   { icon: 'truck', scale: 3, title: 'Move up', text: 'Earn enough and move to a bigger city for a permanent bonus.' },
 ];
 
@@ -135,6 +135,39 @@ function AdSheet({ provider }: { provider: AdPresentingProvider }) {
   );
 }
 
+/** One-time nudge that shows what the first relocation is worth. */
+function RelocateHint() {
+  const store = useGameStore();
+  const save = useGameSelector((s) => s.save);
+  const modal = useGameSelector((s) => s.runtime.modal);
+  const sprint = useGameSelector((s) => s.runtime.sprint);
+  const preview = relocationPreview(save);
+  if (sprint !== null || modal !== null) return null;
+  if (save.onboarding.tipsSeen.includes('relocate-hint')) return null;
+  if (preview.canRelocate) return null;
+  if (save.economy.cityLifetimeCoins < preview.targetCoins * 0.1) return null;
+  return (
+    <Sheet
+      title="Time to think about moving"
+      icon={<Sprite name="truck" scale={3} />}
+      footer={
+        <Button
+          tone="gold"
+          className="!min-h-14 !text-xl"
+          autoFocus
+          onClick={() => { store.markTipSeen('relocate-hint'); }}
+        >
+          Got it
+        </Button>
+      }
+    >
+      <p className="mb-2">You have earned 10% of what {preview.destination.name} needs. Moving resets coins and upgrades but keeps a permanent bonus.</p>
+      <Stat label="Next city" value={preview.destination.name} />
+      <Stat label="Permanent bonus" value={`+${String(preview.totalBonusPct)}%`} />
+    </Sheet>
+  );
+}
+
 export function Overlays() {
   const store = useGameStore();
   const modal = useGameSelector((s) => s.runtime.modal);
@@ -189,6 +222,7 @@ export function Overlays() {
           </p>
         </Sheet>
       ) : null}
+      <RelocateHint />
       {provider ? <AdSheet provider={provider} /> : null}
       <Toasts />
     </>

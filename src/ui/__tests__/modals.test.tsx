@@ -81,3 +81,19 @@ describe('Ad sheet', () => {
     expect(screen.queryByRole('dialog', { name: 'Test ad playing' })).not.toBeInTheDocument();
   });
 });
+
+describe('Relocation hint', () => {
+  it('shows once past 10% of the target and dismisses with Got it', async () => {
+    const user = userEvent.setup();
+    const { store } = setup({ economy: { cityLifetimeCoins: 2_000_000_000 } });
+    expect(await screen.findByRole('dialog', { name: 'Time to think about moving' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Got it' }));
+    expect(store.getSnapshot().save.onboarding.tipsSeen).toContain('relocate-hint');
+    expect(screen.queryByRole('dialog', { name: 'Time to think about moving' })).not.toBeInTheDocument();
+  });
+
+  it('stays hidden below 10% of the target', () => {
+    setup({ economy: { cityLifetimeCoins: 1_000_000_000 } });
+    expect(screen.queryByRole('dialog', { name: 'Time to think about moving' })).not.toBeInTheDocument();
+  });
+});

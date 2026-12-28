@@ -124,9 +124,9 @@ describe('offlineCapMs', () => {
 });
 
 describe('adBoostDurationMs', () => {
-  it('is 60 minutes, or 70 with the Performer', () => {
-    expect(adBoostDurationMs(makeSave(NOW))).toBe(60 * 60 * 1000);
-    expect(adBoostDurationMs(withStaff('performer'))).toBe(70 * 60 * 1000);
+  it('is 15 minutes, or 25 with the Performer', () => {
+    expect(adBoostDurationMs(makeSave(NOW))).toBe(15 * 60 * 1000);
+    expect(adBoostDurationMs(withStaff('performer'))).toBe(25 * 60 * 1000);
   });
 });
 
