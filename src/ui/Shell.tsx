@@ -51,40 +51,36 @@ function TopBar() {
     <header className="relative z-10 bg-panel px-3 pb-2 pt-[calc(8px+var(--safe-top))]">
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => { store.setTab('home'); }} className="press flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left">
-          <span className="tile h-11 w-11">
+          <span className="tile h-10 w-10">
             <Sprite name="hq_tower_icon" atlas={city.atlasKey} scale={1} />
           </span>
           <span className="min-w-0 overflow-hidden">
             <h1 className="m-0 leading-tight">
-              <PixelText text={city.name} size={city.name.length > 11 ? 1.5 : 2} color="cream" label={city.name} />
+              <PixelText text={city.name} size={city.name.length > 9 ? 1.5 : 2} color="cream" label={city.name} />
             </h1>
-            <span className="block text-[11px] leading-tight text-lilac">City {relocations + 1}</span>
+            <span className="block truncate text-[11px] leading-tight text-lilac">
+              City {relocations + 1} ·{' '}
+              <span ref={incomeRef} className={boosted ? 'text-gold' : 'text-leaf'}>
+                {boosted ? '×2 ' : ''}+{formatCompact(income)}/s
+              </span>
+            </span>
           </span>
         </button>
-        <div ref={rpRef}>
-          <Gems amount={rp} className="title h-11 bg-night px-3 shadow-[0_0_0_2px_#5a4ca6]" />
-        </div>
-        <button type="button" aria-label="Leaderboards" onClick={() => { open('rankings'); }} className="icon-btn">
-          <Sprite name="trophy" scale={1} />
-        </button>
-        <button type="button" aria-label="Menu" onClick={() => { open(); }} className="icon-btn title text-xl">
-          ☰
-        </button>
-      </div>
-
-      <div className="mt-2.5 flex min-h-12 items-center justify-between gap-2 bg-night px-3 py-1.5 shadow-[0_0_0_2px_#0e0a22,inset_0_3px_0_#0006]">
-        <div className="flex min-w-0 items-center gap-2">
-          <Sprite name="coin" scale={2} />
+        <span className="flex shrink-0 items-center gap-1.5 bg-night px-2 py-1.5 shadow-[0_0_0_2px_#0e0a22,inset_0_3px_0_#0006]">
+          <Sprite name="coin" scale={1.5} />
           <PixelText
             text={formatCompact(Math.floor(rolling))}
-            size={4}
+            size={3}
             color="cream"
             label={`${formatFull(coins)} coins`}
           />
-        </div>
-        <span ref={incomeRef} className={`title shrink-0 px-2 py-0.5 text-sm ${boosted ? 'bg-gold text-[#3a2300]' : 'text-leaf'}`}>
-          {boosted ? '×2 ' : ''}+{formatCompact(income)}/s
         </span>
+        <div ref={rpRef} className="shrink-0">
+          <Gems amount={rp} className="title h-10 bg-night px-2 shadow-[0_0_0_2px_#5a4ca6]" />
+        </div>
+        <button type="button" aria-label="Menu" onClick={() => { open(); }} className="icon-btn">
+          ☰
+        </button>
       </div>
     </header>
   );
@@ -118,9 +114,7 @@ function NavBar() {
             className={`press relative flex min-h-[60px] flex-col items-center justify-end gap-0.5 pb-1.5 ${
               active
                 ? 'bg-gold text-[#3a2300] shadow-[inset_0_3px_0_#fff7,inset_0_-5px_0_#c98a14]'
-                : item.id === 'sprint'
-                  ? 'bg-[#6d2c1c] text-cream shadow-[inset_0_-5px_0_#4a1a10]'
-                  : 'bg-panel text-lilac shadow-[inset_0_-5px_0_#1b1640]'
+                : 'bg-panel text-lilac shadow-[inset_0_-5px_0_#1b1640]'
             }`}
           >
             <span className="flex h-9 items-center">{item.icon}</span>
@@ -167,13 +161,13 @@ export function Shell() {
       ) : (
         <>
           <TopBar />
-          <div className="awning" aria-hidden="true" />
+          {tab === 'home' ? <div className="awning" aria-hidden="true" /> : null}
           {banner === 'storage-unavailable' ? (
             <p role="alert" className="bg-[#a8420f] px-3 py-1 text-center text-xs">
               Progress can’t be saved in this session.
             </p>
           ) : null}
-          <main className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${tab === 'home' ? '' : 'pt-6'}`}>
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <Screen />
           </main>
           <NavBar />

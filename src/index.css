@@ -213,9 +213,9 @@ body {
   .btn-ember { --face: #c24a12; --edge: #8a330b; }
   .btn-dark { --face: #453a82; --edge: #2b2358; }
   .btn:disabled {
-    --face: #d5c8aa;
-    --edge: #bcae8e;
-    --ink: #5a4e68;
+    --face: #cdbf9e;
+    --edge: #a2937a;
+    --ink: #2f2742;
   }
 
   .icon-btn {

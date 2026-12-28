@@ -1,7 +1,7 @@
 /** Hustle Sprint: the lobby and the one-screen 60 second arcade round. */
 import { useState } from 'react';
 import { claimableAchievementIds } from '../../game/achievements';
-import { CITY_DEFS, CONSTANTS, SPRINT_STAGE_STEP } from '../../game/config';
+import { CITY_DEFS, CONSTANTS } from '../../game/config';
 import { canAfford } from '../../game/economy';
 import { formatCompact, formatFull } from '../../game/format';
 import { resolveCity } from '../../game/relocation';
@@ -37,7 +37,7 @@ export function SprintLobby() {
             <Sprite name="flame_2" scale={2} />
           </div>
           <h3 className="title bg-night px-5 py-1 text-3xl text-gold">Stage {sprint.stage}</h3>
-          <p className="text-sm">Quota ×{(1 + SPRINT_STAGE_STEP * (sprint.stage - 1)).toFixed(2)}</p>
+          <p className="text-sm">Round 1 target {formatCompact(createSprintRound(1, sprint.stage).quota)} coins</p>
         </section>
 
         <ol className="grid shrink-0 grid-cols-3 gap-2 text-center text-xs">
@@ -109,7 +109,7 @@ export function SprintGame() {
 
       <div className="card mx-[3px] px-3 py-2">
         <div className="mb-1 flex justify-between text-xs">
-          <span>Quota</span>
+          <span>Target</span>
           <span>
             {formatCompact(Math.floor(run.round.earned))} / {formatCompact(run.round.quota)}
           </span>

@@ -87,11 +87,11 @@ function Daily() {
         const label = DAILY_TEMPLATE_DEFS.find((d) => d.id === goal.templateId)?.label ?? goal.templateId;
         const status = goalStatus(save, goal.templateId);
         return (
-          <article key={goal.templateId} className={`card flex items-center gap-3 p-3 ${status.claimable ? 'card-ready' : ''}`}>
+          <article key={goal.templateId} className={`card flex items-center gap-2.5 px-2.5 py-2 ${status.claimable ? 'card-ready' : ''}`}>
             <Sprite name={status.claimed ? 'goal_done' : 'goal_empty'} scale={2} />
             <div className="min-w-0 flex-1">
               <h4 className="text-sm leading-tight">{label}</h4>
-              <Bar className="my-1.5" label={label} value={status.current} max={status.target} tone="green" />
+              <Bar className="my-1" label={label} value={status.current} max={status.target} tone="green" />
               <p className="text-[11px] text-lilac">
                 {formatCompact(Math.min(status.current, status.target))} / {formatCompact(status.target)} · {goal.difficulty}
               </p>

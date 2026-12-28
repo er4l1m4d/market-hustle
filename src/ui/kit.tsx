@@ -104,7 +104,7 @@ export function Gems({ amount, className = '' }: { amount: number | string; clas
     <span className={`inline-flex items-center gap-1 ${className}`}>
       <Sprite name="rp" scale={1} />
       {amount}
-      <span className="sr-only"> RP</span>
+      <span className="text-[11px] leading-none opacity-80">RP</span>
     </span>
   );
 }

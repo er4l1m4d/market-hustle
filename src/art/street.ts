@@ -79,9 +79,16 @@ export function drawStreet(
     const id = businessIds[tier];
     if (!plot || !id) continue;
     if (states[tier] === 'empty') {
+      // Unowned ground stays quiet so the plots you have built read first.
+      ctx.save?.();
+      ctx.globalAlpha = 0.5;
       drawEmptyPlot(ctx, plot.x, plot.y);
+      ctx.restore?.();
     } else if (states[tier] === 'next') {
+      ctx.save?.();
+      ctx.globalAlpha = 0.72;
       drawSprite(ctx, city, `${id}_locked`, plot.x, plot.y);
+      ctx.restore?.();
     } else if (tier === opts.flashTier && !opts.still) {
       drawSprite(ctx, city, `${id}_flash`, plot.x, plot.y);
     } else {

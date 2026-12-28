@@ -66,11 +66,11 @@ describe('Shell', () => {
     expect(screen.getByRole('img', { name: 'Menu' })).toBeInTheDocument();
   });
 
-  it('opens the leaderboards from the trophy button', async () => {
+  it('reaches the leaderboards through the Menu', async () => {
     const user = userEvent.setup();
     const { store } = setup();
-    await user.click(screen.getByRole('button', { name: 'Leaderboards' }));
-    expect(store.getSnapshot().runtime.tab).toBe('more');
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('button', { name: /^Ranks/ }));
     expect(store.getSnapshot().runtime.moreView).toBe('rankings');
   });
 

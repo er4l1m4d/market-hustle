@@ -72,7 +72,7 @@ function Staff() {
                 return (
                   <li key={def.id} className={`card flex flex-col items-center p-1.5 pb-2.5 text-center ${member.unlocked ? 'card-ready' : ''}`}>
                     {/* Lanyard slot: each hire is an ID badge. */}
-                    <span aria-hidden="true" className="mb-1.5 h-1.5 w-8 bg-[#241a3a]" />
+                    <span aria-hidden="true" className={`mb-1.5 h-1.5 w-8 ${RARITY[def.rarity]}`} />
                     <div className={`tile relative w-full py-2 ${RARITY[def.rarity]}`}>
                       <Sprite name={`staff_${def.id}`} scale={3} className={member.unlocked ? '' : 'brightness-0 opacity-50'} />
                       <Sprite name={`perk_${def.perk}`} scale={2} className="absolute bottom-1 right-1" />

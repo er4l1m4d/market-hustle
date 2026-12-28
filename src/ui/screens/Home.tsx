@@ -95,12 +95,12 @@ export function Home() {
           </span>
         </button>
 
-        <div className="sell-wrap pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2">
+        <div className="sell-wrap pointer-events-none absolute inset-x-0 bottom-1.5 flex flex-col items-center gap-1.5">
           <span className="sell-plate">
             <Sprite name="coin" scale={1} />
             TAP TO SELL
           </span>
-          <span className="plate !text-[13px]">+{formatCompact(gain)} per tap</span>
+          <span className="plate hide-short !text-[13px]">+{formatCompact(gain)} per tap</span>
         </div>
       </TapStage>
 
