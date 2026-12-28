@@ -40,6 +40,9 @@ function TopBar() {
   const boosted = useGameSelector((s) => boostActive(s.save));
   const city = resolveCity(relocations);
   const rolling = useRollingNumber(Math.floor(coins));
+  const coinText = formatCompact(Math.floor(rolling));
+  // Long balances (1.23Qa, 9.99e35) shrink so the city name keeps its room.
+  const coinSize = coinText.length <= 5 ? 3 : coinText.length <= 7 ? 2 : 1.5;
   const rpRef = usePop<HTMLDivElement>(rp);
   const incomeRef = usePop<HTMLSpanElement>(income);
   const open = (view?: 'rankings') => {
@@ -69,8 +72,8 @@ function TopBar() {
         <span className="flex shrink-0 items-center gap-1.5 bg-night px-2 py-1.5 shadow-[0_0_0_2px_#0e0a22,inset_0_3px_0_#0006]">
           <Sprite name="coin" scale={1.5} />
           <PixelText
-            text={formatCompact(Math.floor(rolling))}
-            size={3}
+            text={coinText}
+            size={coinSize}
             color="cream"
             label={`${formatFull(coins)} coins`}
           />
