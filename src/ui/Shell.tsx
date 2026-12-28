@@ -41,8 +41,8 @@ function TopBar() {
   const city = resolveCity(relocations);
   const rolling = useRollingNumber(Math.floor(coins));
   const coinText = formatCompact(Math.floor(rolling));
-  // Long balances (1.23Qa, 9.99e35) shrink so the city name keeps its room.
-  const coinSize = coinText.length <= 5 ? 3 : coinText.length <= 7 ? 2 : 1.5;
+  // Long balances (1.23Qa, 9.99e35) step down a size so the rate still fits.
+  const coinSize = coinText.length <= 6 ? 4 : coinText.length <= 8 ? 3 : 2;
   const rpRef = usePop<HTMLDivElement>(rp);
   const incomeRef = usePop<HTMLSpanElement>(income);
   const open = (view?: 'rankings') => {
@@ -54,36 +54,40 @@ function TopBar() {
     <header className="relative z-10 bg-panel px-3 pb-2 pt-[calc(8px+var(--safe-top))]">
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => { store.setTab('home'); }} className="press flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left">
-          <span className="tile h-10 w-10">
+          <span className="tile h-11 w-11">
             <Sprite name="hq_tower_icon" atlas={city.atlasKey} scale={1} />
           </span>
           <span className="min-w-0 overflow-hidden">
             <h1 className="m-0 leading-tight">
-              <PixelText text={city.name} size={city.name.length > 9 ? 1.5 : 2} color="cream" label={city.name} />
+              <PixelText text={city.name} size={city.name.length > 11 ? 1.5 : 2} color="cream" label={city.name} />
             </h1>
-            <span className="block truncate text-[11px] leading-tight text-lilac">
-              City {relocations + 1} ·{' '}
-              <span ref={incomeRef} className={boosted ? 'text-gold' : 'text-leaf'}>
-                {boosted ? '×2 ' : ''}+{formatCompact(income)}/s
-              </span>
-            </span>
+            <span className="block text-[11px] leading-tight text-lilac">City {relocations + 1}</span>
           </span>
         </button>
-        <span className="flex shrink-0 items-center gap-1.5 bg-night px-2 py-1.5 shadow-[0_0_0_2px_#0e0a22,inset_0_3px_0_#0006]">
-          <Sprite name="coin" scale={1.5} />
+        <div ref={rpRef}>
+          <Gems amount={rp} className="title h-11 bg-night px-3 shadow-[0_0_0_2px_#5a4ca6]" />
+        </div>
+        <button type="button" aria-label="Leaderboards" onClick={() => { open('rankings'); }} className="icon-btn">
+          <Sprite name="trophy" scale={1} />
+        </button>
+        <button type="button" aria-label="Menu" onClick={() => { open(); }} className="icon-btn title text-xl">
+          ☰
+        </button>
+      </div>
+
+      <div className="mt-2.5 flex min-h-12 items-center justify-between gap-2 bg-night px-3 py-1.5 shadow-[0_0_0_2px_#0e0a22,inset_0_3px_0_#0006]">
+        <div className="flex min-w-0 items-center gap-2">
+          <Sprite name="coin" scale={2} />
           <PixelText
             text={coinText}
             size={coinSize}
             color="cream"
             label={`${formatFull(coins)} coins`}
           />
-        </span>
-        <div ref={rpRef} className="shrink-0">
-          <Gems amount={rp} className="title h-10 bg-night px-2 shadow-[0_0_0_2px_#5a4ca6]" />
         </div>
-        <button type="button" aria-label="Menu" onClick={() => { open(); }} className="icon-btn">
-          ☰
-        </button>
+        <span ref={incomeRef} className={`title shrink-0 px-2 py-0.5 text-sm ${boosted ? 'bg-gold text-[#3a2300]' : 'text-leaf'}`}>
+          {boosted ? '×2 ' : ''}+{formatCompact(income)}/s
+        </span>
       </div>
     </header>
   );
