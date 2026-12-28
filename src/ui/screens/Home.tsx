@@ -97,7 +97,7 @@ export function Home() {
 
         <div className="sell-wrap pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2">
           <span className="sell-plate">
-            <Sprite name="coin" scale={1.5} />
+            <Sprite name="coin" scale={1} />
             TAP TO SELL
           </span>
           <span className="plate !text-[13px]">+{formatCompact(gain)} per tap</span>
