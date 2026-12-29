@@ -23,10 +23,13 @@ import duskhavenPng from './assets/duskhaven.png';
 import frostmereJson from './assets/frostmere.json';
 import frostmerePng from './assets/frostmere.png';
 import customersJson from './assets/customers.json';
+import generatedV1Json from './assets/generated_v1.json';
+import generatedV1Png from './assets/generated_v1.png';
 
 /** Art is bundled into the build so no runtime fetches can fail. */
 export const ATLAS_SOURCES: Record<string, { json: AtlasJson; url: string }> = {
   common: { json: commonJson as unknown as AtlasJson, url: commonPng },
+  generated_v1: { json: generatedV1Json as unknown as AtlasJson, url: generatedV1Png },
   brightport: { json: brightportJson as unknown as AtlasJson, url: brightportPng },
   amberfield: { json: amberfieldJson as unknown as AtlasJson, url: amberfieldPng },
   neon_heights: { json: neon_heightsJson as unknown as AtlasJson, url: neon_heightsPng },
