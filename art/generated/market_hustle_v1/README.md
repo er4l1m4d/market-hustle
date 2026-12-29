@@ -8,7 +8,7 @@ The downloadable ZIP contains:
 - `manifest.json`: stable IDs, category, file paths, frame geometry, anchors, palette, provenance and review status.
 - `references/`: generated concept boards for visual direction only.
 
-The PNG is distributed in the accompanying ChatGPT artifact ZIP; place it beside these metadata files when importing the pack. It is not yet wired into the runtime atlas registry.
+The PNG is also installed at `src/art/assets/generated_v1.png`, with its JSON sidecar registered as the `generated_v1` atlas in `src/art/atlas.ts`. The source pack remains in this folder for agent handoff and reproducibility.
 
 ## Current scope and limitations
 
@@ -18,11 +18,11 @@ The concept boards are mood/layout references, not runtime assets. Do not crop t
 
 ## Integration checklist
 
-1. Copy `generated_v1.png` into `src/art/assets/`.
-2. Move/copy the JSON metadata into the art assets location.
-3. Register the new PNG and JSON in `src/art/atlas.ts`.
-4. Add each sprite ID to `src/art/assetUsage.ts`.
-5. Use the existing sprite primitives; keep all text and dynamic numbers as UI text.
-6. Run `npm run verify` and `npm run test:e2e`.
+1. [x] Copy `generated_v1.png` into `src/art/assets/`.
+2. [x] Add JSON metadata beside the atlas.
+3. [x] Register the atlas in `src/art/atlas.ts`.
+4. [x] Register all 25 sprite IDs in `src/art/assetUsage.ts`.
+5. [ ] Connect selected icons to UI surfaces after visual review.
+6. [ ] Run `npm run verify` and `npm run test:e2e` in a project checkout.
 
 Character master art, action animation clips, the six city environment refreshes, and business-tier art remain separate production batches. Preserve existing game mechanics, save data and sprite identifiers during those passes.
