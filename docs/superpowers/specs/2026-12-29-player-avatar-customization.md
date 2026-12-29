@@ -32,8 +32,8 @@ All starter options are available immediately. Future cosmetic unlocks may be ti
 ## Art and rendering contract
 
 - Build the player from aligned, transparent modular layers rather than pre-rendering every possible combination.
-- Stable layer order: body/skin → legs/base clothing → torso/outfit → arms/hands → hair → accessory.
-- All parts share a common canvas, pivot, scale and animation frame grid.
+- Current renderer layer order: shadow → body → head → hair → accessory. Each layer has its own renderer and can be replaced independently.
+- Character layers share one logical coordinate space and foot anchor; animation timing is owned by the scene/renderer, not individual cosmetics.
 - The same avatar composition must be used in the city stage, avatar creator preview, and any compact player/profile card.
 - NPCs, customers and staff retain authored identities; player choices must not recolour the entire cast.
 - Use the same idle/walk/work animation timing for every valid combination. Cosmetics must not alter gameplay hit areas or interaction logic.
@@ -61,12 +61,15 @@ All starter options are available immediately. Future cosmetic unlocks may be ti
 - Old, partial and malformed saves load safely with defaults.
 - No economy, progression, ad, RP or Sprint rules change.
 
-## First implementation slice
+## Implementation status
 
-The branch currently adds:
-- `SaveAvatar` to the save contract.
-- A stable starter option catalog and default selection in `src/game/avatar.ts`.
-- Safe normalization for missing/unknown cosmetic IDs.
-- Save creation and migration support, plus focused unit-test cases.
+The branch currently includes:
+- `SaveAvatar` save data, stable starter cosmetic IDs, defaults and safe normalization.
+- Creator UI in onboarding and Crew, with live cosmetic controls and autosave.
+- In-world shopkeeper rendering with idle bob, tap/work reaction and reduced-motion support.
+- A modular character renderer in `src/art/characters/`: shared palette, typed layer contract and independently addressable shadow/body/head/hair/accessory renderers.
+- Focused tests for save migration, store isolation, creator interactions, rendering variants and the modular layer contract.
 
-The art, creator UI, onboarding integration and in-world composition are subsequent implementation tasks; this document does not claim those are complete.
+The modular renderer is a structural foundation, not the final production sprite set. The next art pass should replace the hand-drawn primitive layers with aligned transparent sprite assets while preserving the stable cosmetic IDs, shared foot pivot and layer contract. The creator preview is still a separate SVG implementation and should be unified with the in-world renderer in a follow-up.
+
+Automated verification has not yet been run in this environment. Run `npm run verify` and `npm run test:e2e` before merging.
