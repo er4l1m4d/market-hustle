@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { localDateKey } from '../calendar';
+import { DEFAULT_AVATAR, normalizeAvatar } from '../avatar';
 import { rollDailyGoals } from '../daily';
 import {
   DEFAULT_REDUCED_MOTION,
