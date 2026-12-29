@@ -113,31 +113,31 @@ function drawRoadFinish(ctx: StageContext, p: DistrictPalette, city: DistrictId,
 }
 
 function drawStreetMarkers(ctx: StageContext, p: DistrictPalette, city: DistrictId): void {
-  // Matching bollards and tiny planted verges frame the street without hiding buildings or visitors.
+  // District edge fixtures sit above the rear plots, clear of customer traffic.
   for (const x of [5, 169]) {
-    pixel(ctx, x, 279, 5, 9, p.ink);
-    pixel(ctx, x + 1, 280, 3, 5, p.trim);
-    pixel(ctx, x, 278, 5, 2, p.light);
-    pixel(ctx, x - 1, 287, 7, 2, p.shadow);
+    pixel(ctx, x, 136, 5, 9, p.ink);
+    pixel(ctx, x + 1, 137, 3, 5, p.trim);
+    pixel(ctx, x, 135, 5, 2, p.light);
+    pixel(ctx, x - 1, 144, 7, 2, p.shadow);
   }
 
   if (city === 'brightport' || city === 'duskhaven') {
     for (const x of [25, 151]) {
-      pixel(ctx, x, 281, 5, 5, p.shadow);
-      pixel(ctx, x + 1, 278, 3, 4, p.foliage);
-      pixel(ctx, x + 2, 276, 2, 3, p.light);
+      pixel(ctx, x, 140, 5, 5, p.shadow);
+      pixel(ctx, x + 1, 137, 3, 4, p.foliage);
+      pixel(ctx, x + 2, 135, 2, 3, p.light);
     }
   } else if (city === 'amberfield' || city === 'pinevale') {
     for (const x of [25, 151]) {
-      pixel(ctx, x, 283, 7, 3, p.shadow);
-      pixel(ctx, x + 1, 280, 5, 4, p.foliage);
-      pixel(ctx, x + 3, 278, 2, 3, p.light);
+      pixel(ctx, x, 142, 7, 3, p.shadow);
+      pixel(ctx, x + 1, 139, 5, 4, p.foliage);
+      pixel(ctx, x + 3, 137, 2, 3, p.light);
     }
   } else {
     for (const x of [25, 151]) {
-      pixel(ctx, x, 283, 7, 3, p.ink);
-      pixel(ctx, x + 1, 281, 5, 2, p.accent);
-      pixel(ctx, x + 2, 278, 3, 3, p.light);
+      pixel(ctx, x, 142, 7, 3, p.ink);
+      pixel(ctx, x + 1, 140, 5, 2, p.accent);
+      pixel(ctx, x + 2, 137, 3, 3, p.light);
     }
   }
 }
