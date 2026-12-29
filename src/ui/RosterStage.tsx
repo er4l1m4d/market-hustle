@@ -23,7 +23,7 @@ export function RosterStage() {
   const unlocked = useGameSelector((state) => state.save.staff.unlockedIds);
   const reduceMotion = useGameSelector((state) => state.save.settings.reduceMotion);
   const relocationCount = useGameSelector((state) => state.save.economy.relocationCount);
-  const [elapsed, setElapsed] = useState(0);\n  const [eventVisitor, setEventVisitor] = useState<{ character: CharacterDefinition; until: number } | null>(null);\n\n  useGameEvents((event) => {\n    if (event.type === 'unlock') {\n      const owner = pick(OWNERS, relocationCount + elapsed / 45000);\n      if (owner) setEventVisitor({ character: owner, until: elapsed + 20000 });\n    }\n    if (event.type === 'achievementReady' || event.type === 'relocation') {\n      const special = pick(SPECIALS, relocationCount + 1);\n      if (special) setEventVisitor({ character: special, until: elapsed + 20000 });\n    }\n  });
+  const [elapsed, setElapsed] = useState(0);\n  const [eventVisitor, setEventVisitor] = useState<{ character: CharacterDefinition; until: number } | null>(null);\n\n  useGameEvents((event) => {\n    if (event.type === 'unlock') {\n      const owner = pick(OWNERS, relocationCount + Math.floor(elapsed / 45000));\n      if (owner) setEventVisitor({ character: owner, until: elapsed + 20000 });\n    }\n    if (event.type === 'achievementReady' || event.type === 'relocation') {\n      const special = pick(SPECIALS, relocationCount + 1);\n      if (special) setEventVisitor({ character: special, until: elapsed + 20000 });\n    }\n  });
 
   useEffect(() => {
     if (reduceMotion) return undefined;
