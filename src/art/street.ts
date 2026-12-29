@@ -5,6 +5,7 @@
  */
 import type { Atlas } from './atlas';
 import { drawSprite, STAGE_WIDTH, type StageContext } from './cityStage';
+import { drawDistrictDetails } from './districtDetails';
 
 /** Plot per business tier: the starter sits front and centre, HQ behind it. */
 export const PLOTS = [
@@ -80,6 +81,7 @@ export function drawStreet(
   },
 ): void {
   const states = plotStates(levels);
+  drawDistrictDetails(ctx, businessIds, opts.elapsedMs, opts.still);
   // Back row first so the front row overlaps it.
   for (const tier of [3, 4, 5, 0, 1, 2]) {
     const plot = PLOTS[tier];
