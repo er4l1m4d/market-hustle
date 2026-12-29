@@ -1,0 +1,234 @@
+{
+  "image": "generated_v1.png",
+  "size": [
+    160,
+    160
+  ],
+  "sprites": [
+    {
+      "name": "coin",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "rp_badge",
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "wallet",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "player_portrait",
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "shopfront",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "checklist",
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "trophy",
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "achievement_badge",
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "energy",
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "boost_x2",
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "watch_ad",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "sleep",
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "regular_customer",
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "chest_closed",
+      "x": 96,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "chest_open",
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "settings",
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "close",
+      "x": 32,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "back",
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "home",
+      "x": 96,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "upgrade",
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "level_up",
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "warning",
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "success",
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "locked",
+      "x": 96,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "delivery_van",
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    }
+  ]
+}
