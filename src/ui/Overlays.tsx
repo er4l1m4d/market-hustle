@@ -63,8 +63,8 @@ function Onboarding({ replay }: { replay: boolean }) {
             {last ? 'Start hustling!' : 'Next'}
           </Button>
           {!last ? (
-            <button type="button" className="py-1 text-sm text-lilac" onClick={() => { store.completeOnboarding(replay); }}>
-              Skip
+            <button type="button" className="py-1 text-sm text-lilac" onClick={() => { setStep(STEPS.length - 1); }}>
+              Skip tutorial
             </button>
           ) : null}
         </>
