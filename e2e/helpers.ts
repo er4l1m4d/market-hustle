@@ -71,6 +71,13 @@ export function makeE2eSave(now: number, overrides: AnyObj = {}): AnyObj {
     version: 1,
     meta: { seed: 1234, createdAt: now, lastSeenAt: now, lastSavedAt: now },
     onboarding: { completed: true, tipsSeen: [] },
+    avatar: {
+      skinTone: 'skin_03',
+      hairstyle: 'hair_short',
+      hairColor: 'hair_black',
+      outfit: 'outfit_market_apron',
+      accessory: 'none',
+    },
     settings: { sfx: true, music: true, reduceMotion: false },
     economy: {
       coins: 0,
