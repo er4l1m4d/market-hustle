@@ -4,10 +4,10 @@ Status: visual direction and production contract. The concept sheets are referen
 
 ## 1. Visual direction
 
-Move the interface away from the current warm timber/brown treatment toward a crisp, modern pixel-art business sim:
+Preserve the game's warm timber / parchment interface identity and refine it into a cleaner, more legible pixel-art business sim:
 
 - **World:** lively, readable pixel-art city scenes; retain the six fictional city identities and their distinct architecture.
-- **UI:** deep navy surfaces, restrained blue-grey borders, bright green primary actions, warm yellow/gold for currency and high-value rewards, red only for danger.
+- **UI:** warm timber surfaces, parchment cards, teal details, leaf-green positive actions, gold for currency and rewards, red only for danger.
 - **Characters:** compact, expressive, consistent pixel silhouettes with clear role-specific clothing and readable poses at native size.
 - **Rendering:** nearest-neighbour/pixelated presentation for pixel assets; transparent backgrounds for sprites; integer scaling where possible.
 - **Hierarchy:** strong screen title, clear currency/income HUD, one obvious primary action, compact secondary actions, and consistent card spacing.
@@ -16,16 +16,16 @@ Suggested starting tokens (adjust against actual art samples before rollout):
 
 | Token | Value | Use |
 |---|---|---|
-| background | #07172A | app shell / scene framing |
-| panel | #1E293B | cards and panels |
-| border | #334155 | dividers and outlines |
-| primary | #22C55E | primary CTA / positive state |
-| accent | #FACC15 | coins / highlights |
-| text | #F8FAFC | primary text |
-| muted | #94A3B8 | secondary text |
-| danger | #EF4444 | errors / destructive state |
+| background | #3A2216 | app shell / scene framing |
+| panel | #6B3D24 | cards and panels |
+| border | #2B1C26 | dividers and outlines |
+| primary | #33812A | primary CTA / positive state |
+| accent | #FFD45A | coins / highlights |
+| text | #FFF3DA | primary text |
+| muted | #FFE2A8 | secondary text |
+| danger | #C94432 | errors / destructive state |
 
-Do not recolour the six city atlases blindly: city art may keep its own palette. Apply the UI tokens to UI surfaces and create city-specific accent palettes only where the game already supports them.
+Do not recolour the six city atlases blindly: city art may keep its own palette. Apply the warm UI tokens to UI surfaces and create city-specific accent palettes only where the game already supports them.
 
 ## 2. Scope and asset inventory
 
