@@ -11,7 +11,7 @@ Customization is cosmetic only. It must never affect income, tap gain, business 
 
 ## Player journey
 
-1. First launch: after the short welcome/onboarding introduction, show **Create your shopkeeper**.
+1. First launch: show the short welcome/onboarding introduction, then **Create your shopkeeper**. Skipping the tutorial jumps to avatar creation rather than bypassing it.
 2. Customize: preview the avatar live while choosing available cosmetic slots.
 3. Confirm: save the choices and enter Brightport.
 4. Later edits: expose **My Avatar** at the top of Crew (or the existing profile/identity area if the UI structure makes that cleaner). Players can reopen the same creator without resetting progress.
