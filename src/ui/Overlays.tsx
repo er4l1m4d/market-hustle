@@ -6,6 +6,7 @@ import { formatCompact, formatDuration, formatFull } from '../game/format';
 import { relocationPreview } from '../game/relocation';
 import { useGameSelector, useGameStore } from '../store/useGame';
 import { Sprite } from './art';
+import { AvatarEditor } from './AvatarEditor';
 import { haptic } from './haptics';
 import { Bar, Button, Sheet, Stat } from './kit';
 
@@ -33,6 +34,7 @@ const STEPS = [
   { icon: 'coin', scale: 5, title: 'Tap to sell', text: 'Tap your city to make sales and earn your first coins.' },
   { icon: 'badge_shop', scale: 4, title: 'Grow your street', text: 'Upgrades earn coins for you, even while you’re away. Your first business doubles income every 10 levels, the rest every 25.' },
   { icon: 'truck', scale: 3, title: 'Move up', text: 'Earn enough and move to a bigger city for a permanent bonus.' },
+  { icon: 'badge_shop', scale: 4, title: 'Create your shopkeeper', text: 'This is your character in Brightport. Pick a look that feels like you. You can change it any time from Crew.' },
 ];
 
 function Onboarding({ replay }: { replay: boolean }) {
@@ -69,6 +71,7 @@ function Onboarding({ replay }: { replay: boolean }) {
       }
     >
       <p>{s.text}</p>
+      {step === STEPS.length - 1 ? <AvatarEditor defaultExpanded /> : null}
       <div className="mt-3 flex justify-center gap-2">
         {STEPS.map((x, i) => (
           <span key={x.title} className={`h-2 ${i === step ? 'w-6 bg-[#c24a12]' : 'w-2 bg-[#241a3a]/25'}`} />
