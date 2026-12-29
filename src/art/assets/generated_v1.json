@@ -6,7 +6,7 @@
   ],
   "sprites": [
     {
-      "name": "coin",
+      "name": "gen_coin",
       "x": 0,
       "y": 0,
       "w": 32,
@@ -15,7 +15,7 @@
       "fps": 0
     },
     {
-      "name": "rp_badge",
+      "name": "gen_rp_badge",
       "x": 32,
       "y": 0,
       "w": 32,
@@ -24,7 +24,7 @@
       "fps": 0
     },
     {
-      "name": "wallet",
+      "name": "gen_wallet",
       "x": 64,
       "y": 0,
       "w": 32,
@@ -33,7 +33,7 @@
       "fps": 0
     },
     {
-      "name": "player_portrait",
+      "name": "gen_player_portrait",
       "x": 96,
       "y": 0,
       "w": 32,
@@ -42,7 +42,7 @@
       "fps": 0
     },
     {
-      "name": "shopfront",
+      "name": "gen_shopfront",
       "x": 128,
       "y": 0,
       "w": 32,
@@ -51,7 +51,7 @@
       "fps": 0
     },
     {
-      "name": "checklist",
+      "name": "gen_checklist",
       "x": 0,
       "y": 32,
       "w": 32,
@@ -60,7 +60,7 @@
       "fps": 0
     },
     {
-      "name": "trophy",
+      "name": "gen_trophy",
       "x": 32,
       "y": 32,
       "w": 32,
@@ -69,7 +69,7 @@
       "fps": 0
     },
     {
-      "name": "achievement_badge",
+      "name": "gen_achievement_badge",
       "x": 64,
       "y": 32,
       "w": 32,
@@ -78,7 +78,7 @@
       "fps": 0
     },
     {
-      "name": "energy",
+      "name": "gen_energy",
       "x": 96,
       "y": 32,
       "w": 32,
@@ -87,7 +87,7 @@
       "fps": 0
     },
     {
-      "name": "boost_x2",
+      "name": "gen_boost_x2",
       "x": 128,
       "y": 32,
       "w": 32,
@@ -96,7 +96,7 @@
       "fps": 0
     },
     {
-      "name": "watch_ad",
+      "name": "gen_watch_ad",
       "x": 0,
       "y": 64,
       "w": 32,
@@ -105,7 +105,7 @@
       "fps": 0
     },
     {
-      "name": "sleep",
+      "name": "gen_sleep",
       "x": 32,
       "y": 64,
       "w": 32,
@@ -114,7 +114,7 @@
       "fps": 0
     },
     {
-      "name": "regular_customer",
+      "name": "gen_regular_customer",
       "x": 64,
       "y": 64,
       "w": 32,
@@ -123,7 +123,7 @@
       "fps": 0
     },
     {
-      "name": "chest_closed",
+      "name": "gen_chest_closed",
       "x": 96,
       "y": 64,
       "w": 32,
@@ -132,7 +132,7 @@
       "fps": 0
     },
     {
-      "name": "chest_open",
+      "name": "gen_chest_open",
       "x": 128,
       "y": 64,
       "w": 32,
@@ -141,7 +141,7 @@
       "fps": 0
     },
     {
-      "name": "settings",
+      "name": "gen_settings",
       "x": 0,
       "y": 96,
       "w": 32,
@@ -150,7 +150,7 @@
       "fps": 0
     },
     {
-      "name": "close",
+      "name": "gen_close",
       "x": 32,
       "y": 96,
       "w": 32,
@@ -159,7 +159,7 @@
       "fps": 0
     },
     {
-      "name": "back",
+      "name": "gen_back",
       "x": 64,
       "y": 96,
       "w": 32,
@@ -168,7 +168,7 @@
       "fps": 0
     },
     {
-      "name": "home",
+      "name": "gen_home",
       "x": 96,
       "y": 96,
       "w": 32,
@@ -177,7 +177,7 @@
       "fps": 0
     },
     {
-      "name": "upgrade",
+      "name": "gen_upgrade",
       "x": 128,
       "y": 96,
       "w": 32,
@@ -186,7 +186,7 @@
       "fps": 0
     },
     {
-      "name": "level_up",
+      "name": "gen_level_up",
       "x": 0,
       "y": 128,
       "w": 32,
@@ -195,7 +195,7 @@
       "fps": 0
     },
     {
-      "name": "warning",
+      "name": "gen_warning",
       "x": 32,
       "y": 128,
       "w": 32,
@@ -204,7 +204,7 @@
       "fps": 0
     },
     {
-      "name": "success",
+      "name": "gen_success",
       "x": 64,
       "y": 128,
       "w": 32,
@@ -213,7 +213,7 @@
       "fps": 0
     },
     {
-      "name": "locked",
+      "name": "gen_locked",
       "x": 96,
       "y": 128,
       "w": 32,
@@ -222,7 +222,7 @@
       "fps": 0
     },
     {
-      "name": "delivery_van",
+      "name": "gen_delivery_van",
       "x": 128,
       "y": 128,
       "w": 32,
