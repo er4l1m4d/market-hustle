@@ -33,6 +33,6 @@ export function getCharacterAnimationFrame(
 ): CharacterAnimationFrame {
   const frames = CHARACTER_ANIMATIONS[action];
   if (reduceMotion || action === 'idle') return frames[0];
-  const frameDuration = action === 'walk' ? 150 : 190;
+  const frameDuration = action === 'walk' ? 150 : 90;
   return frames[Math.floor(Math.max(0, elapsedMs) / frameDuration) % frames.length];
 }
