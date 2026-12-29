@@ -37,6 +37,14 @@ const CLOTHES: Record<string, string> = {
   outfit_overalls: '#315a91', outfit_formal: '#28524d',
 };
 
+const OPTION_SWATCHES: Record<string, string> = {
+  skin_01: '#f4c9a1', skin_02: '#dca477', skin_03: '#b8754f',
+  skin_04: '#925536', skin_05: '#683b2b', skin_06: '#45291f',
+  hair_black: '#25202a', hair_brown: '#63402c', hair_copper: '#b65332', hair_blonde: '#e6bd62',
+  outfit_market_apron: '#39745a', outfit_casual: '#4c8eb8',
+  outfit_overalls: '#315a91', outfit_formal: '#28524d',
+};
+
 function PixelShopkeeper({ avatar }: { avatar: SaveAvatar }) {
   const skin = SKIN[avatar.skinTone] ?? SKIN.skin_03 ?? '#b8754f';
   const hair = HAIR[avatar.hairColor] ?? HAIR.hair_black ?? '#25202a';
@@ -104,10 +112,14 @@ export function AvatarEditor({ defaultExpanded = false }: { defaultExpanded?: bo
                       key={option}
                       type="button"
                       aria-pressed={selected}
+                      aria-label={`${SLOT_LABELS[slot]}: ${OPTION_LABELS[option] ?? option}`}
                       onClick={() => { store.updateAvatar({ [slot]: option }); }}
                       className={`min-h-10 rounded-lg border-2 px-2 py-1 text-xs font-black transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd34f] ${selected ? 'border-[#ffd34f] bg-[#f2b63c] text-[#321d12]' : 'border-[#241a3a] bg-[#75452d] text-cream'}`}
                     >
-                      {OPTION_LABELS[option] ?? option}
+                      <span className="flex items-center justify-center gap-1.5">
+                        {OPTION_SWATCHES[option] ? <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full border border-[#241a3a]/60" style={{ backgroundColor: OPTION_SWATCHES[option] }} /> : null}
+                        {OPTION_LABELS[option] ?? option}
+                      </span>
                     </button>
                   );
                 })}
