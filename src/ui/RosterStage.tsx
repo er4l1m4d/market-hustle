@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { CHARACTER_ROSTER, getCharactersByRole } from '../../game/characters/roster';
-import type { CharacterDefinition } from '../../game/characters/types';
-import { CharacterSprite } from '../../art/roster/CharacterSprite';
-import { useGameSelector } from '../../store/useGame';
+import { CHARACTER_ROSTER, getCharactersByRole } from '../game/characters/roster';
+import type { CharacterDefinition } from '../game/characters/types';
+import { CharacterSprite } from '../art/roster/CharacterSprite';
+import { useGameSelector } from '../store/useGame';
 
 const CUSTOMERS = getCharactersByRole('customer');
 const EMPLOYEES = getCharactersByRole('employee');
