@@ -32,8 +32,8 @@ describe('district finishing artwork', () => {
     expect(Object.keys(DISTRICT_PALETTES)).toHaveLength(6);
     for (const [business, city] of cities) {
       expect(districtForBusinesses([business])).toBe(city);
-      expect(DISTRICT_PALETTES[city].accent).not.toBe(DISTRICT_PALETTES.brightport.accent);
     }
+    expect(new Set(Object.values(DISTRICT_PALETTES).map((palette) => palette.accent)).size).toBe(6);
   });
 
   it('draws street and district details using pixel-aligned rectangles', () => {
