@@ -58,7 +58,6 @@ export const drawHeadLayer: CharacterLayerRenderer = (s) => {
   rect(s, x + 5, headY, 6, 9, skin(s));
   rect(s, x + 5, headY + 1, 2, 2, '#ffffff22');
   rect(s, x + 5, headY + 4, 1, 1, CHARACTER_PALETTE.ink);
-  rect(s, x, headY + 4, 1, 1, CHARACTER_PALETTE.ink);
   rect(s, x + 10, headY + 4, 1, 1, CHARACTER_PALETTE.ink);
   rect(s, x + 7, headY + 7, 2, 1, '#713e36');
 };
