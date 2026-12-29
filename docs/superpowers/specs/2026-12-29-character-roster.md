@@ -1,18 +1,27 @@
 # Market Hustle — Character Roster
 
 ## Goal
-Establish a consistent, reusable population of customers, employees, business owners, and special NPCs without coupling this work to the player-avatar PR.
+Create a reusable, visually consistent population of customers, employees, business owners, and special NPCs, independent of the player-avatar PR.
 
 ## Included
-- Stable, hand-authored character identities with role, rarity, personality, appearance, and supported actions.
+- Stable, hand-authored identities with role, rarity, personality, appearance, and supported actions.
 - Role-based roster queries and stable ID lookup.
-- Deterministic procedural appearance variation keyed by entity ID (no random flicker between renders).
+- Deterministic procedural appearance variation keyed by entity ID.
 - Shared idle, walk, work, and celebrate animation timing/frame contracts, including reduced-motion support.
-- A reusable pixel-style SVG sprite component for previews and roster cards.
-- Unit tests for role coverage, unique IDs, action suitability, deterministic variation, and animation behavior.
+- A reusable pixel-style SVG character renderer.
+- A live city roster layer mounted in the Home / TapStage scene.
+- Customer identities rotate through market foot traffic.
+- Visible employee characters are derived from the player's unlocked staff count.
+- Business-owner visits rotate on the city scene clock; business unlock events can bring an owner into the market.
+- Achievement-ready and relocation events can bring a special visitor into the market.
+- Reduced-motion mode freezes roster animation and does not start the scene timer.
+- Unit tests for roster role coverage, deterministic variation, animation contracts, customer/owner presence, and staff-unlock rendering.
 
 ## Architecture
-All domain contracts live under `src/game/characters`; the reusable view lives under `src/art/roster`. This PR is based on `main` and deliberately does not import the player-avatar branch or alter shared scene/store files. It can therefore be reviewed and merged independently.
+Domain contracts live under `src/game/characters`; character drawing lives under `src/art/roster`; `src/ui/RosterStage.tsx` connects roster roles to the live city scene. The stage is mounted through Home's existing TapStage children layer and does not modify the canvas simulation, save schema, economy, or staff unlock rules.
 
-## Follow-up integration
-Connect roster instances to customer traffic, staff slots, business-owner encounters, and special-event spawning in the scene/game loop. The current implementation provides the content and rendering primitives; it does not yet replace existing live NPC/gameplay entities or add spawn/economy behavior.
+## Deliberate boundaries
+This pass is visual character population and event-driven visitor presentation. It does not introduce new economy rewards, dialogue trees, hiring mechanics, or persistent NPC state. Existing customer service/economy simulation remains authoritative; the roster layer adds named character identities to the visible market rather than replacing that simulation. Employee count mirrors actual unlocked staff, while the current art roster supplies the visible employee archetypes.
+
+## Independence
+Based directly on `main`; no dependency on PRs #1 or #2. Current changed paths are disjoint from both PRs, so each can be reviewed and merged independently.
