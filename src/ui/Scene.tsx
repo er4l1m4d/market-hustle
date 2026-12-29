@@ -6,25 +6,39 @@ import { useEffect, useRef } from 'react';
 import { loadAtlas, loadCustomersMeta, type Atlas, type CustomersMeta } from '../art/atlas';
 import { drawCityBackground, drawCityDynamic, heroTierFromLevels, STAGE_HEIGHT, STAGE_WIDTH } from '../art/cityStage';
 import { advanceCustomerSim, createCustomerSim } from '../art/customerSim';
-import { drawHarbourLife, drawStreet, MIN_VIEW_HEIGHT, STREET_FLOOR_Y, STREET_SLOTS_X } from '../art/street';
+import { drawDust, drawHarbourLife, drawStreet, STREET_FLOOR_Y, STREET_SLOTS_X } from '../art/street';
 import { CITY_DEFS } from '../game/config';
+import { useGameEvents } from '../store/useGame';
+
+const FLASH_MS = 350;
+const DUST_MS = 500;
+const SQUASH_MS = 220;
+/** Art pixels from the top of the back row down to the bottom of the stage. */
+const STREET_HEIGHT = 172;
 
 export function Scene({
   cityIndex,
   levels,
   reduceMotion,
+  topInset = 0,
 }: {
   cityIndex: number;
   levels: readonly number[];
   reduceMotion: boolean;
+  /** CSS pixels at the top covered by overlaid controls. */
+  topInset?: number | undefined;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const live = useRef({ levels, reduceMotion, flashUntil: 0, flashTier: -1 });
+  const live = useRef({ levels, reduceMotion, boughtAt: 0, boughtTier: -1, tappedAt: 0 });
+
+  useGameEvents((event) => {
+    if (event.type === 'tap') live.current = { ...live.current, tappedAt: performance.now() };
+  });
 
   useEffect(() => {
     const before = live.current.levels;
     const bought = levels.findIndex((level, tier) => level > (before[tier] ?? 0));
-    const flash = bought >= 0 ? { flashTier: bought, flashUntil: performance.now() + 350 } : {};
+    const flash = bought >= 0 ? { boughtTier: bought, boughtAt: performance.now() } : {};
     live.current = { ...live.current, ...flash, levels, reduceMotion };
   }, [levels, reduceMotion]);
 
@@ -43,7 +57,7 @@ export function Scene({
           const canvas = canvasRef.current;
           const ctx = canvas?.getContext('2d');
           if (!canvas || !ctx) return;
-          const { levels: lv, reduceMotion: still, flashUntil, flashTier } = live.current;
+          const { levels: lv, reduceMotion: still, boughtAt, boughtTier, tappedAt } = live.current;
           if (!still) elapsed += Math.min(100, now - last);
           last = now;
 
@@ -56,7 +70,8 @@ export function Scene({
             canvas.height = h;
           }
           // Whole-number scale that keeps all six plots in view, pinned to the road.
-          const s = Math.max(1, Math.floor(Math.min(w / STAGE_WIDTH, h / MIN_VIEW_HEIGHT)));
+          const room = h - topInset * dpr;
+          const s = Math.max(1, Math.floor(Math.min(w / STAGE_WIDTH, room / STREET_HEIGHT)));
           const x = Math.round((w - STAGE_WIDTH * s) / 2);
           const y = h - STAGE_HEIGHT * s;
 
@@ -93,12 +108,16 @@ export function Scene({
           }
           ctx.setTransform(s, 0, 0, s, x, y);
           if (def.atlasKey === 'brightport') drawHarbourLife(ctx, elapsed, still);
+          const sinceBuy = now - boughtAt;
           drawStreet(ctx, city, def.businessIds, lv, {
             elapsedMs: elapsed,
             still,
-            flashTier: now < flashUntil ? flashTier : -1,
+            flashTier: sinceBuy < FLASH_MS ? boughtTier : -1,
+            squashTier: hero.tier,
+            squash: Math.max(0, Math.sin((Math.PI * (now - tappedAt)) / SQUASH_MS)) * (now - tappedAt < SQUASH_MS ? 1 : 0),
           });
           drawCityDynamic(ctx, input);
+          if (!still) drawDust(ctx, boughtTier, sinceBuy / DUST_MS);
         };
         frame = requestAnimationFrame(draw);
       })
@@ -108,7 +127,7 @@ export function Scene({
       stopped = true;
       cancelAnimationFrame(frame);
     };
-  }, [cityIndex]);
+  }, [cityIndex, topInset]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className="pixel absolute inset-0 h-full w-full" />;
 }

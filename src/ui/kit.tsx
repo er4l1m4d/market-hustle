@@ -51,7 +51,7 @@ export function Bar({
       aria-valuemax={100}
       className={`bar ${className}`}
     >
-      <div className={`bar-fill bar-${tone}`} style={{ transform: `scaleX(${String(pct / 100)})` }} />
+      <div className={`bar-fill bar-${tone}`} style={{ width: `${String(pct)}%` }} />
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function Segmented<T extends string | number>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="mx-[3px] flex gap-1 bg-[#0e0a22] p-1 shadow-[0_0_0_2px_#5a4ca6]">
+    <div role="group" aria-label={label} className="flex gap-1 rounded-2xl bg-black/30 p-1">
       {options.map((o) => (
         <button
           key={o.id}
@@ -78,8 +78,8 @@ export function Segmented<T extends string | number>({
             haptic('select');
             onChange(o.id);
           }}
-          className={`press relative min-h-11 flex-1 px-2 font-display text-[15px] ${
-            o.id === value ? 'bg-cream text-ink shadow-[inset_0_-4px_0_#d9c79c]' : 'text-lilac'
+          className={`relative min-h-10 flex-1 rounded-xl px-2 font-display text-[15px] ${
+            o.id === value ? 'bg-cream text-night shadow-[0_3px_0_#b9ab8c]' : 'text-lilac'
           }`}
         >
           {o.label}
@@ -111,7 +111,7 @@ export function Gems({ amount, className = '' }: { amount: number | string; clas
 
 export function ScreenTitle({ title, sub, right }: { title: string; sub?: ReactNode; right?: ReactNode }) {
   return (
-    <header className="flex min-w-0 flex-1 items-end justify-between gap-3 pb-1 pl-[3px]">
+    <header className="flex items-end justify-between gap-3 pb-1">
       <div className="min-w-0">
         <h2 className="m-0 leading-none">
           <PixelText text={title} size={3} color="cream" label={title} />
@@ -138,25 +138,22 @@ export function Sheet({
   onClose?: () => void;
 }) {
   return (
-    <div className="absolute inset-0 z-50 flex items-end bg-[#0b0820]/75">
+    <div className="absolute inset-0 z-50 flex items-end bg-[#1c100a]/75">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className="sheet relative max-h-[90%] w-full overflow-y-auto"
       >
-        <div className="awning" aria-hidden="true" />
-        <div className="sheet-body">
-          {onClose ? (
-            <button type="button" aria-label="Close" onClick={onClose} className="press absolute right-3 top-7 p-2">
-              <Sprite name="btn_close" />
-            </button>
-          ) : null}
-          {icon ? <div className="mb-2 flex justify-center">{icon}</div> : null}
-          <h2 className="title mb-3 px-8 text-center text-[26px] leading-tight">{title}</h2>
-          <div className="text-center text-[15px] font-bold text-lilac">{children}</div>
-          {footer ? <div className="mt-4 flex flex-col gap-3">{footer}</div> : null}
-        </div>
+        {onClose ? (
+          <button type="button" aria-label="Close" onClick={onClose} className="absolute right-3 top-3 p-2">
+            <Sprite name="btn_close" />
+          </button>
+        ) : null}
+        {icon ? <div className="mb-2 flex justify-center">{icon}</div> : null}
+        <h2 className="title mb-3 px-8 text-center text-2xl">{title}</h2>
+        <div className="text-center text-[15px] font-bold text-lilac">{children}</div>
+        {footer ? <div className="mt-4 flex flex-col gap-3">{footer}</div> : null}
       </div>
     </div>
   );
@@ -164,9 +161,9 @@ export function Sheet({
 
 export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b-2 border-dashed border-current/15 py-2 text-left last:border-0">
+    <div className="flex items-center justify-between gap-3 border-b border-white/10 py-2 text-left last:border-0">
       <span className="text-sm font-bold text-lilac">{label}</span>
-      <span className="font-display text-base">{value}</span>
+      <span className="font-display text-base text-cream">{value}</span>
     </div>
   );
 }

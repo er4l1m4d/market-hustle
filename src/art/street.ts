@@ -17,10 +17,10 @@ export const PLOTS = [
 ] as const;
 
 /** Top edge of a customer standing on the road in front of the front row. */
-export const STREET_FLOOR_Y = 286;
+export const STREET_FLOOR_Y = 282;
 
 /** Customers queue either side of the centre, clear of the tap hint. */
-export const STREET_SLOTS_X = { person: [28, 136, 8], van: [20, 132, 0] };
+export const STREET_SLOTS_X = { person: [22, 142, 4], van: [16, 138, 0] };
 
 /** Smallest art height that keeps both rows and the road on screen. */
 export const MIN_VIEW_HEIGHT = 188;
@@ -70,7 +70,14 @@ export function drawStreet(
   city: Atlas,
   businessIds: readonly string[],
   levels: readonly number[],
-  opts: { elapsedMs: number; still: boolean; flashTier: number },
+  opts: {
+    elapsedMs: number;
+    still: boolean;
+    flashTier: number;
+    /** Building that was just tapped, squashed by `squash` (0 to 1). */
+    squashTier?: number;
+    squash?: number;
+  },
 ): void {
   const states = plotStates(levels);
   // Back row first so the front row overlaps it.
@@ -79,16 +86,15 @@ export function drawStreet(
     const id = businessIds[tier];
     if (!plot || !id) continue;
     if (states[tier] === 'empty') {
-      // Unowned ground stays quiet so the plots you have built read first.
-      ctx.save?.();
-      ctx.globalAlpha = 0.5;
       drawEmptyPlot(ctx, plot.x, plot.y);
-      ctx.restore?.();
     } else if (states[tier] === 'next') {
-      ctx.save?.();
-      ctx.globalAlpha = 0.72;
-      drawSprite(ctx, city, `${id}_locked`, plot.x, plot.y);
-      ctx.restore?.();
+      const site = city.sprites['plot_site'];
+      if (!site) {
+        drawSprite(ctx, city, `${id}_locked`, plot.x, plot.y);
+        continue;
+      }
+      const frame = opts.still ? 0 : Math.floor((opts.elapsedMs / 1000) * (site.fps || 2)) % site.frames;
+      drawSprite(ctx, city, 'plot_site', plot.x, plot.y, { frame });
     } else if (tier === opts.flashTier && !opts.still) {
       drawSprite(ctx, city, `${id}_flash`, plot.x, plot.y);
     } else {
@@ -98,7 +104,25 @@ export function drawStreet(
         opts.still || !sprite || sprite.frames <= 1
           ? 0
           : Math.floor((opts.elapsedMs / 1000) * (sprite.fps || 2) + tier) % sprite.frames;
-      drawSprite(ctx, city, `${id}_idle`, plot.x, plot.y, { frame });
+      const squash = tier === opts.squashTier && !opts.still ? (opts.squash ?? 0) : 0;
+      if (sprite && squash > 0) {
+        // Wider and shorter, pinned to the ground.
+        const w = Math.round(sprite.w * (1 + 0.09 * squash));
+        const h = Math.round(sprite.h * (1 - 0.1 * squash));
+        ctx.drawImage(
+          city.image,
+          sprite.x + frame * sprite.w,
+          sprite.y,
+          sprite.w,
+          sprite.h,
+          plot.x - Math.round((w - sprite.w) / 2),
+          plot.y + sprite.h - h,
+          w,
+          h,
+        );
+      } else {
+        drawSprite(ctx, city, `${id}_idle`, plot.x, plot.y, { frame });
+      }
     }
   }
 }
@@ -122,4 +146,22 @@ export function drawHarbourLife(ctx: StageContext, elapsedMs: number, still: boo
     if (!still && Math.floor(t * 2 + i * 1.7) % 4 !== 0) continue;
     rect(ctx, (i * 37 + 11) % STAGE_WIDTH, 128 + ((i * 13) % 26), 2, 1, '#fffaf0');
   }
+}
+
+/** Puffs of dust kicked up around a plot as it is bought; `age` runs 0 to 1. */
+export function drawDust(ctx: StageContext, tier: number, age: number): void {
+  const plot = PLOTS[tier];
+  if (!plot || age < 0 || age >= 1) return;
+  const size = Math.max(1, Math.round(5 * (1 - age)));
+  const spread = Math.round(10 * age);
+  [
+    { x: 6, y: 60, dx: -1 },
+    { x: 18, y: 63, dx: -0.5 },
+    { x: 42, y: 63, dx: 0.5 },
+    { x: 54, y: 60, dx: 1 },
+  ].forEach((puff) => {
+    const x = plot.x + puff.x + Math.round(puff.dx * spread);
+    const y = plot.y + puff.y - Math.round(6 * age);
+    rect(ctx, x, y, size, size, '#f7efe1');
+  });
 }

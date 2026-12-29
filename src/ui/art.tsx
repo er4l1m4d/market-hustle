@@ -1,4 +1,5 @@
 /** CSS sprite rendering straight from the bundled pixel-art atlases. */
+import type { CSSProperties } from 'react';
 import { ATLAS_SOURCES, type AtlasSprite } from '../art/atlas';
 
 const sheet = document.createElement('style');
@@ -20,16 +21,27 @@ export function Sprite({
   scale = 2,
   frame = 0,
   className = '',
+  animate = false,
 }: {
   name: string;
   atlas?: string;
   scale?: number;
   frame?: number;
   className?: string;
+  /** Play the sprite's frames on a loop (stopped by reduce-motion). */
+  animate?: boolean;
 }) {
   const s = index[atlas]?.[name];
   const source = ATLAS_SOURCES[atlas];
   if (!s || !source) return null;
+  const loop: CSSProperties =
+    animate && s.frames > 1
+      ? ({
+          '--strip-from': `${String(-s.x * scale)}px`,
+          '--strip-to': `${String(-(s.x + s.frames * s.w) * scale)}px`,
+          animation: `sprite-strip ${String(s.frames / (s.fps || 2))}s steps(${String(s.frames)}) infinite`,
+        } as CSSProperties)
+      : {};
   return (
     <span
       aria-hidden="true"
@@ -39,6 +51,7 @@ export function Sprite({
         height: s.h * scale,
         backgroundPosition: `${String(-(s.x + frame * s.w) * scale)}px ${String(-s.y * scale)}px`,
         backgroundSize: `${String(source.json.size[0] * scale)}px ${String(source.json.size[1] * scale)}px`,
+        ...loop,
       }}
     />
   );

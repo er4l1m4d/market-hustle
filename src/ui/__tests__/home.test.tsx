@@ -1,5 +1,5 @@
 /** City screen: tapping for coins, the quick-buy card, the Story button and moving city. */
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
@@ -35,6 +35,17 @@ describe('City screen', () => {
     const buy = screen.getByRole('button', { name: /^Buy Street Stand for/ });
     await user.click(buy);
     expect(store.getSnapshot().save.economy.levels[0]).toBe(1);
+  });
+
+  it('carries the Shop buy multiplier onto the shelf', async () => {
+    const user = userEvent.setup();
+    const store = setup({ economy: { coins: 100_000 } });
+    await user.click(screen.getByRole('button', { name: '×10' }));
+    await user.click(screen.getByRole('button', { name: /^Buy Street Stand ×10 for/ }));
+    expect(store.getSnapshot().save.economy.levels[0]).toBe(10);
+    const nav = screen.getByRole('navigation', { name: 'Game sections' });
+    await user.click(within(nav).getByRole('button', { name: /Shop/ }));
+    expect(screen.getByRole('button', { name: '×10' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('opens the story from the Story button', async () => {

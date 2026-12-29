@@ -1,5 +1,5 @@
 /** Business upgrades for the current city. */
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { CITY_DEFS, CONSTANTS } from '../../game/config';
 import {
   bulkCost,
@@ -14,12 +14,11 @@ import {
 } from '../../game/economy';
 import { formatCompact, formatFull } from '../../game/format';
 import { resolveCity } from '../../game/relocation';
-import type { BuyMode } from '../../game/types';
 import { useGameSelector, useGameStore } from '../../store/useGame';
 import { Sprite } from '../art';
 import { haptic } from '../haptics';
 import { usePop } from '../motion';
-import { BUY_MODES } from '../buyModes';
+import { BUY_MODES, useBuyMode } from '../buyModes';
 import { Bar, Button, Coins, ScreenTitle, Segmented } from '../kit';
 
 function ShopRow({ name, level, can, children }: { name: string; level: number; can: boolean; children: ReactNode }) {
@@ -44,7 +43,7 @@ function LevelTile({ level, locked, children }: { level: number; locked: boolean
 export function Shop() {
   const store = useGameStore();
   const save = useGameSelector((s) => s.save);
-  const [mode, setMode] = useState<BuyMode>(1);
+  const { mode, setMode } = useBuyMode();
   const city = resolveCity(save.economy.relocationCount);
   const def = CITY_DEFS[city.cityIndex] ?? CITY_DEFS[0];
 

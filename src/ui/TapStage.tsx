@@ -22,6 +22,7 @@ export function TapStage({
   disabled,
   children,
   className = '',
+  topInset,
 }: {
   cityIndex: number;
   levels: readonly number[];
@@ -30,6 +31,7 @@ export function TapStage({
   disabled?: boolean;
   children?: ReactNode;
   className?: string;
+  topInset?: number | undefined;
 }) {
   const reduceMotion = useGameSelector((s) => s.save.settings.reduceMotion);
   const [floats, setFloats] = useState<Float[]>([]);
@@ -55,7 +57,7 @@ export function TapStage({
   return (
     <div className={`relative min-h-0 overflow-hidden ${className}`}>
       <div ref={sceneRef} className="absolute inset-0">
-        <Scene cityIndex={cityIndex} levels={levels} reduceMotion={reduceMotion} />
+        <Scene cityIndex={cityIndex} levels={levels} reduceMotion={reduceMotion} topInset={topInset} />
       </div>
       <button
         type="button"
