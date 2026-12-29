@@ -14,17 +14,17 @@ import {
   drawHeadLayer,
   drawShadowLayer,
 } from './characters/layers';
-import type { CharacterAction, CharacterDrawState, CharacterLayerRenderer } from './characters/types';
+import { CHARACTER_LAYER_ORDER, type CharacterAction, type CharacterDrawState, type CharacterLayerRenderer, type CharacterLayerId } from './characters/types';
 
 export type PlayerAvatarAction = CharacterAction;
 
-const LAYERS: readonly CharacterLayerRenderer[] = [
-  drawShadowLayer,
-  drawBodyLayer,
-  drawHeadLayer,
-  drawHairLayer,
-  drawAccessoryLayer,
-];
+export const PLAYER_CHARACTER_LAYER_RENDERERS: Readonly<Record<CharacterLayerId, CharacterLayerRenderer>> = {
+  shadow: drawShadowLayer,
+  body: drawBodyLayer,
+  head: drawHeadLayer,
+  hair: drawHairLayer,
+  accessory: drawAccessoryLayer,
+};
 
 /**
  * Draw a compact shopkeeper anchored by the feet at the street.
@@ -42,5 +42,5 @@ export function drawPlayerAvatar(
   const bob = !reduceMotion && action === 'idle' ? Math.floor(elapsedMs / 520) % 2 : 0;
   const frame = !reduceMotion && action === 'work' ? Math.floor(elapsedMs / 90) % 2 : 0;
   const state: CharacterDrawState = { ctx, avatar, x, floor, bob, action, frame };
-  for (const renderLayer of LAYERS) renderLayer(state);
+  for (const layerId of CHARACTER_LAYER_ORDER) PLAYER_CHARACTER_LAYER_RENDERERS[layerId](state);
 }
