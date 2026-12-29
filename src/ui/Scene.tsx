@@ -7,8 +7,9 @@ import { loadAtlas, loadCustomersMeta, type Atlas, type CustomersMeta } from '..
 import { drawCityBackground, drawCityDynamic, heroTierFromLevels, STAGE_HEIGHT, STAGE_WIDTH } from '../art/cityStage';
 import { advanceCustomerSim, createCustomerSim } from '../art/customerSim';
 import { drawDust, drawHarbourLife, drawStreet, STREET_FLOOR_Y, STREET_SLOTS_X } from '../art/street';
+import { drawPlayerAvatar } from '../art/playerAvatar';
+import { useGameEvents, useGameSelector } from '../store/useGame';
 import { CITY_DEFS } from '../game/config';
-import { useGameEvents } from '../store/useGame';
 
 const FLASH_MS = 350;
 const DUST_MS = 500;
@@ -29,7 +30,8 @@ export function Scene({
   topInset?: number | undefined;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const live = useRef({ levels, reduceMotion, boughtAt: 0, boughtTier: -1, tappedAt: 0 });
+  const avatar = useGameSelector((snapshot) => snapshot.save.avatar);
+  const live = useRef({ levels, avatar, reduceMotion, boughtAt: 0, boughtTier: -1, tappedAt: 0 });
 
   useGameEvents((event) => {
     if (event.type === 'tap') live.current = { ...live.current, tappedAt: performance.now() };
@@ -39,8 +41,8 @@ export function Scene({
     const before = live.current.levels;
     const bought = levels.findIndex((level, tier) => level > (before[tier] ?? 0));
     const flash = bought >= 0 ? { boughtTier: bought, boughtAt: performance.now() } : {};
-    live.current = { ...live.current, ...flash, levels, reduceMotion };
-  }, [levels, reduceMotion]);
+    live.current = { ...live.current, ...flash, levels, avatar, reduceMotion };
+  }, [levels, avatar, reduceMotion]);
 
   useEffect(() => {
     const def = CITY_DEFS[cityIndex] ?? CITY_DEFS[0];
@@ -57,7 +59,7 @@ export function Scene({
           const canvas = canvasRef.current;
           const ctx = canvas?.getContext('2d');
           if (!canvas || !ctx) return;
-          const { levels: lv, reduceMotion: still, boughtAt, boughtTier, tappedAt } = live.current;
+          const { levels: lv, avatar: playerAvatar, reduceMotion: still, boughtAt, boughtTier, tappedAt } = live.current;
           if (!still) elapsed += Math.min(100, now - last);
           last = now;
 
@@ -117,6 +119,7 @@ export function Scene({
             squash: Math.max(0, Math.sin((Math.PI * (now - tappedAt)) / SQUASH_MS)) * (now - tappedAt < SQUASH_MS ? 1 : 0),
           });
           drawCityDynamic(ctx, input);
+          drawPlayerAvatar(ctx, playerAvatar, elapsed, still, now - tappedAt < 420 ? 'work' : 'idle');
           if (!still) drawDust(ctx, boughtTier, sinceBuy / DUST_MS);
         };
         frame = requestAnimationFrame(draw);

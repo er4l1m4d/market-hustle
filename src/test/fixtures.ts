@@ -9,6 +9,7 @@ import { createElement, type ReactElement } from 'react';
 import { render, type RenderResult } from '@testing-library/react';
 import type { RewardAdProvider } from '../ads/RewardAdProvider';
 import { localDateKey } from '../game/calendar';
+import { DEFAULT_AVATAR } from '../game/avatar';
 import { createSeasonState, seasonIndexForDay } from '../game/season';
 import { parseSave, serializeSave } from '../game/save';
 import type { DailyGoal, SaveV1 } from '../game/types';
@@ -51,6 +52,7 @@ export function makeSave(now: number, overrides: DeepPartialSave = {}): SaveV1 {
     version: 1,
     meta: { seed: 1234, createdAt: now, lastSeenAt: now, lastSavedAt: now },
     onboarding: { completed: true, tipsSeen: [] },
+    avatar: DEFAULT_AVATAR,
     settings: { sfx: true, music: true, reduceMotion: false },
     economy: {
       coins: 0,

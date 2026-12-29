@@ -6,6 +6,7 @@ import { staffSetStatus } from '../../game/staff';
 import { claimableCountsEqual, selectClaimableCounts } from '../../store/selectors';
 import { useGameSelector, useGameStore } from '../../store/useGame';
 import { Sprite } from '../art';
+import { AvatarEditor } from '../AvatarEditor';
 import { haptic } from '../haptics';
 import { Bar, Button, Gems, ScreenTitle, Segmented } from '../kit';
 
@@ -20,6 +21,7 @@ export function Crew() {
 
   return (
     <>
+      <AvatarEditor />
       <div className="px-3.5 pb-2">
         <ScreenTitle title="Crew" sub={`${String(hired)} of ${String(STAFF_DEFS.length)} hired`} />
         <Segmented

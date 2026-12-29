@@ -643,6 +643,19 @@ describe('settings and runtime', () => {
     expect(mem.writes).toHaveLength(2);
   });
 
+  it('updates and persists cosmetic avatar selections without touching progression', () => {
+    const { store } = seedStore();
+    const before = store.getSnapshot().save.economy;
+    store.updateAvatar({ hairstyle: 'hair_braids', outfit: 'outfit_overalls' }, NOW);
+    expect(store.getSnapshot().save.avatar).toMatchObject({
+      hairstyle: 'hair_braids',
+      outfit: 'outfit_overalls',
+    });
+    expect(store.getSnapshot().save.economy).toEqual(before);
+    store.updateAvatar({ hairstyle: 'not-a-real-style' as never }, NOW);
+    expect(store.getSnapshot().save.avatar.hairstyle).toBe('hair_short');
+  });
+
   it('validates runtime-only setters and notifies subscribers', () => {
     const { store } = seedStore();
     let notifications = 0;

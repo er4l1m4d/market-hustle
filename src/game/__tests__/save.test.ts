@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { localDateKey } from '../calendar';
+import { DEFAULT_AVATAR, normalizeAvatar } from '../avatar';
 import { rollDailyGoals } from '../daily';
 import {
   DEFAULT_REDUCED_MOTION,
@@ -66,6 +67,7 @@ describe('createFreshSave', () => {
     expect(fresh.version).toBe(1);
     expect(fresh.meta).toEqual({ seed: 123, createdAt: NOW, lastSeenAt: NOW, lastSavedAt: NOW });
     expect(fresh.onboarding).toEqual({ completed: false, tipsSeen: [] });
+    expect(fresh.avatar).toEqual(DEFAULT_AVATAR);
     expect(fresh.settings).toEqual({ sfx: true, music: true, reduceMotion: true });
     expect(fresh.economy).toEqual({
       coins: 0,
@@ -128,6 +130,7 @@ describe('story and season slices', () => {
     const legacy: Record<string, unknown> = { ...fresh };
     delete legacy.story;
     delete legacy.season;
+    delete legacy.avatar;
     return {
       claimedTemplateId,
       legacy: {
@@ -174,6 +177,7 @@ describe('story and season slices', () => {
     expect(save.sprint.bestScore).toBe(777);
     expect(save.settings).toEqual({ sfx: false, music: false, reduceMotion: true });
     expect(save.onboarding).toEqual({ completed: true, tipsSeen: ['tap-hint'] });
+    expect(save.avatar).toEqual(DEFAULT_AVATAR);
 
     expect(save.story).toEqual({ readIds: [] });
     expect(save.season).toEqual(createSeasonState(seasonIndexForDay(NOW)));
@@ -624,6 +628,35 @@ describe('normalizeSave', () => {
     expect(save?.settings).toEqual({ sfx: true, music: true, reduceMotion: false });
   });
 
+  it('defaults missing avatar data and sanitizes unknown cosmetic IDs', () => {
+    expect(normalizeAvatar(undefined)).toEqual(DEFAULT_AVATAR);
+    expect(
+      normalizeAvatar({
+        skinTone: 'skin_06',
+        hairstyle: 'not-a-style',
+        hairColor: 'hair_copper',
+        outfit: null,
+        accessory: 'accessory_glasses',
+      }),
+    ).toEqual({
+      ...DEFAULT_AVATAR,
+      skinTone: 'skin_06',
+      hairColor: 'hair_copper',
+      accessory: 'accessory_glasses',
+    });
+  });
+
+  it('preserves valid avatar choices through save normalization', () => {
+    const avatar = {
+      skinTone: 'skin_05',
+      hairstyle: 'hair_braids',
+      hairColor: 'hair_brown',
+      outfit: 'outfit_overalls',
+      accessory: 'accessory_headwrap',
+    };
+    expect(normalizeSave({ ...makeSave(NOW), avatar }, NOW)?.avatar).toEqual(avatar);
+  });
+
   it('dedupes known onboarding tips', () => {
     const save = normalizeSave(
       {
@@ -690,6 +723,7 @@ describe('newGameSave', () => {
     });
     expect(next.staff).toEqual({ unlockedIds: [], claimedSetIds: [] });
     expect(next.achievements).toEqual({ claimedIds: [] });
+    expect(next.avatar).toEqual(DEFAULT_AVATAR);
 
     const dayKey = localDateKey(now2);
     expect(next.daily.dayKey).toBe(dayKey);

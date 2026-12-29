@@ -7,6 +7,7 @@
  */
 
 import { isValidDateKey, localDateKey } from './calendar';
+import { DEFAULT_AVATAR, normalizeAvatar } from './avatar';
 import {
   ACHIEVEMENT_DEFS,
   CONSTANTS,
@@ -167,6 +168,7 @@ export function createFreshSave(now: number, opts: CreateFreshSaveOptions): Save
     version: SAVE_VERSION,
     meta: { seed: opts.seed, createdAt: now, lastSeenAt: now, lastSavedAt: now },
     onboarding: { completed: false, tipsSeen: [] },
+    avatar: DEFAULT_AVATAR,
     settings,
     economy: {
       coins: 0,
@@ -330,6 +332,9 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
     tipsSeen: knownDeduped(onboardingRaw.tipsSeen, KNOWN_TIPS),
   };
 
+  // Avatar -----------------------------------------------------------------
+  const avatar = normalizeAvatar(raw.avatar);
+
   // Settings ---------------------------------------------------------------
   const settingsRaw = isRecord(raw.settings) ? raw.settings : {};
   const settings: SaveSettings = {
@@ -472,6 +477,7 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
     version: SAVE_VERSION,
     meta,
     onboarding,
+    avatar,
     settings,
     economy,
     boost,
@@ -526,6 +532,7 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
     version: SAVE_VERSION,
     meta,
     onboarding,
+    avatar,
     settings,
     economy,
     boost,

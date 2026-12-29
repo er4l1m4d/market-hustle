@@ -32,6 +32,7 @@ import { formatCompact, formatDuration } from '../game/format';
 import { collectOfflineHaul, settleOfflineOnLoad, simulateOffline8h } from '../game/offline';
 import { relocate, relocationPreview, resolveCity } from '../game/relocation';
 import { createFreshSave, newGameSave, serializeSave } from '../game/save';
+import { normalizeAvatar } from '../game/avatar';
 import {
   claimSeasonGoal as claimSeasonGoalRule,
   claimSeasonTier as claimSeasonTierRule,
@@ -62,6 +63,7 @@ import type {
   MoreView,
   RuntimeState,
   SaveV1,
+  SaveAvatar,
   SeasonGoalId,
   SeasonTierId,
   SimSpeed,
@@ -183,6 +185,7 @@ export interface GameStore {
   openStoryChapter(chapterId: StoryChapterId, now?: number): void;
   closeMoreView(): void;
   setCrewSegment(segment: CrewSegment): void;
+  updateAvatar(patch: Partial<SaveAvatar>, now?: number): void;
   setSimSpeed(speed: SimSpeed): void;
   updateSettings(
     patch: Partial<{ sfx: boolean; music: boolean; reduceMotion: boolean }>,
@@ -1280,6 +1283,17 @@ class ExternalGameStore implements GameStore {
   closeMoreView(): void {
     if (this.runtime.moreView === 'hub' && this.runtime.storyChapterId === null) return;
     this.patchRuntime({ moreView: 'hub', storyChapterId: null });
+    this.notify();
+  }
+
+  updateAvatar(patch: Partial<SaveAvatar>, now: number = this.now()): void {
+    const avatar = normalizeAvatar({ ...this.save.avatar, ...patch });
+    if (Object.keys(avatar).every((key) =>
+      avatar[key as keyof SaveAvatar] === this.save.avatar[key as keyof SaveAvatar]
+    )) return;
+    this.save = { ...this.save, avatar, meta: { ...this.save.meta, lastSavedAt: now } };
+    this.dirty = true;
+    this.scheduleAutosave();
     this.notify();
   }
 

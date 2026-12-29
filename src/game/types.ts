@@ -186,6 +186,15 @@ export interface SaveMeta {
   lastSavedAt: number;
 }
 
+/** Cosmetic player identity. Values are stable asset IDs, not display labels. */
+export interface SaveAvatar {
+  skinTone: string;
+  hairstyle: string;
+  hairColor: string;
+  outfit: string;
+  accessory: string;
+}
+
 export interface SaveOnboarding {
   completed: boolean;
   tipsSeen: string[];
@@ -329,6 +338,7 @@ export interface SaveV1 {
   version: 1;
   meta: SaveMeta;
   onboarding: SaveOnboarding;
+  avatar: SaveAvatar;
   settings: SaveSettings;
   economy: SaveEconomy;
   boost: SaveBoost;
