@@ -53,6 +53,20 @@ describe('drawPlayerAvatar', () => {
     expect(braids.fills).not.toEqual(curly.fills);
   });
 
+  it('renders every supported hairstyle and accessory without losing the base character', () => {
+    const styles = ['hair_short', 'hair_curly', 'hair_braids', 'hair_locs', 'hair_bun'] as const;
+    const accessories = ['none', 'accessory_cap', 'accessory_headwrap', 'accessory_glasses', 'accessory_earrings'] as const;
+    const render = (hairstyle: typeof styles[number], accessory: typeof accessories[number]) => {
+      const recording = recordingContext();
+      drawPlayerAvatar(recording.ctx, { ...DEFAULT_AVATAR, hairstyle, accessory }, 0, true);
+      expect(recording.fills.length).toBeGreaterThan(20);
+      return recording.fills;
+    };
+    const silhouettes = styles.map((style) => render(style, 'none'));
+    expect(new Set(silhouettes.map((fills) => JSON.stringify(fills))).size).toBe(styles.length);
+    for (const accessory of accessories) expect(render('hair_short', accessory).length).toBeGreaterThan(20);
+  });
+
   it('adds a hand movement when the player is working after a tap', () => {
     const idle = recordingContext();
     const working = recordingContext();
