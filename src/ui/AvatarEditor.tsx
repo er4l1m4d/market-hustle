@@ -1,4 +1,4 @@
-/** Cosmetic player identity editor. */
+/** Cosmetic player identity editor and live pixel-style preview. */
 import { useState } from 'react';
 import { AVATAR_OPTIONS } from '../../game/avatar';
 import type { SaveAvatar } from '../../game/types';
@@ -25,21 +25,71 @@ const OPTION_LABELS: Record<string, string> = {
   accessory_glasses: 'Glasses', accessory_earrings: 'Earrings',
 };
 
-export function AvatarEditor() {
+const SKIN: Record<string, string> = {
+  skin_01: '#f4c9a1', skin_02: '#dca477', skin_03: '#b8754f',
+  skin_04: '#925536', skin_05: '#683b2b', skin_06: '#45291f',
+};
+const HAIR: Record<string, string> = {
+  hair_black: '#25202a', hair_brown: '#63402c', hair_copper: '#b65332', hair_blonde: '#e6bd62',
+};
+const CLOTHES: Record<string, string> = {
+  outfit_market_apron: '#39745a', outfit_casual: '#4c8eb8',
+  outfit_overalls: '#315a91', outfit_formal: '#28524d',
+};
+
+function PixelShopkeeper({ avatar }: { avatar: SaveAvatar }) {
+  const skin = SKIN[avatar.skinTone] ?? SKIN.skin_03 ?? '#b8754f';
+  const hair = HAIR[avatar.hairColor] ?? HAIR.hair_black ?? '#25202a';
+  const clothes = CLOTHES[avatar.outfit] ?? CLOTHES.outfit_market_apron ?? '#39745a';
+  const curly = avatar.hairstyle === 'hair_curly' || avatar.hairstyle === 'hair_locs';
+  const longHair = avatar.hairstyle === 'hair_braids' || avatar.hairstyle === 'hair_locs';
+  return (
+    <svg viewBox="0 0 64 80" role="img" aria-label="Live preview of your shopkeeper" shapeRendering="crispEdges" className="h-28 w-24 drop-shadow-[0_4px_0_#241a3a]">
+      <rect x="15" y="73" width="13" height="4" fill="#3b2a25" />
+      <rect x="36" y="73" width="13" height="4" fill="#3b2a25" />
+      <rect x="16" y="48" width="32" height="25" fill={clothes} />
+      <rect x="11" y="51" width="8" height="17" fill={skin} />
+      <rect x="45" y="51" width="8" height="17" fill={skin} />
+      <rect x="20" y="28" width="24" height="25" fill={skin} />
+      <rect x="17" y="13" width="30" height="23" fill={hair} />
+      {curly ? <><rect x="13" y="17" width="8" height="13" fill={hair}/><rect x="43" y="17" width="8" height="13" fill={hair}/><rect x="19" y="8" width="8" height="8" fill={hair}/><rect x="31" y="6" width="9" height="9" fill={hair}/></> : null}
+      {longHair ? <><rect x="14" y="24" width="6" height="25" fill={hair}/><rect x="44" y="24" width="6" height="25" fill={hair}/></> : null}
+      {avatar.hairstyle === 'hair_bun' ? <rect x="27" y="2" width="13" height="11" fill={hair}/> : null}
+      <rect x="23" y="33" width="4" height="3" fill="#241a3a"/>
+      <rect x="37" y="33" width="4" height="3" fill="#241a3a"/>
+      <rect x="29" y="42" width="7" height="2" fill="#713e36"/>
+      {avatar.outfit === 'outfit_market_apron' ? <><rect x="24" y="49" width="16" height="20" fill="#d2a66c"/><rect x="27" y="52" width="10" height="13" fill="#39745a"/></> : null}
+      {avatar.outfit === 'outfit_overalls' ? <><rect x="23" y="49" width="5" height="18" fill="#d7b56b"/><rect x="36" y="49" width="5" height="18" fill="#d7b56b"/></> : null}
+      {avatar.outfit === 'outfit_formal' ? <><path d="M29 49h6l-3 8z" fill="#e4c66f"/><rect x="31" y="56" width="2" height="12" fill="#e4c66f"/></> : null}
+      {avatar.accessory === 'accessory_cap' ? <><rect x="17" y="11" width="30" height="5" fill="#c24a12"/><rect x="39" y="15" width="12" height="3" fill="#c24a12"/></> : null}
+      {avatar.accessory === 'accessory_headwrap' ? <><rect x="17" y="11" width="30" height="6" fill="#e5a43a"/><rect x="22" y="8" width="20" height="4" fill="#e5a43a"/></> : null}
+      {avatar.accessory === 'accessory_glasses' ? <><rect x="21" y="32" width="9" height="6" fill="none" stroke="#241a3a" strokeWidth="2"/><rect x="34" y="32" width="9" height="6" fill="none" stroke="#241a3a" strokeWidth="2"/><rect x="30" y="34" width="4" height="2" fill="#241a3a"/></> : null}
+      {avatar.accessory === 'accessory_earrings' ? <><rect x="17" y="39" width="3" height="5" fill="#f4c84d"/><rect x="44" y="39" width="3" height="5" fill="#f4c84d"/></> : null}
+      <rect x="7" y="77" width="50" height="2" fill="#241a3a" opacity=".35"/>
+    </svg>
+  );
+}
+
+export function AvatarEditor({ defaultExpanded = false }: { defaultExpanded?: boolean }) {
   const store = useGameStore();
   const avatar = useGameSelector((s) => s.save.avatar);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   return (
     <section className="card mx-3.5 mb-3 p-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-center gap-3">
+        <div className="flex h-32 w-28 shrink-0 items-center justify-center rounded-xl border-2 border-[#241a3a] bg-[#f3d9a6]">
+          <PixelShopkeeper avatar={avatar} />
+        </div>
+        <div className="min-w-0 flex-1">
           <h3 className="title text-lg">Your shopkeeper</h3>
           <p className="text-xs text-lilac">Make this character yours. Cosmetics are just for looks.</p>
+          {!defaultExpanded ? (
+            <Button tone="gold" className="mt-2 !min-h-10 !px-3 !text-sm" onClick={() => { setExpanded((value) => !value); }}>
+              {expanded ? 'Close' : 'Customize'}
+            </Button>
+          ) : null}
         </div>
-        <Button tone="gold" className="!min-h-10 shrink-0 !px-3 !text-sm" onClick={() => { setExpanded((value) => !value); }}>
-          {expanded ? 'Close' : 'Customize'}
-        </Button>
       </div>
       {expanded ? (
         <div className="mt-3 flex flex-col gap-3">
