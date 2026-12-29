@@ -14,6 +14,7 @@ import { Hud } from '../Hud';
 import { Bar, Button } from '../kit';
 import { TapStage } from '../TapStage';
 import { UpgradeShelf } from '../UpgradeShelf';
+import { RosterStage } from '../RosterStage';
 
 function openStory(store: ReturnType<typeof useGameStore>) {
   store.setTab('more');
@@ -53,6 +54,7 @@ export function Home() {
           className="h-full w-full"
           topInset={hudHeight}
         >
+          <RosterStage />
           <button type="button" onClick={() => { openStory(store); }} className="fab left-2.5" style={{ top: hudHeight + 10 }}>
             <Sprite name="story_first_stall" scale={1} />
             <span>Story</span>
