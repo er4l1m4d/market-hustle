@@ -260,6 +260,21 @@ describe('App', () => {
     handle.store.dispose();
   });
 
+  it('always offers shopkeeper creation even when a new player skips the tutorial', () => {
+    const handle = createTestStore({
+      save: makeSave(NOW, { onboarding: { completed: false } }),
+    });
+    render(<App store={handle.store} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Skip tutorial' }));
+    expect(screen.getByRole('group', { name: 'Skin tone' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Accessory' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start hustling!' }));
+    expect(handle.store.getSnapshot().save.onboarding.completed).toBe(true);
+    handle.store.dispose();
+  });
+
   it('routes document visibilitychange to handleVisibilityChange', () => {
     const handle = createTestStore({ save: makeSave(NOW) });
     const visSpy = vi.spyOn(handle.store, 'handleVisibilityChange');
