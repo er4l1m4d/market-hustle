@@ -18,19 +18,28 @@ export const drawBodyLayer: CharacterLayerRenderer = (s) => {
   const bodyY = floor - 16 + bob;
   const clothes = outfit(s);
   const shade = avatar.outfit === 'outfit_overalls' ? '#203e70' : avatar.outfit === 'outfit_casual' ? '#356a8d' : '#28523d';
-  rect(s, x + 2, floor - 5 + bob, 4, 4, '#49332b');
-  rect(s, x + 9, floor - 5 + bob, 4, 4, '#49332b');
+  const leftLeg = s.phase < 0 ? -1 : s.phase > 0 ? 1 : 0;
+  const rightLeg = -leftLeg;
+  rect(s, x + 2, floor - 5 + bob + leftLeg, 4, 4, '#49332b');
+  rect(s, x + 9, floor - 5 + bob + rightLeg, 4, 4, '#49332b');
+  rect(s, x + 2, floor - 5 + bob + leftLeg, 2, 1, '#76503a');
+  rect(s, x + 9, floor - 5 + bob + rightLeg, 2, 1, '#76503a');
   rect(s, x + 1, floor - 1, 5, 1, CHARACTER_PALETTE.ink);
   rect(s, x + 8, floor - 1, 6, 1, CHARACTER_PALETTE.ink);
   rect(s, x + 3, bodyY, 9, 11, CHARACTER_PALETTE.ink);
   rect(s, x + 4, bodyY, 7, 10, clothes);
+  rect(s, x + 4, bodyY, 1, 7, '#ffffff22');
   rect(s, x + 4, bodyY + 8, 7, 2, shade);
+  rect(s, x + 10, bodyY + 2, 1, 5, '#00000018');
   rect(s, x + 2, bodyY + 1, 2, 7, clothes);
   rect(s, x + 11, bodyY + 1, 2, 7, clothes);
   rect(s, x + 1, bodyY + 6, 2, 3, skin(s));
-  if (action === 'work' && frame === 1) {
-    rect(s, x + 12, bodyY + 1, 3, 2, skin(s));
-    rect(s, x + 14, bodyY - 1, 2, 3, skin(s));
+  if (action === 'work' && (frame === 1 || frame === 3)) {
+    const reach = frame === 1 ? 1 : -1;
+    rect(s, x + 12, bodyY + 1 + reach, 3, 2, skin(s));
+    rect(s, x + 14, bodyY - 1 + reach, 2, 3, skin(s));
+  } else if (action === 'walk') {
+    rect(s, x + 12, bodyY + 5 + s.phase, 2, 3, skin(s));
   } else rect(s, x + 12, bodyY + 6, 2, 3, skin(s));
 
   if (avatar.outfit === 'outfit_market_apron') {
@@ -56,7 +65,8 @@ export const drawHeadLayer: CharacterLayerRenderer = (s) => {
   rect(s, x + 11, headY + 2, 2, 6, skin(s));
   rect(s, x + 4, headY, 8, 10, CHARACTER_PALETTE.ink);
   rect(s, x + 5, headY, 6, 9, skin(s));
-  rect(s, x + 5, headY + 1, 2, 2, '#ffffff22');
+  rect(s, x + 5, headY + 1, 2, 2, '#ffffff30');
+  rect(s, x + 10, headY + 2, 1, 4, '#00000018');
   rect(s, x + 5, headY + 4, 1, 1, CHARACTER_PALETTE.ink);
   rect(s, x + 10, headY + 4, 1, 1, CHARACTER_PALETTE.ink);
   rect(s, x + 7, headY + 7, 2, 1, '#713e36');
@@ -68,6 +78,7 @@ export const drawHairLayer: CharacterLayerRenderer = (s) => {
   const c = hair(s);
   rect(s, x + 3, y - 2, 10, 4, CHARACTER_PALETTE.ink);
   rect(s, x + 4, y - 2, 8, 3, c);
+  rect(s, x + 5, y - 2, 3, 1, '#ffffff24');
   switch (avatar.hairstyle) {
     case 'hair_short':
       rect(s, x + 4, y - 3, 8, 2, c); rect(s, x + 3, y, 2, 2, c); break;
