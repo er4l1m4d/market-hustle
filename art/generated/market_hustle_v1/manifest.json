@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 1,
+  "title": "Market Hustle Generated Art Pack v1",
+  "artDirection": {
+    "world": "hybrid pixel art: detailed environments, clean readable characters",
+    "ui": "original warm timber, parchment, teal and gold",
+    "palette": {
+      "night": "#3a2216",
+      "panel": "#6b3d24",
+      "cream": "#fff3da",
+      "paper": "#ecdcb8",
+      "gold": "#ffd45a",
+      "leaf": "#a5ee86",
+      "teal": "#8fc4c4",
+      "ember": "#f57a35",
+      "ink": "#2b1c26"
+    }
+  },
+  "source": {
+    "type": "host_image_generation",
+    "file": "concept icon sheet",
+    "note": "25 icons cropped from a generated concept image, background flood-filled, centered in 32x32 cells and packed into a 5x5 transparent atlas. Inspect before shipping."
+  },
+  "atlas": "generated_v1.json",
+  "assets": [
+    {
+      "id": "gen_coin",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_rp_badge",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_wallet",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_player_portrait",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 96,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_shopfront",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_checklist",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 0,
+        "y": 32,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_trophy",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 32,
+        "y": 32,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_achievement_badge",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 64,
+        "y": 32,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_energy",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 96,
+        "y": 32,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_boost_x2",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 128,
+        "y": 32,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_watch_ad",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 0,
+        "y": 64,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_sleep",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 32,
+        "y": 64,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_regular_customer",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 64,
+        "y": 64,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_chest_closed",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 96,
+        "y": 64,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_chest_open",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 128,
+        "y": 64,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_settings",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 0,
+        "y": 96,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_close",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 32,
+        "y": 96,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_back",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 64,
+        "y": 96,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_home",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 96,
+        "y": 96,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_upgrade",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 128,
+        "y": 96,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_level_up",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_warning",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 32,
+        "y": 128,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_success",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 64,
+        "y": 128,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_locked",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 96,
+        "y": 128,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    },
+    {
+      "id": "gen_delivery_van",
+      "category": "ui_icon_or_item",
+      "file": "generated_v1.png",
+      "frame": {
+        "x": 128,
+        "y": 128,
+        "width": 32,
+        "height": 32,
+        "count": 1,
+        "fps": 0,
+        "loop": false
+      },
+      "anchor": {
+        "x": 16,
+        "y": 28
+      },
+      "reviewStatus": "needs_visual_qa"
+    }
+  ]
+}

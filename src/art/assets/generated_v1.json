@@ -1,0 +1,234 @@
+{
+  "image": "generated_v1.png",
+  "size": [
+    160,
+    160
+  ],
+  "sprites": [
+    {
+      "name": "gen_coin",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_rp_badge",
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_wallet",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_player_portrait",
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_shopfront",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_checklist",
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_trophy",
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_achievement_badge",
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_energy",
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_boost_x2",
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_watch_ad",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_sleep",
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_regular_customer",
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_chest_closed",
+      "x": 96,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_chest_open",
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_settings",
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_close",
+      "x": 32,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_back",
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_home",
+      "x": 96,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_upgrade",
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_level_up",
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_warning",
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_success",
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_locked",
+      "x": 96,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    },
+    {
+      "name": "gen_delivery_van",
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": 1,
+      "fps": 0
+    }
+  ]
+}
