@@ -85,13 +85,11 @@ body {
     text-shadow: 0 2px 0 #0006;
   }
 
-  /* Refined original market palette: warmer paper, clearer edge contrast. */
   .card {
-    background-image: linear-gradient(180deg, #805033 0%, var(--color-panel) 100%);
     background: var(--color-panel);
     border: 3px solid var(--color-ink);
-    border-radius: 12px;
-    box-shadow: inset 0 2px 0 #ffffff20, inset 0 -3px 0 #3e2418, 0 4px 0 #00000040;
+    border-radius: 14px;
+    box-shadow: inset 0 3px 0 #8a5231, 0 4px 0 #00000040;
   }
   .card-ready {
     box-shadow: inset 0 0 0 3px var(--color-gold), 0 4px 0 #00000040;
@@ -145,8 +143,8 @@ body {
     min-height: 44px;
     padding: 6px 16px;
     border: 2px solid var(--color-ink);
-    border-radius: 10px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--face) 88%, white), var(--face) 72%);
+    border-radius: 12px;
+    background: var(--face);
     color: var(--ink);
     font-family: var(--font-display);
     font-size: 15px;
@@ -519,33 +517,5 @@ body {
 @media (max-height: 680px) {
   .hide-short {
     display: none !important;
-  }
-}
-
-
-/* Small visual polish pass: retain the original timber, parchment and market colours. */
-@layer components {
-  .card {
-    border-radius: 12px;
-    box-shadow: inset 0 2px 0 #ffffff24, inset 0 -3px 0 #3f2619, 0 5px 0 #00000038;
-  }
-  .card-ready {
-    box-shadow: inset 0 0 0 2px var(--color-gold), inset 0 2px 0 #ffffff24, 0 5px 0 #00000038;
-  }
-  .btn {
-    border-radius: 10px;
-    transition: transform 70ms ease-out, filter 70ms ease-out, box-shadow 70ms ease-out;
-  }
-  .btn:active:not(:disabled) { filter: brightness(1.06); }
-  .sheet {
-    border-top-left-radius: 24px;
-    border-top-right-radius: 24px;
-  }
-  .fab, .icon-btn, .round-btn {
-    transition: transform 70ms ease-out, filter 70ms ease-out;
-  }
-  .fab:active:not(:disabled), .icon-btn:active:not(:disabled), .round-btn:active:not(:disabled) {
-    transform: translateY(2px) scale(0.97);
-    filter: brightness(1.06);
   }
 }
