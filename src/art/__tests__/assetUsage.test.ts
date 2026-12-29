@@ -17,8 +17,14 @@ const commonNames = readSpriteNames('common');
 const cityNames = Object.fromEntries(
   CITY_ATLAS_KEYS.map((key) => [key, readSpriteNames(key)]),
 ) as Record<(typeof CITY_ATLAS_KEYS)[number], string[]>;
+const generatedNames = (
+  JSON.parse(
+    readFileSync(resolve(process.cwd(), 'src/art/assets/generated_v1.json'), 'utf8'),
+  ) as AtlasJson
+).sprites.map((sprite) => sprite.name);
 const allEntries = [...commonNames, ...Object.values(cityNames).flat()];
-const union = new Set(allEntries);
+const baseUnion = new Set(allEntries);
+const union = new Set([...allEntries, ...generatedNames]);
 const sortedUnion = [...union].sort();
 
 const BACKGROUND_LAYERS = ['bg_sky', 'bg_skyline', 'bg_midground', 'bg_ground'] as const;
@@ -43,7 +49,7 @@ describe('art pack inventory', () => {
     for (const name of allEntries) appearances.set(name, (appearances.get(name) ?? 0) + 1);
     const shared = [...appearances.entries()].filter(([, count]) => count > 1).map(([name]) => name);
     expect(
-      union.size,
+      baseUnion.size,
       `Expected 305 unique sprite names (345 entries minus shared bg_*/hq_tower_*); found ${String(union.size)}`,
     ).toBe(305);
     expect(shared.sort()).toEqual([
