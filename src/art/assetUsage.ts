@@ -28,6 +28,34 @@ function map(surface: string, how: string): AssetMapping {
   return { surface, how };
 }
 
+const GENERATED_UI: Record<string, readonly AssetMapping[]> = {
+  coin: [map('Generated icon atlas', '32x32 generated currency icon; v1 review required')],
+  rp_badge: [map('Generated icon atlas', '32x32 generated reward-point badge; v1 review required')],
+  wallet: [map('Generated icon atlas', '32x32 generated wallet icon; v1 review required')],
+  player_portrait: [map('Generated icon atlas', '32x32 generated player portrait; v1 review required')],
+  shopfront: [map('Generated icon atlas', '32x32 generated shopfront icon; v1 review required')],
+  checklist: [map('Generated icon atlas', '32x32 generated checklist icon; v1 review required')],
+  trophy: [map('Generated icon atlas', '32x32 generated trophy icon; v1 review required')],
+  achievement_badge: [map('Generated icon atlas', '32x32 generated achievement badge; v1 review required')],
+  energy: [map('Generated icon atlas', '32x32 generated energy icon; v1 review required')],
+  boost_x2: [map('Generated icon atlas', '32x32 generated boost icon; v1 review required')],
+  watch_ad: [map('Generated icon atlas', '32x32 generated watch-ad icon; v1 review required')],
+  sleep: [map('Generated icon atlas', '32x32 generated sleep icon; v1 review required')],
+  regular_customer: [map('Generated icon atlas', '32x32 generated regular-customer icon; v1 review required')],
+  chest_closed: [map('Generated icon atlas', '32x32 generated closed chest; v1 review required')],
+  chest_open: [map('Generated icon atlas', '32x32 generated open chest; v1 review required')],
+  settings: [map('Generated icon atlas', '32x32 generated settings icon; v1 review required')],
+  close: [map('Generated icon atlas', '32x32 generated close icon; v1 review required')],
+  back: [map('Generated icon atlas', '32x32 generated back icon; v1 review required')],
+  home: [map('Generated icon atlas', '32x32 generated home icon; v1 review required')],
+  upgrade: [map('Generated icon atlas', '32x32 generated upgrade icon; v1 review required')],
+  level_up: [map('Generated icon atlas', '32x32 generated level-up icon; v1 review required')],
+  warning: [map('Generated icon atlas', '32x32 generated warning icon; v1 review required')],
+  success: [map('Generated icon atlas', '32x32 generated success icon; v1 review required')],
+  locked: [map('Generated icon atlas', '32x32 generated locked icon; v1 review required')],
+  delivery_van: [map('Generated icon atlas', '32x32 generated delivery van; v1 review required')],
+};
+
 const COMMON_UI: Record<string, readonly AssetMapping[]> = {
   panel_9slice: [map('SpritePanel', '9-slice card/panel background behind content on every screen')],
   modal_9slice: [
@@ -360,6 +388,7 @@ const FONT_MAPPINGS: Record<string, readonly AssetMapping[]> = Object.fromEntrie
 
 export const ASSET_USAGE: Readonly<Record<string, readonly AssetMapping[]>> = {
   ...COMMON_UI,
+  ...GENERATED_UI,
   ...ITEM_MAPPINGS,
   ...CITY_BACKGROUNDS,
   ...BUSINESS_MAPPINGS,
