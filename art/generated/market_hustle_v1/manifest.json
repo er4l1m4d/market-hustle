@@ -24,7 +24,7 @@
   "atlas": "generated_v1.json",
   "assets": [
     {
-      "id": "coin",
+      "id": "gen_coin",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -43,7 +43,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "rp_badge",
+      "id": "gen_rp_badge",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -62,7 +62,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "wallet",
+      "id": "gen_wallet",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -81,7 +81,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "player_portrait",
+      "id": "gen_player_portrait",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -100,7 +100,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "shopfront",
+      "id": "gen_shopfront",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -119,7 +119,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "checklist",
+      "id": "gen_checklist",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -138,7 +138,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "trophy",
+      "id": "gen_trophy",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -157,7 +157,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "achievement_badge",
+      "id": "gen_achievement_badge",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -176,7 +176,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "energy",
+      "id": "gen_energy",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -195,7 +195,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "boost_x2",
+      "id": "gen_boost_x2",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -214,7 +214,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "watch_ad",
+      "id": "gen_watch_ad",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -233,7 +233,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "sleep",
+      "id": "gen_sleep",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -252,7 +252,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "regular_customer",
+      "id": "gen_regular_customer",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -271,7 +271,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "chest_closed",
+      "id": "gen_chest_closed",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -290,7 +290,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "chest_open",
+      "id": "gen_chest_open",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -309,7 +309,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "settings",
+      "id": "gen_settings",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -328,7 +328,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "close",
+      "id": "gen_close",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -347,7 +347,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "back",
+      "id": "gen_back",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -366,7 +366,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "home",
+      "id": "gen_home",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -385,7 +385,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "upgrade",
+      "id": "gen_upgrade",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -404,7 +404,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "level_up",
+      "id": "gen_level_up",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -423,7 +423,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "warning",
+      "id": "gen_warning",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -442,7 +442,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "success",
+      "id": "gen_success",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -461,7 +461,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "locked",
+      "id": "gen_locked",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
@@ -480,7 +480,7 @@
       "reviewStatus": "needs_visual_qa"
     },
     {
-      "id": "delivery_van",
+      "id": "gen_delivery_van",
       "category": "ui_icon_or_item",
       "file": "generated_v1.png",
       "frame": {
