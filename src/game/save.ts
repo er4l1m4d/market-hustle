@@ -532,6 +532,7 @@ export function normalizeSave(raw: unknown, now: number): SaveV1 | null {
     version: SAVE_VERSION,
     meta,
     onboarding,
+    avatar,
     settings,
     economy,
     boost,
