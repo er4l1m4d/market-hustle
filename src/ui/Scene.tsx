@@ -8,9 +8,8 @@ import { drawCityBackground, drawCityDynamic, heroTierFromLevels, STAGE_HEIGHT, 
 import { advanceCustomerSim, createCustomerSim } from '../art/customerSim';
 import { drawDust, drawHarbourLife, drawStreet, STREET_FLOOR_Y, STREET_SLOTS_X } from '../art/street';
 import { drawPlayerAvatar } from '../art/playerAvatar';
-import { useGameSelector } from '../store/useGame';
+import { useGameEvents, useGameSelector } from '../store/useGame';
 import { CITY_DEFS } from '../game/config';
-import { useGameEvents } from '../store/useGame';
 
 const FLASH_MS = 350;
 const DUST_MS = 500;
