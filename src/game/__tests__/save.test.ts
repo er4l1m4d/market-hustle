@@ -130,6 +130,7 @@ describe('story and season slices', () => {
     const legacy: Record<string, unknown> = { ...fresh };
     delete legacy.story;
     delete legacy.season;
+    delete legacy.avatar;
     return {
       claimedTemplateId,
       legacy: {
