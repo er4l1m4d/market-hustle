@@ -1,18 +1,12 @@
 /**
  * Modular player character renderer.
- *
- * The scene owns timing and placement; this module composes independent
- * cosmetic layers in a stable back-to-front order. Future sprite-sheet layers
- * can replace individual renderers without changing save data or the scene.
+ * Composition, cosmetic selection and animation timing stay independent.
  */
 import type { SaveAvatar } from '../game/types';
 import type { StageContext } from './cityStage';
+import { getCharacterAnimationFrame } from './characters/animation';
 import {
-  drawAccessoryLayer,
-  drawBodyLayer,
-  drawHairLayer,
-  drawHeadLayer,
-  drawShadowLayer,
+  drawAccessoryLayer, drawBodyLayer, drawHairLayer, drawHeadLayer, drawShadowLayer,
 } from './characters/layers';
 import { CHARACTER_LAYER_ORDER, type CharacterAction, type CharacterDrawState, type CharacterLayerRenderer, type CharacterLayerId } from './characters/types';
 
@@ -26,10 +20,7 @@ export const PLAYER_CHARACTER_LAYER_RENDERERS: Readonly<Record<CharacterLayerId,
   accessory: drawAccessoryLayer,
 };
 
-/**
- * Draw a compact shopkeeper anchored by the feet at the street.
- * Reduced motion disables idle bob and work-frame changes deterministically.
- */
+/** Draws a shopkeeper with a shared foot anchor and deterministic reduced-motion pose. */
 export function drawPlayerAvatar(
   ctx: StageContext,
   avatar: SaveAvatar,
@@ -39,8 +30,13 @@ export function drawPlayerAvatar(
 ): void {
   const x = 37;
   const floor = 282;
-  const bob = !reduceMotion && action === 'idle' ? Math.floor(elapsedMs / 520) % 2 : 0;
-  const frame = !reduceMotion && action === 'work' ? Math.floor(elapsedMs / 90) % 2 : 0;
-  const state: CharacterDrawState = { ctx, avatar, x, floor, bob, action, frame };
+  const animation = getCharacterAnimationFrame(action, elapsedMs, reduceMotion);
+  const state: CharacterDrawState = {
+    ctx, avatar, x, floor,
+    bob: animation.bob,
+    action,
+    frame: reduceMotion ? 0 : Math.floor(Math.max(0, elapsedMs) / (action === 'walk' ? 150 : 190)) % 4,
+    phase: animation.legOffset,
+  };
   for (const layerId of CHARACTER_LAYER_ORDER) PLAYER_CHARACTER_LAYER_RENDERERS[layerId](state);
 }
