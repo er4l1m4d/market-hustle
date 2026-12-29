@@ -121,7 +121,7 @@ Do not merge a batch with unreviewed animation frames or failed QA. Run `npm run
 
 ## 7. Suggested implementation sequence
 
-1. Approve the visual direction and UI token palette using the supplied concept boards.
+1. Approve the hybrid world-art direction and original warm UI palette using the supplied concept boards.
 2. Generate and review the UI kit; integrate the palette and UI primitives in isolation.
 3. Generate the player/customer/staff masters and their first animation loops.
 4. Refresh the six city/business art sets without changing atlas IDs or game logic.
