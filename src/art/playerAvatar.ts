@@ -35,7 +35,7 @@ export function drawPlayerAvatar(
     ctx, avatar, x, floor,
     bob: animation.bob,
     action,
-    frame: reduceMotion ? 0 : Math.floor(Math.max(0, elapsedMs) / (action === 'walk' ? 150 : 190)) % 4,
+    frame: reduceMotion ? 0 : Math.floor(Math.max(0, elapsedMs) / (action === 'walk' ? 150 : 90)) % 4,
     phase: animation.legOffset,
   };
   for (const layerId of CHARACTER_LAYER_ORDER) PLAYER_CHARACTER_LAYER_RENDERERS[layerId](state);
