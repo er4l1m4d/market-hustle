@@ -41,6 +41,7 @@ export function drawPlayerAvatar(
   const skin = SKIN[avatar.skinTone] ?? SKIN.skin_03 ?? '#b8754f';
   const hair = HAIR[avatar.hairColor] ?? HAIR.hair_black ?? '#25202a';
   const outfit = OUTFIT[avatar.outfit] ?? OUTFIT.outfit_market_apron ?? '#39745a';
+  const outfitShade = avatar.outfit === 'outfit_overalls' ? '#203e70' : avatar.outfit === 'outfit_casual' ? '#356a8d' : '#28523d';
   const headY = floor - 27 + bob;
   const bodyY = floor - 16 + bob;
 
@@ -52,7 +53,9 @@ export function drawPlayerAvatar(
   rect(ctx, x + 8, floor - 1, 6, 1, INK);
 
   // Torso silhouette and sleeves.
-  rect(ctx, x + 3, bodyY, 9, 11, outfit);
+  rect(ctx, x + 3, bodyY, 9, 11, INK);
+  rect(ctx, x + 4, bodyY, 7, 10, outfit);
+  rect(ctx, x + 4, bodyY + 8, 7, 2, outfitShade);
   rect(ctx, x + 2, bodyY + 1, 2, 7, outfit);
   rect(ctx, x + 11, bodyY + 1, 2, 7, outfit);
   rect(ctx, x + 1, bodyY + 6, 2, 3, skin);
@@ -84,13 +87,16 @@ export function drawPlayerAvatar(
   rect(ctx, x + 6, floor - 18 + bob, 3, 3, skin);
   rect(ctx, x + 3, headY + 2, 2, 6, skin);
   rect(ctx, x + 11, headY + 2, 2, 6, skin);
-  rect(ctx, x + 4, headY, 8, 10, skin);
+  rect(ctx, x + 4, headY, 8, 10, INK);
+  rect(ctx, x + 5, headY, 6, 9, skin);
+  rect(ctx, x + 5, headY + 1, 2, 2, '#ffffff22');
   rect(ctx, x + 5, headY + 4, 1, 1, INK);
   rect(ctx, x + 10, headY + 4, 1, 1, INK);
   rect(ctx, x + 7, headY + 7, 2, 1, '#713e36');
 
   // Base hair cap, then distinct silhouettes for each style.
-  rect(ctx, x + 3, headY - 2, 10, 4, hair);
+  rect(ctx, x + 3, headY - 2, 10, 4, INK);
+  rect(ctx, x + 4, headY - 2, 8, 3, hair);
   if (avatar.hairstyle === 'hair_short') {
     rect(ctx, x + 4, headY - 3, 8, 2, hair);
     rect(ctx, x + 3, headY, 2, 2, hair);
@@ -107,6 +113,8 @@ export function drawPlayerAvatar(
     rect(ctx, x + 12, headY + 1, 2, 8, hair);
     rect(ctx, x + 1, headY + 7, 2, 2, '#d7b56b');
     rect(ctx, x + 13, headY + 7, 2, 2, '#d7b56b');
+    rect(ctx, x + 2, headY + 3, 1, 3, '#ffffff33');
+    rect(ctx, x + 13, headY + 3, 1, 3, '#ffffff33');
   } else if (avatar.hairstyle === 'hair_locs') {
     rect(ctx, x + 3, headY - 4, 3, 3, hair);
     rect(ctx, x + 7, headY - 5, 3, 4, hair);
@@ -116,6 +124,7 @@ export function drawPlayerAvatar(
   } else if (avatar.hairstyle === 'hair_bun') {
     rect(ctx, x + 5, headY - 4, 6, 3, hair);
     rect(ctx, x + 7, headY - 7, 4, 4, hair);
+    rect(ctx, x + 8, headY - 6, 1, 1, '#ffffff33');
     rect(ctx, x + 3, headY + 1, 2, 3, hair);
   }
 
