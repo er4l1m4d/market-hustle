@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { makeSave, createTestStore, renderWithStore } from '../test/fixtures';
+import { makeSave, createTestStore, renderWithStore } from '../../test/fixtures';
 import { RosterStage } from '../RosterStage';
 
 const NOW = new Date(2026, 0, 15, 12, 0, 0).getTime();
