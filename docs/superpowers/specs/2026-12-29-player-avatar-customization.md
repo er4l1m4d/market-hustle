@@ -73,3 +73,12 @@ The branch currently includes:
 The modular renderer is a structural foundation, not the final production sprite set. The next art pass should replace the hand-drawn primitive layers with aligned transparent sprite assets while preserving the stable cosmetic IDs, shared foot pivot and layer contract. The creator preview is still a separate SVG implementation and should be unified with the in-world renderer in a follow-up.
 
 Automated verification has not yet been run in this environment. Run `npm run verify` and `npm run test:e2e` before merging.
+
+### Character animation and art pass
+
+- Added a dedicated animation definition module with pixel-grid idle, work and walk loops.
+- Extended the shared character draw state with animation phase and action support.
+- Added alternating leg poses for walking, two reach poses for work, and subtle highlight/shadow passes for more dimensional clothing, hair and face rendering.
+- Reduced-motion mode selects a deterministic first frame for every action.
+- Added focused animation-loop and reduced-motion tests.
+- The current art remains code-drawn pixel artwork rather than final authored sprite-sheet PNGs. The layer registry and shared anchor are designed so sprite-sheet renderers can replace these procedural layers without changing cosmetic save data.
