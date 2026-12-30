@@ -387,7 +387,6 @@ describe('drawCityStage', () => {
     expect(drawnNames(paying)).toContain('coin');
   });
 
-
   it('adds a one-pixel service bob and a short payment-bubble pop', () => {
     const serving = recordingContext();
     drawCityStage(serving.ctx, stageInput({ sim: simAt(1700) }));
