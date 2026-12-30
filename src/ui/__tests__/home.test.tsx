@@ -30,6 +30,14 @@ describe('City screen', () => {
     expect(document.querySelector('.float-up')).toBeNull();
   });
 
+
+  it('stops looping business sprites when reduced motion is enabled', () => {
+    setup({ settings: { reduceMotion: true }, economy: { coins: 500 } });
+    const buy = screen.getByRole('button', { name: /^Buy Street Stand for/ });
+    const sprite = buy.querySelector('.atlas-brightport');
+    expect(sprite?.getAttribute('style') ?? '').not.toContain('animation:');
+  });
+
   it('shows the coin count with its accessible label', () => {
     setup({ economy: { coins: 250 } });
     expect(screen.getByRole('img', { name: /coins/ })).toBeInTheDocument();
