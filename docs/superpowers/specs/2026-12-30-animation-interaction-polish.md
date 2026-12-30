@@ -12,8 +12,8 @@ Make the existing city feel more alive through small, readable interaction beats
 - Customer service phases now have a restrained one-pixel vertical bob.
 - The payment bubble briefly pops upward when the customer enters the pay phase.
 - Both effects are deterministic from the existing simulation clock and are fully static under reduced motion.
-- Tap feedback no longer creates floating animated coin labels when reduced motion is enabled.
-- Upgrade-shelf business sprites stop their looping animation when reduced motion is enabled.
+- Tap feedback no longer creates floating animated coin labels when either the in-game reduced-motion setting or the operating-system preference is enabled.
+- Upgrade-shelf business sprites stop their looping animation under the same combined preference.
 
 ## Compatibility and non-goals
 
@@ -26,7 +26,7 @@ Make the existing city feel more alive through small, readable interaction beats
 
 - Customer simulation tests for the service bob, payment pop, and reduced-motion static offsets.
 - City renderer tests for the actual sprite/bubble drawing offsets.
-- City screen tests covering both sides of the preference: tap feedback is suppressed and upgrade-shelf sprite loops stop with reduced motion enabled; normal tap feedback and sprite loops remain active by default.
+- City screen tests covering both sides of the preference: tap feedback is suppressed under in-game and operating-system reduced-motion settings; normal tap feedback and upgrade-shelf sprite loops remain active by default.
 
 ## Verification still required
 
