@@ -28,6 +28,10 @@ export interface CustomerView {
   y: number;
   visible: boolean;
   bubble: 'item' | 'coin' | null;
+  /** One-pixel service bob; always zero when reduced motion is enabled. */
+  bobOffset: number;
+  /** Brief upward pop when a payment bubble first appears. */
+  bubbleOffset: number;
 }
 
 export interface CustomerSim {
@@ -112,6 +116,9 @@ export function customerViews(sim: CustomerSim): CustomerView[] {
     const look = business.looks[slot % Math.max(1, business.looks.length)] ?? business.looks[0] ?? 'a';
     const slotX = slots[slot] ?? slots[0] ?? 0;
     const x = sim.reduceMotion ? slotX : walkingX(sim.meta, slotX, derived.phase, local);
+    const serving = derived.phase === 'order' || derived.phase === 'receive' || derived.phase === 'pay';
+    const bobOffset = !sim.reduceMotion && serving && Math.floor(local / 5) % 2 === 1 ? -1 : 0;
+    const bubbleOffset = !sim.reduceMotion && derived.phase === 'pay' && derived.frame < 2 ? -2 : 0;
 
     views.push({
       slot,
@@ -124,6 +131,8 @@ export function customerViews(sim: CustomerSim): CustomerView[] {
       y: sim.meta.floor_y,
       visible,
       bubble: bubbleFor(derived.phase),
+      bobOffset,
+      bubbleOffset,
     });
   }
 
