@@ -23,7 +23,6 @@ describe('City screen', () => {
     expect(snap.save.economy.counters.taps).toBe(1);
   });
 
-
   it('keeps tap feedback still when reduced motion is enabled', async () => {
     const user = userEvent.setup();
     setup({ settings: { reduceMotion: true } });
