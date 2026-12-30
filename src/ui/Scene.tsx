@@ -32,6 +32,7 @@ export function Scene({
   topInset?: number | undefined;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const redrawRef = useRef<((now: number) => void) | null>(null);
   const live = useRef({ levels, reduceMotion, boughtAt: 0, boughtTier: -1, tappedAt: 0, elapsedMs: 0 });
 
   useGameEvents((event) => {
@@ -43,6 +44,7 @@ export function Scene({
     const bought = levels.findIndex((level, tier) => level > (before[tier] ?? 0));
     const flash = bought >= 0 ? { boughtTier: bought, boughtAt: performance.now() } : {};
     live.current = { ...live.current, ...flash, levels, reduceMotion };
+    if (reduceMotion) redrawRef.current?.(performance.now());
   }, [levels, reduceMotion]);
 
   useEffect(() => {
@@ -139,6 +141,8 @@ export function Scene({
       schedule();
     };
 
+    redrawRef.current = draw;
+
     const onVisibilityChange = () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
@@ -168,11 +172,12 @@ export function Scene({
 
     return () => {
       stopped = true;
+      if (redrawRef.current === draw) redrawRef.current = null;
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [cityIndex, levels, reduceMotion, topInset]);
+  }, [cityIndex, reduceMotion, topInset]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className="pixel absolute inset-0 h-full w-full" />;
 }
