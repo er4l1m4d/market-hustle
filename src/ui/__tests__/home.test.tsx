@@ -38,6 +38,21 @@ describe('City screen', () => {
     expect(sprite?.getAttribute('style') ?? '').not.toContain('animation:');
   });
 
+
+  it('keeps tap feedback animated when reduced motion is disabled', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
+    expect(document.querySelector('.float-up')).toBeInTheDocument();
+  });
+
+  it('keeps upgrade-shelf sprite animation enabled by default', () => {
+    setup({ economy: { coins: 500 } });
+    const buy = screen.getByRole('button', { name: /^Buy Street Stand for/ });
+    const sprite = buy.querySelector('.atlas-brightport');
+    expect(sprite?.getAttribute('style') ?? '').toContain('animation:');
+  });
+
   it('shows the coin count with its accessible label', () => {
     setup({ economy: { coins: 250 } });
     expect(screen.getByRole('img', { name: /coins/ })).toBeInTheDocument();
