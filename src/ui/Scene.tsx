@@ -50,6 +50,7 @@ export function Scene({
     let frame = 0;
     let stopped = false;
     let assetsReady = false;
+    let assets: { common: Atlas; city: Atlas; meta: CustomersMeta } | null = null;
     let last = performance.now();
 
     const schedule = () => {
@@ -67,6 +68,8 @@ export function Scene({
         return;
       }
 
+      const loaded = assets;
+      if (!loaded) return;
       const state = live.current;
       if (!state.reduceMotion) state.elapsedMs += Math.min(100, Math.max(0, now - last));
       last = now;
@@ -91,7 +94,7 @@ export function Scene({
 
       const hero = heroTierFromLevels([...state.levels]);
       const base = createCustomerSim(
-        { ...meta, floor_y: STREET_FLOOR_Y, slots_x: STREET_SLOTS_X },
+        { ...loaded.meta, floor_y: STREET_FLOOR_Y, slots_x: STREET_SLOTS_X },
         {
           businessId: def.businessIds[hero.tier] ?? 'street_stand',
           heroLevel: hero.level,
@@ -100,8 +103,8 @@ export function Scene({
       );
       const { sim } = advanceCustomerSim(base, elapsed);
       const input = {
-        common,
-        city,
+        common: loaded.common,
+        city: loaded.city,
         cityIndex,
         heroTier: hero.tier,
         heroOwned: true,
@@ -151,17 +154,12 @@ export function Scene({
     Promise.all([loadAtlas('common'), loadAtlas(def.atlasKey), loadCustomersMeta()])
       .then(([loadedCommon, loadedCity, meta]: [Atlas, Atlas, CustomersMeta]) => {
         if (stopped) return;
-        common = loadedCommon;
-        city = loadedCity;
-        customerMeta = meta;
+        assets = { common: loadedCommon, city: loadedCity, meta };
         assetsReady = true;
         draw(performance.now());
       })
       .catch(() => undefined);
 
-    let common: Atlas;
-    let city: Atlas;
-    let customerMeta: CustomersMeta;
     return () => {
       stopped = true;
       document.removeEventListener('visibilitychange', onVisibilityChange);
