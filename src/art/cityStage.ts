@@ -368,12 +368,13 @@ function drawCustomer(ctx: StageContext, common: Atlas, view: CustomerView, sim:
   const spriteName = sim.reduceMotion && walking ? standName : customerSpriteName(view);
   const frame = sim.reduceMotion && walking ? 0 : view.frame;
 
-  drawSprite(ctx, common, spriteName, view.x, view.y, { frame });
+  drawSprite(ctx, common, spriteName, view.x, view.y + view.bobOffset, { frame });
 
   if (!view.bubble) return;
-  drawSprite(ctx, common, 'cust_bubble', view.x - 1, view.y - 26);
+  const bubbleY = view.y - 26 + view.bubbleOffset;
+  drawSprite(ctx, common, 'cust_bubble', view.x - 1, bubbleY);
   const icon = view.bubble === 'coin' ? 'coin' : `item_${view.item}`;
-  drawSprite(ctx, common, icon, view.x - 1 + 3, view.y - 26 + 3);
+  drawSprite(ctx, common, icon, view.x - 1 + 3, bubbleY + 3);
 }
 
 function drawParticle(ctx: StageContext, common: Atlas, particle: StageParticle): void {
