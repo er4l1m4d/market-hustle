@@ -1,0 +1,44 @@
+name: Animation Polish Verification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/art/**"
+      - "src/ui/**"
+      - "src/game/**"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - ".github/workflows/animation-polish.yml"
+  push:
+    branches: [feat/animation-interaction-polish]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: animation-polish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run typecheck, lint, unit tests and production build
+        run: npm run verify
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: npm run test:e2e
