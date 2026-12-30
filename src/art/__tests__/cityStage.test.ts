@@ -391,7 +391,7 @@ describe('drawCityStage', () => {
   it('adds a one-pixel service bob and a short payment-bubble pop', () => {
     const serving = recordingContext();
     drawCityStage(serving.ctx, stageInput({ sim: simAt(1700) }));
-    const servingCustomer = serving.draws.find((call) => call.sx === 724);
+    const servingCustomer = serving.draws.find((call) => call.sx === 740);
     expect(servingCustomer?.dy).toBe(200);
 
     const paying = recordingContext();
