@@ -12,9 +12,6 @@ Make the existing city feel more alive through small, readable interaction beats
 - Customer service phases now have a restrained one-pixel vertical bob.
 - The payment bubble briefly pops upward when the customer enters the pay phase.
 - Both effects are deterministic from the existing simulation clock and are fully static under reduced motion.
-- The city canvas pauses its animation frame loop while the document is hidden. Returning to the tab redraws immediately without advancing the simulation by the hidden duration.
-- With reduced motion enabled, the city draws once on load or state/layout changes instead of running a continuous animation loop.
-- Window resizing still redraws the canvas in reduced-motion mode.
 - Tap feedback no longer creates floating animated coin labels when reduced motion is enabled.
 - Upgrade-shelf business sprites stop their looping animation when reduced motion is enabled.
 
@@ -35,8 +32,6 @@ Make the existing city feel more alive through small, readable interaction beats
 
 Run `npm run verify` and `npm run test:e2e`, then inspect the city at native scale and confirm:
 - The customer bob and payment pop are subtle rather than distracting.
-- The city animation resumes correctly after switching tabs.
-- Resizing while reduced motion is enabled redraws the stage.
 - No motion remains in the tap feedback or upgrade-shelf sprite loops when reduced motion is enabled.
 
 No automated test or visual QA result is claimed in this document.
