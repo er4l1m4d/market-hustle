@@ -10,10 +10,11 @@ import {
 } from '../game/economy';
 import { formatCompact, formatFull } from '../game/format';
 import type { BuyMode, SaveV1 } from '../game/types';
-import { useGameSelector, useGameStore } from '../store/useGame';
+import { useGameStore } from '../store/useGame';
 import { Sprite } from './art';
 import { BUY_MODES, useBuyMode } from './buyModes';
 import { haptic } from './haptics';
+import { useStill } from './motion';
 import { Segmented } from './kit';
 
 const PER_PAGE = 3;
@@ -53,7 +54,7 @@ function bestTier(options: ReturnType<typeof upgradesFor>): number {
 
 export function UpgradeShelf({ save, cityIndex, atlasKey }: { save: SaveV1; cityIndex: number; atlasKey: string }) {
   const store = useGameStore();
-  const reduceMotion = useGameSelector((state) => state.save.settings.reduceMotion);
+  const reduceMotion = useStill();
   const { mode, setMode } = useBuyMode();
   const def = CITY_DEFS[cityIndex] ?? CITY_DEFS[0];
   const options = upgradesFor(save, mode);
