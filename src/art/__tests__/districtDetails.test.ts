@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DISTRICT_PALETTES,
   districtForBusinesses,
+  drawBusinessDetails,
   drawDistrictDetails,
   type DistrictId,
 } from '../districtDetails';
@@ -44,6 +45,27 @@ describe('district finishing artwork', () => {
       expect(calls.every(([x, y, w, h]) =>
         Number.isInteger(x) && Number.isInteger(y) && w > 0 && h > 0
       )).toBe(true);
+    }
+  });
+
+  it('draws a tier-specific storefront finish for every city business tier', () => {
+    const businessSets = [
+      ['street_stand', 'corner_shop', 'bakery', 'workshop', 'warehouse', 'hq_tower'],
+      ['fruit_cart', 'seed_shop', 'cider_house', 'flour_mill', 'grain_depot', 'hq_tower'],
+      ['noodle_cart', 'gadget_shop', 'arcade_cafe', 'robot_lab', 'drone_hub', 'hq_tower'],
+      ['berry_stall', 'outfitter', 'honey_house', 'carpentry_yard', 'timber_depot', 'hq_tower'],
+      ['lantern_cart', 'curio_shop', 'tea_house', 'glassworks', 'ferry_dock', 'hq_tower'],
+      ['cocoa_kiosk', 'knitwear_shop', 'soup_kitchen', 'ice_works', 'sled_freight', 'hq_tower'],
+    ];
+    for (const ids of businessSets) {
+      for (let tier = 0; tier < ids.length; tier += 1) {
+        const { ctx, calls } = recordingContext();
+        drawBusinessDetails(ctx, ids[tier] ?? 'shop', tier, 58, 148, 1_500, false, ids);
+        expect(calls.length).toBeGreaterThan(15);
+        expect(calls.every(([x, y, w, h]) =>
+          Number.isInteger(x) && Number.isInteger(y) && w > 0 && h > 0
+        )).toBe(true);
+      }
     }
   });
 
