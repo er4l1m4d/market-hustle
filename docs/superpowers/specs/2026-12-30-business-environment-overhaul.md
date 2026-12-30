@@ -50,7 +50,7 @@ The current six city atlases already contain individual 64×64 business sprites 
 - Perform a native-scale visual review of all six atlases and the overlays in the actual game scene; adjust any details that obscure original business silhouettes.
 - If the art direction calls for completely bespoke building silhouettes rather than the existing atlas sprites plus finishing layers, author and replace the six city atlases in a dedicated binary-asset workflow.
 - Capture visual QA for all six cities, all six business tiers, customer traffic and reduced-motion mode.
-- Confirm the new GitHub Actions workflow executes successfully. The first run was created but failed before any job steps started; GitHub reported no runner assignment and no test results. Treat this as an infrastructure/runner failure, not a passing or failing code test.
+- Confirm the new GitHub Actions workflow executes successfully. Two workflow attempts were created but failed before any job steps started; GitHub reported no runner assignment and no test results. Treat this as an infrastructure/runner failure, not a passing or failing code test.
 
 ## Constraints
 
