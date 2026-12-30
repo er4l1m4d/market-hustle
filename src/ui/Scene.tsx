@@ -126,7 +126,7 @@ export function Scene({
       ctx.setTransform(s, 0, 0, s, x, y);
       if (def.atlasKey === 'brightport') drawHarbourLife(ctx, elapsed, state.reduceMotion);
       const sinceBuy = now - state.boughtAt;
-      drawStreet(ctx, city, def.businessIds, state.levels, {
+      drawStreet(ctx, loaded.city, def.businessIds, state.levels, {
         elapsedMs: elapsed,
         still: state.reduceMotion,
         flashTier: sinceBuy < FLASH_MS ? state.boughtTier : -1,
@@ -150,7 +150,13 @@ export function Scene({
       draw(last);
     };
 
+    const onResize = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      if (assetsReady && !document.hidden) draw(performance.now());
+    };
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('resize', onResize);
     Promise.all([loadAtlas('common'), loadAtlas(def.atlasKey), loadCustomersMeta()])
       .then(([loadedCommon, loadedCity, meta]: [Atlas, Atlas, CustomersMeta]) => {
         if (stopped) return;
@@ -163,6 +169,7 @@ export function Scene({
     return () => {
       stopped = true;
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('resize', onResize);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [cityIndex, levels, reduceMotion, topInset]);
