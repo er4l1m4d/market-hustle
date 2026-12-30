@@ -23,6 +23,14 @@ describe('City screen', () => {
     expect(snap.save.economy.counters.taps).toBe(1);
   });
 
+
+  it('keeps tap feedback still when reduced motion is enabled', async () => {
+    const user = userEvent.setup();
+    setup({ settings: { reduceMotion: true } });
+    await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
+    expect(document.querySelector('.float-up')).toBeNull();
+  });
+
   it('shows the coin count with its accessible label', () => {
     setup({ economy: { coins: 250 } });
     expect(screen.getByRole('img', { name: /coins/ })).toBeInTheDocument();
