@@ -43,13 +43,14 @@ The current six city atlases already contain individual 64×64 business sprites 
 - Added tiny trade-specific pixel emblems for produce, food, baking, craft/warehouse, technology, lantern/glass, clothing and transport businesses.
 - Integrated the finishing pass into the existing `drawStreet` pipeline. Owned businesses receive the appropriate finish in the live city scene without changing save data or gameplay.
 - Added tests for six-city coverage, all 36 city/tier combinations, pixel-aligned drawing, ambient animation and reduced-motion determinism.
+- Added `.github/workflows/verify.yml` to run typecheck, lint, unit tests, production build and Playwright browser tests on pushes to this branch/main and pull requests targeting main.
 
 ## Remaining work
 
 - Perform a native-scale visual review of all six atlases and the overlays in the actual game scene; adjust any details that obscure original business silhouettes.
 - If the art direction calls for completely bespoke building silhouettes rather than the existing atlas sprites plus finishing layers, author and replace the six city atlases in a dedicated binary-asset workflow.
 - Capture visual QA for all six cities, all six business tiers, customer traffic and reduced-motion mode.
-- Run typecheck, lint, unit tests, build and browser tests; no verification is claimed until those commands or CI workflows have actually run.
+- Confirm the new GitHub Actions workflow executes successfully. It has been added, but no run is currently reported for the latest commit.
 
 ## Constraints
 
