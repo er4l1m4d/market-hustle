@@ -79,6 +79,18 @@ describe('district finishing artwork', () => {
     }
   });
 
+  it('keeps storefront glints still when reduced motion is enabled', () => {
+    const stillA = recordingContext();
+    const stillB = recordingContext();
+    const moving = recordingContext();
+    const ids = ['street_stand', 'corner_shop', 'bakery', 'workshop', 'warehouse', 'hq_tower'];
+    drawBusinessDetails(stillA.ctx, 'bakery', 2, 58, 148, 0, true, ids);
+    drawBusinessDetails(stillB.ctx, 'bakery', 2, 58, 148, 8_000, true, ids);
+    drawBusinessDetails(moving.ctx, 'bakery', 2, 58, 148, 0, false, ids);
+    expect(stillA.calls).toEqual(stillB.calls);
+    expect(stillA.calls).not.toEqual(moving.calls);
+  });
+
   it('keeps reduced-motion artwork deterministic', () => {
     const first = recordingContext();
     const second = recordingContext();
