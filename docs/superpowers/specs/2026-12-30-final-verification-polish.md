@@ -10,8 +10,8 @@ Number 6 is the project-wide verification pass. It should catch rendering regres
 ## Added in this pass
 
 - A six-city Playwright smoke test that loads Brightport, Amberfield, Neon Heights, Pinevale, Duskhaven and Frostmere at a mobile viewport and checks that the city canvas contains painted, non-uniform pixel data.
-- A browser-level reduced-motion test that emulates the operating-system preference and verifies that tap floaters and looping business sprites are suppressed.
 - A dedicated GitHub Actions workflow that runs typecheck, lint, unit tests, production build and Playwright E2E tests using the installed Chromium browser.
+- A release checklist that keeps code verification, accessibility, responsive behaviour, save integrity and native-scale visual review as explicit gates.
 
 ## Existing coverage reviewed
 
@@ -20,9 +20,11 @@ The repository already has Playwright coverage for:
 - Axe WCAG smoke checks across City, Shop, Tasks, Crew, Sprint and modal/menu screens.
 - Keyboard navigation and Escape behaviour.
 - Mobile/tablet/desktop layout overflow and canvas paint.
-- Telegram shell integration, storage failures and reduced-motion class behaviour.
+- Telegram shell integration and storage failures.
 
-The final verification run should execute this existing suite alongside the new city-specific checks, not replace it.
+Reduced-motion behaviour is covered by the focused animation-polish PR tests, including the in-game setting and operating-system preference. It is intentionally not duplicated in this PR: this verification branch is based on `main` and remains independent of PR #5. The reduced-motion behaviour must be rechecked in the combined integration preview after the feature PRs are approved for integration.
+
+The final verification run should execute the existing E2E suite alongside the new city-specific checks, not replace it.
 
 ## Required release checks
 
