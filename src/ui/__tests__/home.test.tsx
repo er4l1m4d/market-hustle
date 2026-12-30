@@ -1,7 +1,7 @@
 /** City screen: tapping for coins, the quick-buy card, the Story button and moving city. */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
 import { Shell } from '../Shell';
 
@@ -21,6 +21,49 @@ describe('City screen', () => {
     const snap = store.getSnapshot();
     expect(snap.save.economy.coins).toBeGreaterThan(0);
     expect(snap.save.economy.counters.taps).toBe(1);
+  });
+
+  it('keeps tap feedback still when reduced motion is enabled', async () => {
+    const user = userEvent.setup();
+    setup({ settings: { reduceMotion: true } });
+    await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
+    expect(document.querySelector('.float-up')).toBeNull();
+  });
+
+
+  it('stops looping business sprites when reduced motion is enabled', () => {
+    setup({ settings: { reduceMotion: true }, economy: { coins: 500 } });
+    const buy = screen.getByRole('button', { name: /^Buy Street Stand for/ });
+    const sprite = buy.querySelector('.atlas-brightport');
+    expect(sprite?.getAttribute('style') ?? '').not.toContain('animation:');
+  });
+
+
+  it('keeps tap feedback animated when reduced motion is disabled', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
+    expect(document.querySelector('.float-up')).toBeInTheDocument();
+  });
+
+
+  it('honours the operating-system reduced-motion preference', async () => {
+    vi.stubGlobal('matchMedia', (() => ({ matches: true })) as unknown as typeof window.matchMedia);
+    try {
+      const user = userEvent.setup();
+      setup({ settings: { reduceMotion: false } });
+      await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
+      expect(document.querySelector('.float-up')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps upgrade-shelf sprite animation enabled by default', () => {
+    setup({ economy: { coins: 500 } });
+    const buy = screen.getByRole('button', { name: /^Buy Street Stand for/ });
+    const sprite = buy.querySelector('.atlas-brightport');
+    expect(sprite?.getAttribute('style') ?? '').toContain('animation:');
   });
 
   it('shows the coin count with its accessible label', () => {

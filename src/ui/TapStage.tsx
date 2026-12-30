@@ -1,10 +1,10 @@
 /** Tappable city scene with floating coin numbers. */
 import { useRef, useState, type ReactNode } from 'react';
 import { formatCompact, formatFull } from '../game/format';
-import { useGameEvents, useGameSelector } from '../store/useGame';
+import { useGameEvents } from '../store/useGame';
 import { Sprite } from './art';
 import { haptic } from './haptics';
-import { animate } from './motion';
+import { animate, useStill } from './motion';
 import { Scene } from './Scene';
 
 interface Float {
@@ -33,7 +33,7 @@ export function TapStage({
   className?: string;
   topInset?: number | undefined;
 }) {
-  const reduceMotion = useGameSelector((s) => s.save.settings.reduceMotion);
+  const reduceMotion = useStill();
   const [floats, setFloats] = useState<Float[]>([]);
   const point = useRef({ x: 50, y: 55 });
   const nextId = useRef(0);
@@ -43,9 +43,8 @@ export function TapStage({
     if (event.type !== 'tap') return;
     haptic('tap');
     // A tiny bump of the city so every sale lands.
-    if (!reduceMotion) {
-      animate(sceneRef.current, [{ transform: 'scale(1)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], 120);
-    }
+    if (reduceMotion) return;
+    animate(sceneRef.current, [{ transform: 'scale(1)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], 120);
     const id = nextId.current++;
     const jitter = () => Math.random() * 8 - 4;
     setFloats((list) => [

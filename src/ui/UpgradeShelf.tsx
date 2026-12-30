@@ -14,6 +14,7 @@ import { useGameStore } from '../store/useGame';
 import { Sprite } from './art';
 import { BUY_MODES, useBuyMode } from './buyModes';
 import { haptic } from './haptics';
+import { useStill } from './motion';
 import { Segmented } from './kit';
 
 const PER_PAGE = 3;
@@ -53,6 +54,7 @@ function bestTier(options: ReturnType<typeof upgradesFor>): number {
 
 export function UpgradeShelf({ save, cityIndex, atlasKey }: { save: SaveV1; cityIndex: number; atlasKey: string }) {
   const store = useGameStore();
+  const reduceMotion = useStill();
   const { mode, setMode } = useBuyMode();
   const def = CITY_DEFS[cityIndex] ?? CITY_DEFS[0];
   const options = upgradesFor(save, mode);
@@ -119,7 +121,7 @@ export function UpgradeShelf({ save, cityIndex, atlasKey }: { save: SaveV1; city
             >
               <span aria-hidden="true" className="shelf-level">{o.level}</span>
               {count > 1 ? <span aria-hidden="true" className="shelf-mult">{amountLabel}</span> : null}
-              <Sprite name={`${id}_idle`} atlas={atlasKey} scale={1} animate />
+              <Sprite name={`${id}_idle`} atlas={atlasKey} scale={1} animate={!reduceMotion} />
               <span className="shelf-name">{name}</span>
               <span className="shelf-price">
                 <Sprite name="coin" scale={1} />

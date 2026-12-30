@@ -387,6 +387,27 @@ describe('drawCityStage', () => {
     expect(drawnNames(paying)).toContain('coin');
   });
 
+  it('adds a one-pixel service bob and a short payment-bubble pop', () => {
+    const serving = recordingContext();
+    drawCityStage(serving.ctx, stageInput({ sim: simAt(1700) }));
+    const servingCustomer = serving.draws.find((call) => call.sx === 740);
+    expect(servingCustomer?.dy).toBe(200);
+
+    const paying = recordingContext();
+    drawCityStage(paying.ctx, stageInput({ sim: simAt(2600) }));
+    const bubbleIndex = drawnNames(paying).indexOf('cust_bubble');
+    expect(at(paying.draws, bubbleIndex).dy).toBe(201 - 26 - 2);
+  });
+
+  it('keeps customer service and payment feedback static under reduced motion', () => {
+    const recorded = recordingContext();
+    drawCityStage(recorded.ctx, stageInput({ sim: simAt(2600, 0, true) }));
+    const customer = recorded.draws.find((call) => call.sx === 740);
+    const bubbleIndex = drawnNames(recorded).indexOf('cust_bubble');
+    expect(customer?.dy).toBe(201);
+    expect(at(recorded.draws, bubbleIndex).dy).toBe(201 - 26);
+  });
+
   it('skips invisible staggered customers', () => {
     const recorded = recordingContext();
     drawCityStage(recorded.ctx, stageInput({ sim: simAt(0, 50) }));
