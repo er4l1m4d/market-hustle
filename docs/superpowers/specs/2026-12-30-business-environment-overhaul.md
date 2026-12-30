@@ -2,7 +2,7 @@
 
 **Branch:** `art/business-environment-overhaul`  
 **Base:** `main`  
-**Status:** In progress — first district-finishing pass implemented.
+**Status:** Core rendering pass implemented; final native-scale art review and repository verification remain.
 
 ## Art direction
 
@@ -35,18 +35,20 @@ The current six city atlases already contain individual 64×64 business sprites 
 ## Implemented in this pass
 
 - Added a reusable six-city palette and district resolver in `src/art/districtDetails.ts`.
-- Added city-specific pixel details: harbour glints and gull cues, harvest/foliage details, neon signage accents, lantern glows and frost particles.
+- Added six district palettes and six distinct skyline landmarks: lighthouse, windmill, transit sign, pine, lantern arch and frost crystal.
+- Added city-specific ambient motion: drifting harvest leaves, neon status lights, pine needles, lantern pulses, harbour glints and frost flecks. Reduced-motion mode freezes the art deterministically.
 - Added a shared street finish with curb, paving rhythm and district-specific material patterns.
-- Added small district edge fixtures above the rear plots, deliberately kept clear of customer paths.
-- Integrated the finish into the existing `drawStreet` pipeline, so it renders in the live city scene without changing save data or gameplay.
-- Added tests for six-city coverage, pixel-aligned drawing and reduced-motion determinism.
+- Added district edge fixtures above the rear plots, deliberately kept clear of customer paths.
+- Added a tier-aware business finishing pass for all six tiers: starter awnings and counter goods, storefront windows, specialist cornices, workshop vents/service hatches, warehouse loading bays and headquarters beacons/entrances.
+- Added tiny trade-specific pixel emblems for produce, food, baking, craft/warehouse, technology, lantern/glass, clothing and transport businesses.
+- Integrated the finishing pass into the existing `drawStreet` pipeline. Owned businesses receive the appropriate finish in the live city scene without changing save data or gameplay.
+- Added tests for six-city coverage, all 36 city/tier combinations, pixel-aligned drawing, ambient animation and reduced-motion determinism.
 
 ## Remaining work
 
-- Review all six city atlases at native scale and identify weak/mismatched business silhouettes.
-- Produce a proper master business-art sheet and per-tier visual variants, keeping each city's trade identity.
-- Expand environmental set dressing beyond the street edge: skyline landmarks, trees/harbour/market structures, weather and ambient motion.
-- Add visual QA for all six cities at the actual scene scale and across reduced-motion mode.
+- Perform a native-scale visual review of all six atlases and the overlays in the actual game scene; adjust any details that obscure original business silhouettes.
+- If the art direction calls for completely bespoke building silhouettes rather than the existing atlas sprites plus finishing layers, author and replace the six city atlases in a dedicated binary-asset workflow.
+- Capture visual QA for all six cities, all six business tiers, customer traffic and reduced-motion mode.
 - Run typecheck, lint, unit tests, build and browser tests; no verification is claimed until those commands or CI workflows have actually run.
 
 ## Constraints
