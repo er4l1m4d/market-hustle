@@ -69,6 +69,16 @@ describe('district finishing artwork', () => {
     }
   });
 
+  it('animates city atmosphere while preserving still-mode determinism', () => {
+    for (const [business] of cities) {
+      const first = recordingContext();
+      const later = recordingContext();
+      drawDistrictDetails(first.ctx, [business], 0, false);
+      drawDistrictDetails(later.ctx, [business], 1_300, false);
+      expect(later.calls).not.toEqual(first.calls);
+    }
+  });
+
   it('keeps reduced-motion artwork deterministic', () => {
     const first = recordingContext();
     const second = recordingContext();
