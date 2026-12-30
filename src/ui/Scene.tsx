@@ -159,6 +159,8 @@ export function Scene({
       frame = 0;
       if (assetsReady && !document.hidden) draw(performance.now());
     };
+    const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onResize);
+    if (canvasRef.current) resizeObserver?.observe(canvasRef.current);
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('resize', onResize);
     Promise.all([loadAtlas('common'), loadAtlas(def.atlasKey), loadCustomersMeta()])
@@ -173,6 +175,7 @@ export function Scene({
     return () => {
       stopped = true;
       if (redrawRef.current === draw) redrawRef.current = null;
+      resizeObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
       if (frame) cancelAnimationFrame(frame);
