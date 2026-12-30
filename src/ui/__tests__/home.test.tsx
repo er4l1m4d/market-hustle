@@ -1,7 +1,7 @@
 /** City screen: tapping for coins, the quick-buy card, the Story button and moving city. */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
 import { Shell } from '../Shell';
 
@@ -44,6 +44,19 @@ describe('City screen', () => {
     setup();
     await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
     expect(document.querySelector('.float-up')).toBeInTheDocument();
+  });
+
+
+  it('honours the operating-system reduced-motion preference', async () => {
+    vi.stubGlobal('matchMedia', (() => ({ matches: true })) as unknown as typeof window.matchMedia);
+    try {
+      const user = userEvent.setup();
+      setup({ settings: { reduceMotion: false } });
+      await user.click(screen.getByRole('button', { name: /Tap to earn/ }));
+      expect(document.querySelector('.float-up')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('keeps upgrade-shelf sprite animation enabled by default', () => {
