@@ -5,7 +5,7 @@
  */
 import type { Atlas } from './atlas';
 import { drawSprite, STAGE_WIDTH, type StageContext } from './cityStage';
-import { drawDistrictDetails } from './districtDetails';
+import { drawBusinessDetails, drawDistrictDetails } from './districtDetails';
 
 /** Plot per business tier: the starter sits front and centre, HQ behind it. */
 export const PLOTS = [
@@ -125,6 +125,9 @@ export function drawStreet(
       } else {
         drawSprite(ctx, city, `${id}_idle`, plot.x, plot.y, { frame });
       }
+    }
+    if (states[tier] === 'open') {
+      drawBusinessDetails(ctx, id, tier, plot.x, plot.y, opts.elapsedMs, opts.still, businessIds);
     }
   }
 }
