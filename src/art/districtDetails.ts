@@ -241,6 +241,47 @@ function drawDistrictLandmark(ctx: StageContext, p: DistrictPalette, city: Distr
   }
 }
 
+/** Tiny trade glyphs make storefronts recognisable without adding a text dependency. */
+function drawTradeGlyph(ctx: StageContext, id: string, x: number, y: number, p: DistrictPalette): void {
+  const ink = p.ink;
+  if (/fruit|berry|seed|honey|orchard/.test(id)) {
+    pixel(ctx, x + 2, y, 3, 2, p.foliage);
+    pixel(ctx, x + 1, y + 2, 5, 3, p.accent);
+    pixel(ctx, x + 2, y + 3, 3, 1, p.light);
+  } else if (/noodle|soup|cocoa|tea|cider/.test(id)) {
+    pixel(ctx, x, y + 2, 7, 2, ink);
+    pixel(ctx, x + 1, y + 4, 5, 2, p.accent);
+    pixel(ctx, x + 2, y + 1, 3, 1, p.light);
+  } else if (/bakery|flour|grain/.test(id)) {
+    pixel(ctx, x + 2, y + 1, 3, 5, p.accent);
+    pixel(ctx, x + 1, y + 3, 5, 2, p.light);
+    pixel(ctx, x + 3, y, 1, 2, p.ink);
+  } else if (/workshop|carpentry|timber|warehouse|depot/.test(id)) {
+    pixel(ctx, x, y + 1, 7, 2, p.accent);
+    pixel(ctx, x + 1, y + 3, 2, 3, p.light);
+    pixel(ctx, x + 4, y + 3, 2, 3, p.trim);
+  } else if (/gadget|arcade|robot|drone|inventor/.test(id)) {
+    pixel(ctx, x + 1, y, 5, 6, ink);
+    pixel(ctx, x + 2, y + 1, 3, 3, p.light);
+    pixel(ctx, x + 3, y + 2, 1, 1, p.accent);
+  } else if (/lantern|curio|glass|ice|frost/.test(id)) {
+    pixel(ctx, x + 2, y, 3, 2, p.light);
+    pixel(ctx, x + 1, y + 2, 5, 3, p.trim);
+    pixel(ctx, x + 2, y + 3, 3, 1, p.accent);
+  } else if (/knit|outfit|cloth/.test(id)) {
+    pixel(ctx, x + 2, y, 3, 2, p.accent);
+    pixel(ctx, x + 1, y + 2, 5, 4, p.trim);
+    pixel(ctx, x + 3, y + 3, 1, 2, p.light);
+  } else if (/ferry|dock|sled/.test(id)) {
+    pixel(ctx, x, y + 3, 7, 2, p.trim);
+    pixel(ctx, x + 1, y + 1, 5, 2, p.light);
+    pixel(ctx, x + 3, y, 1, 2, p.accent);
+  } else {
+    pixel(ctx, x + 1, y + 1, 5, 4, p.accent);
+    pixel(ctx, x + 2, y + 2, 3, 2, p.light);
+  }
+}
+
 /** Trade-specific trim layered over a business sprite without changing its atlas. */
 export function drawBusinessDetails(
   ctx: StageContext,
@@ -257,14 +298,14 @@ export function drawBusinessDetails(
   const t = Math.max(0, Math.min(5, tier));
   const sign = businessId.includes('fruit') || businessId.includes('berry')
     ? p.foliage
-    : businessId.includes('noodle') || businessId.includes('cocoa') || businessId.includes('tea')
+    : businessId.includes('noodle') || businessId.includes('cocoa') || businessId.includes('tea') || businessId.includes('lantern') || businessId.includes('curio')
       ? p.accent
       : p.trim;
 
   // Every owned storefront gets a warm signboard and a lit display window.
   pixel(ctx, x + 25, y + 10, 15, 5, p.ink);
   pixel(ctx, x + 26, y + 11, 13, 3, sign);
-  pixel(ctx, x + 28, y + 12, 2, 1, p.light);
+  drawTradeGlyph(ctx, businessId, x + 30, y + 10, p);
   pixel(ctx, x + 12, y + 31, 7, 9, p.ink);
   pixel(ctx, x + 13, y + 32, 5, 7, p.light);
   pixel(ctx, x + 14, y + 33, 3, 5, p.trim);
