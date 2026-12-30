@@ -164,6 +164,22 @@ describe('customerViews', () => {
     const paying = viewAt(2600, { reduceMotion: true });
     expect(paying.bubble).toBe('coin');
   });
+
+  it('adds a one-pixel service bob while customers are ordering', () => {
+    expect(viewAt(1200).phase).toBe('order');
+    expect(viewAt(1200).bobOffset).toBe(0);
+    expect(viewAt(1700).bobOffset).toBe(-1);
+  });
+
+  it('pops the payment bubble briefly and keeps it still under reduced motion', () => {
+    expect(viewAt(2600).bubbleOffset).toBe(-2);
+    expect(viewAt(2800).bubbleOffset).toBe(0);
+    expect(viewAt(2600, { reduceMotion: true })).toMatchObject({
+      bobOffset: 0,
+      bubbleOffset: 0,
+    });
+  });
+
 });
 
 describe('customerSpriteName', () => {
