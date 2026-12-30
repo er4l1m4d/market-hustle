@@ -153,26 +153,29 @@ function drawDistrictAtmosphere(ctx: StageContext, p: DistrictPalette, city: Dis
     }
   } else if (city === 'amberfield') {
     for (let i = 0; i < 7; i += 1) {
-      const x = 8 + i * 26;
-      pixel(ctx, x, 125 + (i % 3) * 4, 2, 2, p.foliage);
+      const drift = (tick + i * 2) % 5;
+      const x = (8 + i * 26 + drift) % 176;
+      pixel(ctx, x, 125 + (i % 3) * 4 + (drift % 2), 2, 2, p.foliage);
       pixel(ctx, x + 2, 126 + (i % 3) * 4, 2, 1, p.light);
     }
   } else if (city === 'neon_heights') {
     for (let i = 0; i < 5; i += 1) {
       const x = 12 + i * 37;
       pixel(ctx, x, 116 + (i % 2) * 8, 5, 1, p.accent);
-      pixel(ctx, x + 2, 117 + (i % 2) * 8, 1, 2, p.light);
+      pixel(ctx, x + 2, 117 + (i % 2) * 8, 1, 2, (tick + i) % 3 === 0 ? p.accent : p.light);
     }
   } else if (city === 'pinevale') {
     for (let i = 0; i < 6; i += 1) {
-      const x = 7 + i * 31;
+      const drift = (tick + i) % 4;
+      const x = (7 + i * 31 + drift) % 178;
       pixel(ctx, x, 126 + (i % 2) * 5, 3, 2, p.foliage);
       pixel(ctx, x + 1, 124 + (i % 2) * 5, 2, 2, p.light);
     }
   } else if (city === 'duskhaven') {
     for (let i = 0; i < 6; i += 1) {
       const x = 11 + i * 30;
-      pixel(ctx, x, 107 + (i % 2) * 7, 2, 2, p.light);
+      const glow = (tick + i) % 3 === 0 ? p.accent : p.light;
+      pixel(ctx, x, 107 + (i % 2) * 7, 2, 2, glow);
       pixel(ctx, x + 2, 108 + (i % 2) * 7, 2, 1, p.accent);
     }
   } else {
