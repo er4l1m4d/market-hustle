@@ -1,7 +1,7 @@
 # Market Hustle — Animation and Interaction Polish
 
 **Date:** 2026-12-30
-**Status:** First independent implementation slice is on `feat/animation-interaction-polish`; verification pending.
+**Status:** Implementation and dedicated CI workflow are on `feat/animation-interaction-polish`; automated verification and native-scale visual QA are pending.
 
 ## Goal
 
@@ -26,7 +26,7 @@ Make the existing city feel more alive through small, readable interaction beats
 
 - Customer simulation tests for the service bob, payment pop, and reduced-motion static offsets.
 - City renderer tests for the actual sprite/bubble drawing offsets.
-- City screen test confirming tap feedback stays still with reduced motion enabled.
+- City screen tests covering both sides of the preference: tap feedback is suppressed and upgrade-shelf sprite loops stop with reduced motion enabled; normal tap feedback and sprite loops remain active by default.
 
 ## Verification still required
 
@@ -34,4 +34,4 @@ Run `npm run verify` and `npm run test:e2e`, then inspect the city at native sca
 - The customer bob and payment pop are subtle rather than distracting.
 - No motion remains in the tap feedback or upgrade-shelf sprite loops when reduced motion is enabled.
 
-No automated test or visual QA result is claimed in this document.
+A dedicated GitHub Actions workflow runs `npm run verify` and `npm run test:e2e`. Its first attempt failed before any steps ran because GitHub did not assign a hosted runner; a retry has been requested. No automated test or visual QA result is claimed in this document.
