@@ -1,11 +1,11 @@
 # Market Hustle — Animation and Interaction Polish
 
 **Date:** 2026-12-30
-**Status:** Implemented on `feat/animation-interaction-polish`; verification pending.
+**Status:** First independent implementation slice is on `feat/animation-interaction-polish`; verification pending.
 
 ## Goal
 
-Make the existing city feel more alive through small, readable interaction beats while ensuring that animation work does not continue unnecessarily in hidden tabs or when the player enables reduced motion.
+Make the existing city feel more alive through small, readable interaction beats while ensuring decorative movement respects the player's reduced-motion setting.
 
 ## Changes
 
@@ -20,7 +20,7 @@ Make the existing city feel more alive through small, readable interaction beats
 - No economy, upgrade, customer payout, progression, or save-data rules were changed.
 - Customer phase timing and pay-count boundaries remain unchanged.
 - The existing pixel-art atlases and sprite IDs are unchanged.
-- The changes are independent of PRs #1–#4 and are based on `main`.
+- The changes are independent of PRs #1–#4, touch no files modified by those PRs, and are based on `main`.
 
 ## Tests added
 
