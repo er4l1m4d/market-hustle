@@ -92,7 +92,7 @@ function Story() {
   if (open) {
     return (
       <Page title={open.def.title} sub={`Chapter ${String(open.def.number)}`} onBack={() => { store.openMoreView('story'); }}>
-        <div className="tile mx-[3px] shrink-0 py-6 shadow-[0_0_0_3px_#241a3a]">
+        <div className="tile mx-[3px] shrink-0 py-6 shadow-[0_0_0_3px_var(--color-ink)]">
           <Sprite name={open.def.scene} scale={5} />
         </div>
         <p className="card p-4 text-base leading-relaxed">{open.def.paragraph}</p>
@@ -109,7 +109,7 @@ function Story() {
             <span className="title block text-lg">{def.title}</span>
             {!unlocked ? <span className="block text-xs text-lilac">🔒 {def.unlockHint}</span> : null}
           </span>
-          {isNew ? <span className="title bg-gold px-2 text-xs text-[#3a2300]">NEW</span> : null}
+          {isNew ? <span className="title bg-gold px-2 text-xs text-gold-ink">NEW</span> : null}
         </button>
       ))}
     </Page>
@@ -135,7 +135,7 @@ function Board({ board }: { board: RankedBoard }) {
       </div>
       <ol className="flex shrink-0 flex-col gap-1.5">
         {board.entries.slice(3).map((entry) => (
-          <li key={entry.id} className={`flex items-center gap-3 mx-[3px] px-3 py-2 text-sm ${entry.isPlayer ? 'bg-gold text-[#3a2300]' : 'bg-panel'}`}>
+          <li key={entry.id} className={`flex items-center gap-3 mx-[3px] px-3 py-2 text-sm ${entry.isPlayer ? 'bg-gold text-gold-ink' : 'bg-panel'}`}>
             <span className="title w-6 text-right">{entry.rank}</span>
             <span className="min-w-0 flex-1 truncate">{entry.isPlayer ? 'You' : entry.name}</span>
             <span className="title">{formatFull(entry.score)}</span>

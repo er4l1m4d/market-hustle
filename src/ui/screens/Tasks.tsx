@@ -59,7 +59,7 @@ function Daily() {
                 key={day}
                 aria-current={today ? 'step' : undefined}
                 className={`flex flex-col items-center gap-1 py-2 text-[11px] ${
-                  today ? 'bg-gold text-[#3a2300] shadow-[0_0_0_2px_#241a3a,inset_0_-4px_0_#c98a14]' : done ? 'bg-[#2f6b30] text-cream' : 'bg-paper text-ink'
+                  today ? 'bg-gold text-gold-ink shadow-[0_0_0_2px_var(--color-ink),inset_0_-4px_0_var(--color-gold-deep)]' : done ? 'bg-[#2f6b30] text-cream' : 'bg-paper text-ink'
                 }`}
               >
                 <span>D{day}</span>

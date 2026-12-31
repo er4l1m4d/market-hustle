@@ -63,7 +63,7 @@ export function Hud({
             <Sprite name="coin" scale={2} />
             <PixelText text={coinText} size={coinSize} color="cream" label={`${formatFull(coins)} coins`} />
           </div>
-          <p className="m-0 truncate text-[11px] font-black text-[#ffe2a8]">
+          <p className="m-0 truncate text-[11px] font-black text-lilac">
             +{formatCompact(income)} a second · +{formatCompact(gain)} a tap
           </p>
         </div>
@@ -74,7 +74,7 @@ export function Hud({
       <div className="mt-2 flex items-center justify-between gap-2">
         <Gems amount={rp} className="plaque title w-[74px] justify-center text-sm" />
         <h1 className="plaque title m-0 min-w-0 truncate px-3 text-sm">
-          <PixelText text={cityName} size={cityName.length > 11 ? 1 : 1.5} color="ink" label={cityName} />
+          <PixelText text={cityName} size={2} color="ink" label={cityName} />
         </h1>
         <span className="plaque title w-[74px] justify-center text-sm">City {cityNumber}</span>
       </div>
