@@ -426,6 +426,21 @@ def extend(atlas_name, strips):
     (ASSETS / f"{atlas_name}.json").write_text(json.dumps(meta, indent=1) + "\n")
 
 
+def fix_font_zero():
+    """Redraw the pack's slashed-box 0 as a clean ring so balances read clearly."""
+    meta = json.loads((ASSETS / "common.json").read_text())
+    entry = next((s for s in meta["sprites"] if s["name"] == "font_0"), None)
+    if entry is None:
+        return
+    img = Image.open(ASSETS / "common.png").convert("RGBA")
+    ink = (255, 242, 216, 255)
+    rows = (".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###.")
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            img.putpixel((entry["x"] + x, entry["y"] + y), ink if cell == "#" else (0, 0, 0, 0))
+    img.save(ASSETS / "common.png", optimize=True)
+
+
 def main():
     brightport = []
     for name, draw in BUILDINGS.items():
@@ -441,6 +456,7 @@ def main():
         common.append((f"cust_{look}_walk", frames, 18, 28))
         common.append((f"cust_{look}_stand", [frames[1]], 18, 28))
     extend("common", common)
+    fix_font_zero()
     print("built sprites into", ASSETS)
 
 
