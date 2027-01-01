@@ -12,6 +12,7 @@ import { haptic } from './haptics';
 import { CityIcon, CrewIcon, MenuIcon, ShopIcon, SprintIcon, TasksIcon } from './icons';
 import { Gems } from './kit';
 import { Overlays } from './Overlays';
+import { Tour } from './Tour';
 import { PixelText } from './PixelText';
 import { Crew } from './screens/Crew';
 import { Home } from './screens/Home';
@@ -75,7 +76,7 @@ function NavBar() {
     { id: 'crew', label: 'Crew', icon: <CrewIcon />, badge: counts.crewTotal },
   ];
   return (
-    <nav aria-label="Game sections" className="grid grid-cols-5 gap-1 border-t-[3px] border-ink bg-wood-lo px-2 pt-1.5 pb-[calc(6px+var(--safe-bottom))]">
+    <nav aria-label="Game sections" data-tour="nav" className="grid grid-cols-5 gap-1 border-t-[3px] border-ink bg-wood-lo px-2 pt-1.5 pb-[calc(6px+var(--safe-bottom))]">
       {items.map((item) => {
         const active = tab === item.id;
         return (
@@ -149,6 +150,7 @@ export function Shell() {
           </>
         )}
         <Overlays />
+        <Tour />
         <Feedback />
       </div>
     </BuyModeContext.Provider>

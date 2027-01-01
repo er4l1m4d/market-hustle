@@ -33,15 +33,14 @@ async function completeOnboarding(page: Page): Promise<void> {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
-test('onboarding: three steps, then Start hustling lands on the City screen', async ({ page }) => {
+test('onboarding: welcome sheet, then the core-loop tour starts', async ({ page }) => {
   await gotoFresh(page);
-  await expect(page.getByRole('dialog', { name: 'Tap to sell' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('dialog', { name: 'Grow your street' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('dialog', { name: 'Move up' })).toBeVisible();
-  await page.getByRole('button', { name: 'Start hustling!' }).click();
+  await expect(page.getByRole('dialog', { name: 'Welcome to Market Hustle' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show me around' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Tour step 1 of 5' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('group', { name: 'Tour step 2 of 5' })).toBeVisible();
   await expect(page.getByText(/TAP TO SELL/)).toBeVisible();
   await waitForSaved(page, (save) => save.onboarding.completed === true);
 });

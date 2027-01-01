@@ -90,6 +90,12 @@ const KNOWN_TIPS: readonly string[] = [
   'boost-hint',
   'relocation-ready',
   'relocate-hint',
+  'tour-start',
+  'tour-tap',
+  'tour-shelf',
+  'tour-boost',
+  'tour-move',
+  'tour-nav',
 ];
 
 // --- Small defaults -------------------------------------------------------
@@ -1350,9 +1356,12 @@ class ExternalGameStore implements GameStore {
 
     this.patchRuntime({ modal: null });
     if (!replay) {
+      const tipsSeen = this.save.onboarding.tipsSeen.includes('tour-start')
+        ? this.save.onboarding.tipsSeen
+        : [...this.save.onboarding.tipsSeen, 'tour-start'];
       this.save = {
         ...this.save,
-        onboarding: { ...this.save.onboarding, completed: true },
+        onboarding: { ...this.save.onboarding, completed: true, tipsSeen },
       };
       this.dirty = true;
       this.scheduleAutosave();
@@ -1364,7 +1373,14 @@ class ExternalGameStore implements GameStore {
     if (this.runtime.sprint !== null || this.runtime.adSession !== null || this.runtime.modal !== null) {
       return;
     }
+    const tipsSeen = this.save.onboarding.tipsSeen.filter((tip) => !tip.startsWith('tour-'));
+    this.save = {
+      ...this.save,
+      onboarding: { ...this.save.onboarding, tipsSeen: [...tipsSeen, 'tour-start'] },
+    };
+    this.dirty = true;
     this.patchRuntime({ modal: { kind: 'onboarding', replay: true } });
+    this.scheduleAutosave();
     this.notify();
   }
 

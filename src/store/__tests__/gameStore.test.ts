@@ -691,19 +691,20 @@ describe('onboarding and modals', () => {
     expect(mem.writes).toHaveLength(1);
   });
 
-  it('replays onboarding read-only', () => {
-    const { store, mem } = seedStore();
-    const before = store.getSnapshot().save;
+  it('replays onboarding and re-arms the tour', () => {
+    const { store } = seedStore();
+    // Pretend the player has already walked the whole tour once.
+    store.markTipSeen('tour-start', NOW);
+    store.markTipSeen('tour-tap', NOW);
+    store.markTipSeen('tour-nav', NOW);
 
     store.replayOnboarding();
     expect(store.getSnapshot().runtime.modal).toEqual({ kind: 'onboarding', replay: true });
 
     store.completeOnboarding(true, NOW);
     expect(store.getSnapshot().runtime.modal).toBeNull();
-    expect(store.getSnapshot().save).toBe(before);
-
-    vi.advanceTimersByTime(5000);
-    expect(mem.writes).toHaveLength(0);
+    expect(store.getSnapshot().save.onboarding.tipsSeen).not.toContain('tour-tap');
+    expect(store.getSnapshot().save.onboarding.tipsSeen).toContain('tour-start');
   });
 
   it('cancels only dismissible modals', () => {

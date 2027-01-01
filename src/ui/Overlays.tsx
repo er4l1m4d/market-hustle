@@ -8,6 +8,7 @@ import { useGameSelector, useGameStore } from '../store/useGame';
 import { Sprite } from './art';
 import { haptic } from './haptics';
 import { Bar, Button, Sheet, Stat } from './kit';
+import { TOUR_TIPS } from './tourTips';
 
 export function Toasts() {
   const store = useGameStore();
@@ -29,51 +30,42 @@ export function Toasts() {
   );
 }
 
-const STEPS = [
-  { icon: 'coin', scale: 5, title: 'Tap to sell', text: 'Tap your city to make sales and earn your first coins.' },
-  { icon: 'badge_shop', scale: 4, title: 'Grow your street', text: 'Upgrades earn coins for you, even while you’re away. Your first business doubles income every 10 levels, the rest every 25.' },
-  { icon: 'truck', scale: 3, title: 'Move up', text: 'Earn enough and move to a bigger city for a permanent bonus.' },
-];
-
 function Onboarding({ replay }: { replay: boolean }) {
   const store = useGameStore();
-  const [step, setStep] = useState(0);
-  const s = STEPS[step] ?? STEPS[0] ?? { icon: 'coin', scale: 5, title: '', text: '' };
-  const last = step === STEPS.length - 1;
   return (
     <Sheet
-      title={s.title}
+      title="Welcome to Market Hustle"
       icon={
         <div className="tile h-28 w-28 shadow-[0_0_0_4px_var(--color-ink),0_0_0_8px_var(--color-gold)]">
-          <Sprite name={s.icon} scale={s.scale} />
+          <Sprite name="badge_stall" scale={5} />
         </div>
       }
       footer={
         <>
           <Button
-            tone={last ? 'green' : 'gold'}
+            tone="green"
             className="!min-h-14 !text-xl"
             onClick={() => {
-              if (last) store.completeOnboarding(replay);
-              else setStep(step + 1);
+              store.completeOnboarding(replay);
+              store.setTab('home');
             }}
           >
-            {last ? 'Start hustling!' : 'Next'}
+            Show me around
           </Button>
-          {!last ? (
-            <button type="button" className="py-1 text-sm text-lilac" onClick={() => { store.completeOnboarding(replay); }}>
-              Skip
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="py-1 text-sm text-lilac"
+            onClick={() => {
+              store.completeOnboarding(replay);
+              for (const tip of TOUR_TIPS) store.markTipSeen(tip);
+            }}
+          >
+            Skip
+          </button>
         </>
       }
     >
-      <p>{s.text}</p>
-      <div className="mt-3 flex justify-center gap-2">
-        {STEPS.map((x, i) => (
-          <span key={x.title} className={`h-2 ${i === step ? 'w-6 bg-ember' : 'w-2 bg-ink/25'}`} />
-        ))}
-      </div>
+      <p>Tap the market to earn coins, upgrade your businesses, and move up to bigger cities.</p>
     </Sheet>
   );
 }

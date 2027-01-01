@@ -31,7 +31,7 @@ describe('Menu', () => {
     const store = setup();
     await user.click(screen.getByRole('button', { name: 'How to play' }));
     expect(store.getSnapshot().runtime.modal?.kind).toBe('onboarding');
-    expect(screen.getByRole('dialog', { name: 'Tap to sell' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Welcome to Market Hustle' })).toBeInTheDocument();
   });
 
   it('opens the story chapters and a chapter page', async () => {

@@ -78,6 +78,12 @@ const KNOWN_TIPS: readonly string[] = [
   'unlock-hint',
   'boost-hint',
   'relocation-ready',
+  'tour-start',
+  'tour-tap',
+  'tour-shelf',
+  'tour-boost',
+  'tour-move',
+  'tour-nav',
 ];
 const UINT32_MAX = 0xffffffff;
 const TIER_COUNT = 6;

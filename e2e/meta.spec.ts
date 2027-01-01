@@ -36,7 +36,7 @@ test('How to play replays onboarding from the Menu', async ({ page }) => {
   await gotoSeeded(page, makeE2eSave(NOW));
   await openMenu(page);
   await page.getByRole('button', { name: 'How to play' }).click();
-  await expect(page.getByRole('dialog', { name: 'Tap to sell' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Welcome to Market Hustle' })).toBeVisible();
 });
 
 test('Story: chapters list, opening a chapter marks it read', async ({ page }) => {

@@ -62,6 +62,7 @@ export function TapStage({
       <button
         type="button"
         disabled={disabled}
+        data-tour="tap"
         aria-label={`Tap to earn ${formatFull(gain)} coins`}
         className="tap-area absolute inset-0 h-full w-full touch-none"
         onPointerDown={(e) => {
