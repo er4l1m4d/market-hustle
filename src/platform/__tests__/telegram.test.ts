@@ -1,6 +1,7 @@
 /**
  * Telegram shell: defensive WebApp access, init calls, safe-area CSS vars and
- * BackButton visibility/click mapping. No SDK or network is loaded.
+ * BackButton visibility/click mapping. The SDK itself is loaded by index.html
+ * only when the page is opened from Telegram.
  */
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -76,7 +77,12 @@ function removeTelegram(): void {
 
 beforeEach(() => {
   removeTelegram();
-  for (const name of ['--tg-safe-top', '--tg-safe-bottom', '--tg-safe-left', '--tg-safe-right']) {
+  for (const name of [
+    '--tg-safe-top', '--tg-safe-bottom', '--tg-safe-left', '--tg-safe-right',
+    '--tg-safe-area-inset-top', '--tg-safe-area-inset-bottom',
+    '--tg-content-safe-area-inset-top', '--tg-content-safe-area-inset-bottom',
+    '--tg-viewport-stable-height',
+  ]) {
     document.documentElement.style.removeProperty(name);
   }
 });
@@ -134,7 +140,53 @@ describe('initTelegramShell', () => {
     expect(document.documentElement.style.getPropertyValue('--tg-safe-bottom')).toBe('20px');
     expect(document.documentElement.style.getPropertyValue('--tg-safe-left')).toBe('1px');
     expect(document.documentElement.style.getPropertyValue('--tg-safe-right')).toBe('2px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-top')).toBe('10px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-bottom')).toBe('20px');
     cleanup();
+    handle.store.dispose();
+  });
+
+  it('publishes the safe-area, content-safe-area and stable-height vars the layout reads', () => {
+    const { webApp } = makeWebAppMock({
+      contentSafeAreaInset: { top: 4, bottom: 6, left: 0, right: 0 },
+      viewportStableHeight: 640,
+    });
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const cleanup = initTelegramShell(handle.store);
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-top')).toBe('10px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-bottom')).toBe('20px');
+    expect(document.documentElement.style.getPropertyValue('--tg-content-safe-area-inset-top')).toBe('4px');
+    expect(document.documentElement.style.getPropertyValue('--tg-content-safe-area-inset-bottom')).toBe('6px');
+    expect(document.documentElement.style.getPropertyValue('--tg-viewport-stable-height')).toBe('640px');
+    cleanup();
+    handle.store.dispose();
+  });
+
+  it('binds viewport and safe-area events, updates layout vars, and unsubscribes on cleanup', () => {
+    const handlers = new Map<string, () => void>();
+    const onEvent = vi.fn((name: string, cb: () => void) => {
+      handlers.set(name, cb);
+    });
+    const offEvent = vi.fn();
+    const { webApp } = makeWebAppMock({ onEvent, offEvent, viewportStableHeight: 500 });
+    installTelegram(webApp);
+    const handle = createTestStore({ save: makeSave(NOW) });
+    const cleanup = initTelegramShell(handle.store);
+    expect([...handlers.keys()]).toEqual(['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged']);
+    expect(document.documentElement.style.getPropertyValue('--tg-viewport-stable-height')).toBe('500px');
+    (webApp as { viewportStableHeight?: number }).viewportStableHeight = 720;
+    (webApp as { safeAreaInset?: { top: number; bottom: number; left: number; right: number } }).safeAreaInset = { top: 30, bottom: 40, left: 0, right: 0 };
+    act(() => {
+      handlers.get('safeAreaChanged')?.();
+    });
+    expect(document.documentElement.style.getPropertyValue('--tg-viewport-stable-height')).toBe('720px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-top')).toBe('30px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-bottom')).toBe('40px');
+    cleanup();
+    for (const name of ['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged']) {
+      expect(offEvent).toHaveBeenCalledWith(name, expect.any(Function));
+    }
     handle.store.dispose();
   });
 

@@ -78,7 +78,7 @@ export function Segmented<T extends string | number>({
             haptic('select');
             onChange(o.id);
           }}
-          className={`relative min-h-10 flex-1 rounded-xl px-2 font-display text-[15px] ${
+          className={`relative min-h-10 flex-1 rounded-xl px-2 font-black text-[15px] ${
             o.id === value ? 'bg-cream text-night shadow-[0_3px_0_#b9ab8c]' : 'text-lilac'
           }`}
         >
@@ -163,7 +163,7 @@ export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-white/10 py-2 text-left last:border-0">
       <span className="text-sm font-bold text-lilac">{label}</span>
-      <span className="font-display text-base text-cream">{value}</span>
+      <span className="text-base font-black text-cream">{value}</span>
     </div>
   );
 }

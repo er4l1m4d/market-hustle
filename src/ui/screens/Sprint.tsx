@@ -41,7 +41,7 @@ export function SprintLobby() {
         <ol className="grid shrink-0 grid-cols-3 gap-2 text-center text-xs">
           {['3 rounds of 60 seconds', 'Tap & upgrade fast', 'Beat every quota'].map((text, i) => (
             <li key={text} className="card flex flex-col items-center gap-1 px-2 py-3">
-              <span className="title flex h-7 w-7 items-center justify-center rounded-full bg-gold text-[#3a2300]">{i + 1}</span>
+              <span className="title flex h-7 w-7 items-center justify-center rounded-full bg-gold text-gold-ink">{i + 1}</span>
               {text}
             </li>
           ))}

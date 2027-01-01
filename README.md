@@ -76,6 +76,19 @@ npm run build      # production build to dist/
 npm run preview    # preview the production build
 ```
 
+### Use it as a Telegram Mini App
+
+The production build is on Vercel at <https://playmarkethustle.vercel.app>; pushes to
+`main` deploy there automatically and branch pushes get preview URLs.
+
+1. In Telegram, open **@BotFather** and send `/newbot` to create a bot.
+2. In BotFather: **Bot Settings → Menu Button → Configure menu button**, set the URL to
+   `https://playmarkethustle.vercel.app` and a title such as `Play`.
+3. Open the bot and press the menu button (or share `https://t.me/<your_bot>?startapp`).
+
+Inside Telegram the app loads the official WebApp SDK and applies the safe-area and stable
+viewport sizes; outside Telegram it runs as the same web app with no SDK loaded.
+
 ### Tests
 
 ```bash
@@ -148,10 +161,12 @@ the backdrop captures to the city atlas composite and exits non-zero on any mism
 - **No backend, accounts, or cloud saves.** The save lives under the localStorage key
   `market-hustle:save:v1` on this device/browser only. Clearing site data deletes it;
   a corrupt save is backed up to `market-hustle:save:corrupt` and the game starts fresh.
-- **Telegram support is a cosmetic shell only**: when opened inside Telegram the app calls
-  `ready`/`expand`, sets header/background colors, publishes safe-area insets, and mirrors
-  the BackButton to in-game back actions. It loads no Telegram SDK and sends nothing
-  anywhere. Outside Telegram it is a silent no-op.
+- **Telegram Mini App shell**: when the page is opened from Telegram (the URL carries
+  `tgWebApp*` parameters) it loads Telegram's official `telegram-web-app.js` SDK, calls
+  `ready`/`expand`, sets header/background colours, maps the BackButton to in-game back
+  actions, and publishes safe-area, content-safe-area and stable viewport sizes as CSS
+  variables. There is no backend, `initData` is not verified, and no Telegram data is sent
+  anywhere. Outside Telegram the SDK is not loaded and the page is a plain web app.
 
 ### Audio & music
 
@@ -192,7 +207,9 @@ load, the backdrop shows a readable fallback note and all controls keep working.
 - **No real ads, no real RP value, no payouts** — see disclaimers above.
 - **Local-only save**: one save per browser profile; no sync, no accounts, no anti-cheat
   (the upstream design's server authority is out of scope for this MVP).
-- **Telegram is cosmetic**: no deep links, payments, or BotFather integration.
+- **Telegram is shell-only**: the SDK and layout integration work, but there is no identity,
+  `initData` verification, cloud save, payments or deep-link handling yet — progress stays
+  in the viewer's browser.
 - **Sprint quotas are calibrated constants** (`SPRINT_BASE_QUOTAS = [100, 500, 80_000]`
   × round ramp `[1, 1.05, 1.10]` → stage-1 quotas 100 / 525 / 88,000, +6% per stage): the
   spec's original quotas were unreachable for the reference bot, so only the quota

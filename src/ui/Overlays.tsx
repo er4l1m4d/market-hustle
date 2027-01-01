@@ -19,7 +19,7 @@ export function Toasts() {
           key={t.id}
           type="button"
           onClick={() => { store.dismissToast(t.id); }}
-          className="drop-in pointer-events-auto flex min-h-11 max-w-full items-center gap-2 bg-cream px-3 py-1.5 text-left text-[13px] leading-tight text-ink shadow-[0_0_0_3px_#241a3a,0_0_0_5px_#ffc83d,0_9px_0_#0006]"
+          className="drop-in pointer-events-auto flex min-h-11 max-w-full items-center gap-2 bg-cream px-3 py-1.5 text-left text-[13px] leading-tight text-ink shadow-[0_0_0_3px_var(--color-ink),0_0_0_5px_var(--color-gold),0_9px_0_#0006]"
         >
           <Sprite name={t.tone === 'warn' ? 'toast_warn' : 'toast_ok'} scale={1.5} />
           {t.message.replace(/Preview RP/g, 'RP')}
@@ -44,7 +44,7 @@ function Onboarding({ replay }: { replay: boolean }) {
     <Sheet
       title={s.title}
       icon={
-        <div className="tile h-28 w-28 shadow-[0_0_0_4px_#241a3a,0_0_0_8px_#ffc83d]">
+        <div className="tile h-28 w-28 shadow-[0_0_0_4px_var(--color-ink),0_0_0_8px_var(--color-gold)]">
           <Sprite name={s.icon} scale={s.scale} />
         </div>
       }
@@ -71,7 +71,7 @@ function Onboarding({ replay }: { replay: boolean }) {
       <p>{s.text}</p>
       <div className="mt-3 flex justify-center gap-2">
         {STEPS.map((x, i) => (
-          <span key={x.title} className={`h-2 ${i === step ? 'w-6 bg-[#c24a12]' : 'w-2 bg-[#241a3a]/25'}`} />
+          <span key={x.title} className={`h-2 ${i === step ? 'w-6 bg-ember' : 'w-2 bg-ink/25'}`} />
         ))}
       </div>
     </Sheet>
@@ -213,7 +213,7 @@ export function Overlays() {
           }
         >
           <p>While you were away your shops earned</p>
-          <p className="title my-2 flex items-center justify-center gap-2 text-4xl text-[#8a5200]" aria-label={`${formatFull(modal.haul.totalCoins)} coins`}>
+          <p className="title my-2 flex items-center justify-center gap-2 text-4xl text-gold-ink" aria-label={`${formatFull(modal.haul.totalCoins)} coins`}>
             <Sprite name="coin" />
             {formatCompact(modal.haul.totalCoins)}
           </p>

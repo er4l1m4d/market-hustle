@@ -48,11 +48,19 @@ describe('City screen', () => {
     expect(screen.getByRole('button', { name: '×10' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('opens the story from the Story button', async () => {
+  it('keeps Story in the Menu hub instead of a floating button over the city', async () => {
     const user = userEvent.setup();
     const store = setup();
-    await user.click(screen.getByRole('button', { name: /Story/ }));
-    expect(store.getSnapshot().runtime.moreView).toBe('story');
+    expect(screen.queryByRole('button', { name: /Story/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(store.getSnapshot().runtime.tab).toBe('more');
+    expect(screen.getByRole('button', { name: /^Story/ })).toBeInTheDocument();
+  });
+
+  it('puts the boost button in the relocation strip', () => {
+    setup();
+    const strip = screen.getByRole('group', { name: 'Move to next city' });
+    expect(within(strip).getByRole('button', { name: /Watch a test ad/ })).toBeInTheDocument();
   });
 
   it('shows the move card and offers the move when the target is reached', async () => {

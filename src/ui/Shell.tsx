@@ -42,12 +42,12 @@ function TopBar() {
   return (
     <header className="flex items-center gap-2 px-3 pb-2 pt-[calc(10px+var(--safe-top))]">
       <button type="button" onClick={() => { store.setTab('home'); }} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-        <span className="rounded-xl border-[3px] border-ink bg-[#8fc4c4] p-0.5">
+        <span className="rounded-xl border-[3px] border-ink bg-teal p-0.5">
           <Sprite name="hq_tower_icon" atlas={city.atlasKey} scale={1} />
         </span>
         <span className="min-w-0">
           <h1 className="m-0 leading-tight">
-            <PixelText text={city.name} size={city.name.length > 11 ? 1.5 : 2} color="cream" label={city.name} />
+            <PixelText text={city.name} size={city.name.length > 11 ? 1 : 2} color="cream" label={city.name} />
           </h1>
           <span className="block text-[11px] leading-tight text-lilac">City {relocations + 1}</span>
         </span>
@@ -75,7 +75,7 @@ function NavBar() {
     { id: 'crew', label: 'Crew', icon: <CrewIcon />, badge: counts.crewTotal },
   ];
   return (
-    <nav aria-label="Game sections" className="grid grid-cols-5 gap-1 border-t-[3px] border-ink bg-[#5f321d] px-2 pt-1.5 pb-[calc(6px+var(--safe-bottom))]">
+    <nav aria-label="Game sections" className="grid grid-cols-5 gap-1 border-t-[3px] border-ink bg-wood-lo px-2 pt-1.5 pb-[calc(6px+var(--safe-bottom))]">
       {items.map((item) => {
         const active = tab === item.id;
         return (
@@ -87,8 +87,8 @@ function NavBar() {
               haptic('select');
               store.setTab(item.id);
             }}
-            className={`relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-black ${
-              active ? 'bg-[#f2b63c] text-ink' : 'text-cream'
+            className={`nav-btn relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-black ${
+              active ? 'bg-gold text-ink' : 'text-cream'
             }`}
           >
             {item.icon}

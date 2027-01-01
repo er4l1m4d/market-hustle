@@ -5,8 +5,9 @@
  * theme colors where available, publishes safe-area insets as CSS vars, and
  * mirrors the store's back decision onto the Telegram BackButton. Every
  * platform call is wrapped so a missing or throwing platform can never break
- * the web game. No SDK or network is loaded; the app palette is never
- * overridden (themeParams/theme are only read).
+ * the web game. index.html loads the Telegram WebApp SDK only when the page is
+ * opened from Telegram (the URL carries tgWebApp* parameters); the app palette
+ * is never overridden (themeParams/theme are only read).
  */
 
 import type { GameStore } from '../store/gameStore';
@@ -18,6 +19,13 @@ export interface TelegramBackButtonLike {
   offClick?(cb: () => void): void;
 }
 
+export interface TelegramInset {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
 export interface TelegramWebAppLike {
   ready?(): void;
   expand?(): void;
@@ -25,7 +33,11 @@ export interface TelegramWebAppLike {
   setBackgroundColor?(c: string): void;
   themeParams?: Record<string, string>;
   theme?: Record<string, string>;
-  safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  safeAreaInset?: TelegramInset;
+  contentSafeAreaInset?: TelegramInset;
+  viewportStableHeight?: number;
+  onEvent?(event: string, cb: () => void): void;
+  offEvent?(event: string, cb: () => void): void;
   BackButton?: TelegramBackButtonLike;
 }
 
@@ -71,19 +83,47 @@ export function initTelegramShell(store: TelegramStore): () => void {
     webApp.setBackgroundColor?.('#1a1533');
   });
 
-  // Safe-area insets become CSS vars. Theme params are never applied to the
-  // app palette, so there is nothing to do with them here.
-  try {
-    const inset = webApp.safeAreaInset;
-    if (inset !== undefined) {
+  // Safe-area, content-safe-area and viewport vars feed the layout in
+  // index.css. Theme params are never applied to the app palette.
+  const publishLayoutVars = (): void => {
+    try {
       const root = document.documentElement;
-      root.style.setProperty('--tg-safe-top', `${String(inset.top)}px`);
-      root.style.setProperty('--tg-safe-bottom', `${String(inset.bottom)}px`);
-      root.style.setProperty('--tg-safe-left', `${String(inset.left)}px`);
-      root.style.setProperty('--tg-safe-right', `${String(inset.right)}px`);
+      const inset = webApp.safeAreaInset;
+      if (inset !== undefined) {
+        root.style.setProperty('--tg-safe-top', `${String(inset.top)}px`);
+        root.style.setProperty('--tg-safe-bottom', `${String(inset.bottom)}px`);
+        root.style.setProperty('--tg-safe-left', `${String(inset.left)}px`);
+        root.style.setProperty('--tg-safe-right', `${String(inset.right)}px`);
+        root.style.setProperty('--tg-safe-area-inset-top', `${String(inset.top)}px`);
+        root.style.setProperty('--tg-safe-area-inset-bottom', `${String(inset.bottom)}px`);
+      }
+      const content = webApp.contentSafeAreaInset;
+      if (content !== undefined) {
+        root.style.setProperty('--tg-content-safe-area-inset-top', `${String(content.top)}px`);
+        root.style.setProperty('--tg-content-safe-area-inset-bottom', `${String(content.bottom)}px`);
+      }
+      const height = webApp.viewportStableHeight;
+      if (typeof height === 'number' && Number.isFinite(height) && height > 0) {
+        root.style.setProperty('--tg-viewport-stable-height', `${String(height)}px`);
+      }
+    } catch {
+      // CSS var publishing is best-effort only.
+    }
+  };
+
+  publishLayoutVars();
+
+  const layoutEvents = ['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged'];
+  const boundLayoutEvents: string[] = [];
+  try {
+    if (typeof webApp.onEvent === 'function') {
+      for (const name of layoutEvents) {
+        webApp.onEvent(name, publishLayoutVars);
+        boundLayoutEvents.push(name);
+      }
     }
   } catch {
-    // CSS var publishing is best-effort only.
+    // Layout subscriptions are best-effort; whatever bound is cleaned up below.
   }
 
   // Even reading the BackButton property can throw on a hostile platform.
@@ -146,6 +186,11 @@ export function initTelegramShell(store: TelegramStore): () => void {
       unsubscribe();
     } catch {
       // Unsubscribe must be safe even if the store is gone.
+    }
+    if (boundLayoutEvents.length > 0) {
+      safeCall(() => {
+        for (const name of boundLayoutEvents) webApp.offEvent?.(name, publishLayoutVars);
+      });
     }
     if (backButton !== undefined) {
       safeCall(() => {

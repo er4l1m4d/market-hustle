@@ -22,3 +22,6 @@ create-playable-game-preview #1.zip
 create-playable-game-preview #2.zip
 market_hustle_art.zip
 .vercel
+
+# Local scratch
+.capy-tmp/

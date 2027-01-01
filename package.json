@@ -2,7 +2,7 @@
   "name": "market-hustle-mvp",
   "private": true,
   "version": "0.1.0",
-  "description": "Market Hustle playable MVP \u2014 local-only browser idle game",
+  "description": "Market Hustle playable MVP — local-only browser idle game",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,6 @@
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
-    "@fontsource/lilita-one": "^6.0.0",
     "@fontsource/nunito": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

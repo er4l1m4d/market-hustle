@@ -1,20 +1,25 @@
 @import 'tailwindcss';
-@import '@fontsource/lilita-one/latin-400.css';
 @import '@fontsource/nunito/latin-700.css';
 @import '@fontsource/nunito/latin-900.css';
 
 @theme {
   --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
-  --font-display: 'Lilita One', ui-rounded, system-ui, sans-serif;
   /* "Lilac" is the soft secondary text colour, now parchment on wood. */
   --color-night: #3a2216;
   --color-panel: #6b3d24;
+  --color-panel-hi: #8a5231;
   --color-lilac: #ffe2a8;
   --color-cream: #fff3da;
   --color-paper: #ecdcb8;
   --color-gold: #ffd45a;
+  --color-gold-ink: #3a2300;
+  --color-gold-deep: #b97a0c;
   --color-leaf: #a5ee86;
   --color-teal: #8fc4c4;
+  --color-teal-lo: #5c9292;
+  --color-wood: #8a4f2e;
+  --color-wood-hi: #c4793f;
+  --color-wood-lo: #5f321d;
   --color-ember: #f57a35;
   --color-ink: #2b1c26;
 }
@@ -79,9 +84,9 @@ body {
     image-rendering: pixelated;
   }
   .title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.01em;
+    font-family: var(--font-sans);
+    font-weight: 900;
+    letter-spacing: 0;
     text-shadow: 0 2px 0 #0006;
   }
 
@@ -89,7 +94,7 @@ body {
     background: var(--color-panel);
     border: 3px solid var(--color-ink);
     border-radius: 14px;
-    box-shadow: inset 0 3px 0 #8a5231, 0 4px 0 #00000040;
+    box-shadow: inset 0 3px 0 var(--color-panel-hi), 0 4px 0 #00000040;
   }
   .card-ready {
     box-shadow: inset 0 0 0 3px var(--color-gold), 0 4px 0 #00000040;
@@ -102,8 +107,8 @@ body {
     justify-content: center;
     border: 3px solid var(--color-ink);
     border-radius: 14px;
-    background: #8fc4c4;
-    box-shadow: inset 0 -4px 0 #5c9292;
+    background: var(--color-teal);
+    box-shadow: inset 0 -4px 0 var(--color-teal-lo);
   }
 
   .plate {
@@ -113,7 +118,7 @@ body {
     border-radius: 6px;
     background: var(--color-ink);
     color: var(--color-cream);
-    font-family: var(--font-display);
+    font-weight: 900;
     font-size: 12px;
     white-space: nowrap;
   }
@@ -122,7 +127,7 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--font-display);
+    font-weight: 900;
     font-size: 18px;
   }
   .section-title::after {
@@ -146,7 +151,7 @@ body {
     border-radius: 12px;
     background: var(--face);
     color: var(--ink);
-    font-family: var(--font-display);
+    font-weight: 900;
     font-size: 15px;
     line-height: 1.15;
     box-shadow: inset 0 2px 0 #ffffff55, 0 4px 0 var(--edge);
@@ -156,12 +161,12 @@ body {
     transform: translateY(3px);
     box-shadow: inset 0 2px 0 #ffffff55, 0 1px 0 var(--edge);
   }
-  .btn-gold { --face: #ffc83d; --edge: #b97a0c; --ink: #3a2300; }
+  .btn-gold { --face: var(--color-gold); --edge: var(--color-gold-deep); --ink: var(--color-gold-ink); }
   .btn-green { --face: #33812a; --edge: #205a18; }
   .btn-blue { --face: #3a63c8; --edge: #24408f; }
   .btn-red { --face: #c94432; --edge: #8f2318; }
   .btn-ember { --face: #c24a12; --edge: #8a330b; }
-  .btn-dark { --face: #8a4f2e; --edge: #4a2a1a; }
+  .btn-dark { --face: var(--color-wood); --edge: #4a2a1a; }
   .btn:disabled {
     --face: #54341f;
     --edge: #33200f;
@@ -189,7 +194,7 @@ body {
     box-shadow: inset 0 2px 0 #ffffff55;
     transition: width 200ms linear;
   }
-  .bar-gold { background: #ffc83d; }
+  .bar-gold { background: var(--color-gold); }
   .bar-green { background: #56bd42; }
   .bar-blue { background: #5b8cf5; }
   .bar-ember { background: #f57a35; }
@@ -206,7 +211,7 @@ body {
     border-radius: 99px;
     background: #ef4444;
     color: #fff;
-    font-family: var(--font-display);
+    font-weight: 900;
     font-size: 12px;
     box-shadow: 0 0 0 2px var(--color-night);
   }
@@ -264,33 +269,7 @@ body {
   .sheet { animation: none; }
   .bar-fill,
   .btn,
-  .press,
-  .fab { transition: none; }
-}
-
-@layer components {
-  .fab {
-    position: absolute;
-    z-index: 5;
-    display: flex;
-    width: 58px;
-    min-height: 58px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1px;
-    border: 3px solid var(--color-ink);
-    border-radius: 16px;
-    background: #8a4f2e;
-    color: var(--color-cream);
-    font-family: var(--font-display);
-    font-size: 11px;
-    box-shadow: inset 0 3px 0 #c4793f, inset 0 -4px 0 #5f321d, 0 4px 0 #00000040;
-  }
-  .fab-hot {
-    background: #c23a2e;
-    box-shadow: inset 0 3px 0 #e8685a, inset 0 -4px 0 #8f2318, 0 4px 0 #00000040;
-  }
+  .press { transition: none; }
 }
 
 @layer components {
@@ -304,21 +283,29 @@ body {
     justify-content: center;
     border: 3px solid var(--color-ink);
     border-radius: 50%;
-    background: #8a4f2e;
+    background: var(--color-wood);
     color: var(--color-cream);
-    box-shadow: inset 0 3px 0 #c4793f, inset 0 -3px 0 #5f321d, 0 3px 0 #00000040;
+    box-shadow: inset 0 3px 0 var(--color-wood-hi), inset 0 -3px 0 var(--color-wood-lo), 0 3px 0 #00000040;
   }
   .round-btn {
     width: 46px;
     height: 46px;
   }
+  .icon-btn,
+  .round-btn {
+    transition: transform 60ms ease-out;
+  }
+  .icon-btn:active:not(:disabled),
+  .round-btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
 
   .sign {
     border: 3px solid var(--color-ink);
     border-radius: 14px;
-    background: #8a4f2e;
+    background: var(--color-wood);
     color: var(--color-cream);
-    box-shadow: inset 0 3px 0 #c4793f, inset 0 -4px 0 #5f321d, 0 4px 0 #00000040;
+    box-shadow: inset 0 3px 0 var(--color-wood-hi), inset 0 -4px 0 var(--color-wood-lo), 0 4px 0 #00000040;
   }
   .plaque {
     display: inline-flex;
@@ -335,37 +322,36 @@ body {
   .move-sign {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 12px;
+    gap: 8px;
+    padding: 1px 10px 2px;
     border-top: 3px solid var(--color-ink);
-    background: #5f321d;
+    background: var(--color-wood-lo);
     color: var(--color-cream);
+  }
+  .move-sign .btn {
+    flex-shrink: 0;
   }
 
   /* Striped, scalloped edge over the shelf. */
   .awning {
     position: relative;
     z-index: 1;
-    height: 16px;
-    margin-bottom: -16px;
+    height: 12px;
+    margin-bottom: -12px;
     pointer-events: none;
     background: repeating-linear-gradient(90deg, #d8483b 0 36px, var(--color-cream) 36px 72px);
     border-top: 3px solid var(--color-ink);
-    -webkit-mask: radial-gradient(18px 16px at 18px 0, #000 98%, #0000) 0 0 / 36px 100%;
-    mask: radial-gradient(18px 16px at 18px 0, #000 98%, #0000) 0 0 / 36px 100%;
+    -webkit-mask: radial-gradient(18px 12px at 18px 0, #000 98%, #0000) 0 0 / 36px 100%;
+    mask: radial-gradient(18px 12px at 18px 0, #000 98%, #0000) 0 0 / 36px 100%;
   }
 
   .shelf {
     flex-shrink: 0;
-    padding: 20px 10px 2px;
+    padding: 18px 10px 0;
     background: #a9683c;
   }
   .shelf-controls {
-    padding: 0 2px 4px;
-  }
-  .shelf-controls [role='group'] button {
-    min-height: 32px;
-    font-size: 13px;
+    padding: 0 2px 3px;
   }
   .shelf-track {
     display: grid;
@@ -375,7 +361,7 @@ body {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    padding-bottom: 4px;
+    padding-bottom: 2px;
   }
   .shelf-card {
     position: relative;
@@ -383,13 +369,22 @@ body {
     min-width: 0;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 4px 4px 8px;
+    gap: 0;
+    padding: 2px 4px 4px;
     border: 3px solid var(--color-ink);
     border-radius: 10px;
     background: var(--color-cream);
     color: var(--color-ink);
     box-shadow: inset 0 -4px 0 #e6c58f;
+    transition: transform 60ms ease-out;
+  }
+  .shelf-card:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  .shelf-card:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: inset 0 -4px 0 #e6c58f, 0 0 0 5px var(--color-gold);
   }
   .shelf-best {
     background: #ffe9a8;
@@ -398,31 +393,31 @@ body {
   .shelf-locked {
     background: #e2c9a0;
   }
-  /* Always two lines tall, so every card is the same height. */
   .shelf-name {
     display: -webkit-box;
-    height: 30px;
+    height: 13px;
     width: 100%;
     overflow: hidden;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     text-align: center;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 900;
-    line-height: 15px;
+    line-height: 13px;
     overflow-wrap: anywhere;
   }
   .shelf-level {
     position: absolute;
     left: 3px;
     top: 3px;
-    min-width: 20px;
+    min-width: 18px;
     padding: 0 4px;
     border: 2px solid var(--color-ink);
     border-radius: 6px;
-    background: #f2b63c;
-    font-size: 11px;
+    background: var(--color-gold);
+    font-size: 10px;
     font-weight: 900;
+    line-height: 13px;
   }
   .shelf-mult {
     position: absolute;
@@ -440,7 +435,7 @@ body {
   .shelf-need {
     display: flex;
     width: 100%;
-    min-height: 30px;
+    min-height: 24px;
     align-items: center;
     justify-content: center;
     gap: 4px;
@@ -450,8 +445,8 @@ body {
   .shelf-price {
     background: #2f7d32;
     color: #fff;
-    font-family: var(--font-display);
-    font-size: 13px;
+    font-size: 11px;
+    font-weight: 900;
     white-space: nowrap;
   }
   .shelf-card:disabled .shelf-price {
@@ -478,6 +473,21 @@ body {
   .shelf-dot[aria-current='true'] {
     background: var(--color-ink);
   }
+
+  .nav-btn {
+    transition: transform 60ms ease-out;
+  }
+  .nav-btn:active {
+    transform: translateY(2px);
+  }
+
+  .float-text {
+    text-shadow:
+      0 2px 0 var(--color-ink),
+      2px 0 0 var(--color-ink),
+      -2px 0 0 var(--color-ink),
+      0 -2px 0 var(--color-ink);
+  }
 }
 
 @keyframes sprite-strip {
@@ -488,26 +498,7 @@ body {
 /* Short phones: tighten the shelf without scaling any art. */
 @media (max-height: 700px) {
   .shelf {
-    padding-top: 16px;
-  }
-  .shelf .shelf-card {
-    gap: 1px;
-    padding-bottom: 4px;
-  }
-  .shelf-name {
-    height: 15px;
-    -webkit-line-clamp: 1;
-    font-size: 11px;
-    line-height: 15px;
-  }
-  .shelf-price,
-  .shelf-need {
-    min-height: 26px;
-  }
-  .fab {
-    width: 50px;
-    min-height: 50px;
-    font-size: 10px;
+    padding-top: 14px;
   }
   .tap-hint {
     font-size: 11px;

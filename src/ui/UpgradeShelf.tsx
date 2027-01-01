@@ -81,7 +81,7 @@ export function UpgradeShelf({ save, cityIndex, atlasKey }: { save: SaveV1; city
 
   return (
     <div className="shelf">
-      <div className="shelf-controls">
+      <div className="shelf-controls [&_button]:min-h-8 [&_button]:text-[13px]">
         <Segmented label="Buy amount" options={BUY_MODES} value={mode} onChange={setMode} />
       </div>
       <div
@@ -145,7 +145,7 @@ export function UpgradeShelf({ save, cityIndex, atlasKey }: { save: SaveV1; city
           </div>
         ))}
       </div>
-      <div className="flex h-4 items-center justify-center gap-1">
+      <div className="flex h-3 items-center justify-center gap-1">
         {pages > 1
           ? Array.from({ length: pages }, (_, i) => (
               <button

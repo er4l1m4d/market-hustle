@@ -83,7 +83,7 @@ export function Feedback() {
             </span>
           ))}
           <span
-            className="float-up title absolute flex items-center gap-1 whitespace-nowrap text-2xl text-gold [text-shadow:0_2px_0_#241a3a,2px_0_0_#241a3a,-2px_0_0_#241a3a,0_-2px_0_#241a3a]"
+            className="float-up float-text title absolute flex items-center gap-1 whitespace-nowrap text-2xl text-gold"
             onAnimationEnd={() => { setBursts((list) => list.filter((i) => i.id !== b.id)); }}
           >
             <Sprite name={b.icon} scale={1} />

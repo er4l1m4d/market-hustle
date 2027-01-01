@@ -10,6 +10,18 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F4B740'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%231B1B1F'%3EMH%3C/text%3E%3C/svg%3E"
     />
     <title>Market Hustle</title>
+    <script>
+      // A Telegram Mini App is opened with tgWebApp* parameters in the URL.
+      // Load the official WebApp SDK only inside Telegram, and blocking, so
+      // window.Telegram exists before the app boots. Plain web visits make no
+      // third-party request.
+      if (
+        !window.Telegram &&
+        /(?:^|[?#&])tgWebApp/.test(window.location.search + window.location.hash)
+      ) {
+        document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
