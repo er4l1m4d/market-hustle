@@ -80,7 +80,7 @@ export function UpgradeShelf({ save, cityIndex, atlasKey }: { save: SaveV1; city
   };
 
   return (
-    <div className="shelf">
+    <div className="shelf" data-tour="shelf">
       <div className="shelf-controls [&_button]:min-h-8 [&_button]:text-[13px]">
         <Segmented label="Buy amount" options={BUY_MODES} value={mode} onChange={setMode} />
       </div>

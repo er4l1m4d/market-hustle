@@ -58,7 +58,7 @@ export function Home() {
         </TapStage>
       </div>
 
-      <div role="group" aria-label="Move to next city" className="move-sign">
+      <div role="group" aria-label="Move to next city" className="move-sign" data-tour="move">
         <Sprite name="truck" scale={1} />
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex justify-between gap-2 text-xs">
@@ -76,6 +76,7 @@ export function Home() {
         ) : null}
         <Button
           tone={ad.eligible ? 'ember' : 'dark'}
+          data-tour="boost"
           disabled={!ad.eligible}
           aria-label={`Watch a test ad for double income and ${String(CONSTANTS.AD_BOOST_RP)} RP`}
           title={ad.eligible ? undefined : adUnavailableMessage(ad.reason, ad.remainingMs ?? 0)}

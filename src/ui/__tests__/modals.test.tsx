@@ -15,24 +15,25 @@ function setup(overrides: Parameters<typeof makeSave>[1] = {}) {
 }
 
 describe('Onboarding sheet', () => {
-  it('walks through the steps and finishes', async () => {
+  it('shows the welcome sheet and completes', async () => {
     const user = userEvent.setup();
     const { store } = setup();
     store.replayOnboarding();
-    expect(await screen.findByRole('dialog', { name: 'Tap to sell' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByRole('dialog', { name: 'Grow your street' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Start hustling!' }));
+    expect(await screen.findByRole('dialog', { name: 'Welcome to Market Hustle' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show me around' }));
     expect(store.getSnapshot().runtime.modal).toBeNull();
   });
 
-  it('can be skipped', async () => {
+  it('can be skipped without leaving the tour armed', async () => {
     const user = userEvent.setup();
     const { store } = setup();
     store.replayOnboarding();
     await user.click(await screen.findByRole('button', { name: 'Skip' }));
     expect(store.getSnapshot().runtime.modal).toBeNull();
+    expect(store.getSnapshot().save.onboarding.tipsSeen).toEqual(
+      expect.arrayContaining(['tour-tap', 'tour-shelf', 'tour-boost', 'tour-move', 'tour-nav']),
+    );
+    expect(screen.queryByRole('group', { name: /Tour step/ })).not.toBeInTheDocument();
   });
 });
 
