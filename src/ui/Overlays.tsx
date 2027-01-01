@@ -45,7 +45,10 @@ function Onboarding({ replay }: { replay: boolean }) {
           <Button
             tone="green"
             className="!min-h-14 !text-xl"
-            onClick={() => { store.completeOnboarding(replay); }}
+            onClick={() => {
+              store.completeOnboarding(replay);
+              store.setTab('home');
+            }}
           >
             Show me around
           </Button>

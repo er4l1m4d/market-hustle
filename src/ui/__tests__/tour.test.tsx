@@ -1,5 +1,5 @@
 /** Core-loop tour: appears after onboarding, advances and can be skipped. */
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createTestStore, makeSave, renderWithStore } from '../../test/fixtures';
@@ -29,6 +29,22 @@ describe('Core-loop tour', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('group', { name: 'Tour step 2 of 5' })).toBeInTheDocument();
     expect(store.getSnapshot().save.onboarding.tipsSeen).toContain('tour-tap');
+  });
+
+  it('starts the tour from How to play by returning to Home', async () => {
+    const user = userEvent.setup();
+    const { store } = createTestStore({
+      save: makeSave(NOW, { onboarding: { completed: true, tipsSeen: [] } }),
+      now: NOW,
+    });
+    renderWithStore(<Shell />, store);
+    act(() => {
+      store.setTab('more');
+    });
+    await user.click(screen.getByRole('button', { name: 'How to play' }));
+    await user.click(screen.getByRole('button', { name: 'Show me around' }));
+    expect(store.getSnapshot().runtime.tab).toBe('home');
+    expect(await screen.findByRole('group', { name: 'Tour step 1 of 5' })).toBeInTheDocument();
   });
 
   it('Skip tour marks every step seen and hides the coach mark', async () => {
