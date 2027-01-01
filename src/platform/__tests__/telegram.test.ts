@@ -1,6 +1,7 @@
 /**
  * Telegram shell: defensive WebApp access, init calls, safe-area CSS vars and
- * BackButton visibility/click mapping. No SDK or network is loaded.
+ * BackButton visibility/click mapping. The SDK itself is loaded by index.html
+ * only when the page is opened from Telegram.
  */
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -162,25 +163,30 @@ describe('initTelegramShell', () => {
     handle.store.dispose();
   });
 
-  it('updates the viewport height when Telegram reports a resize, and unsubscribes on cleanup', () => {
-    let viewportHandler: (() => void) | null = null;
+  it('binds viewport and safe-area events, updates layout vars, and unsubscribes on cleanup', () => {
+    const handlers = new Map<string, () => void>();
     const onEvent = vi.fn((name: string, cb: () => void) => {
-      if (name === 'viewportChanged') viewportHandler = cb;
+      handlers.set(name, cb);
     });
     const offEvent = vi.fn();
     const { webApp } = makeWebAppMock({ onEvent, offEvent, viewportStableHeight: 500 });
     installTelegram(webApp);
     const handle = createTestStore({ save: makeSave(NOW) });
     const cleanup = initTelegramShell(handle.store);
+    expect([...handlers.keys()]).toEqual(['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged']);
     expect(document.documentElement.style.getPropertyValue('--tg-viewport-stable-height')).toBe('500px');
-    expect(viewportHandler).not.toBeNull();
     (webApp as { viewportStableHeight?: number }).viewportStableHeight = 720;
+    (webApp as { safeAreaInset?: { top: number; bottom: number; left: number; right: number } }).safeAreaInset = { top: 30, bottom: 40, left: 0, right: 0 };
     act(() => {
-      viewportHandler?.();
+      handlers.get('safeAreaChanged')?.();
     });
     expect(document.documentElement.style.getPropertyValue('--tg-viewport-stable-height')).toBe('720px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-top')).toBe('30px');
+    expect(document.documentElement.style.getPropertyValue('--tg-safe-area-inset-bottom')).toBe('40px');
     cleanup();
-    expect(offEvent).toHaveBeenCalledWith('viewportChanged', expect.any(Function));
+    for (const name of ['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged']) {
+      expect(offEvent).toHaveBeenCalledWith(name, expect.any(Function));
+    }
     handle.store.dispose();
   });
 

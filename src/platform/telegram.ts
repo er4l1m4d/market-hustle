@@ -5,8 +5,9 @@
  * theme colors where available, publishes safe-area insets as CSS vars, and
  * mirrors the store's back decision onto the Telegram BackButton. Every
  * platform call is wrapped so a missing or throwing platform can never break
- * the web game. No SDK or network is loaded; the app palette is never
- * overridden (themeParams/theme are only read).
+ * the web game. index.html loads the Telegram WebApp SDK only when the page is
+ * opened from Telegram (the URL carries tgWebApp* parameters); the app palette
+ * is never overridden (themeParams/theme are only read).
  */
 
 import type { GameStore } from '../store/gameStore';
@@ -112,16 +113,17 @@ export function initTelegramShell(store: TelegramStore): () => void {
 
   publishLayoutVars();
 
-  let viewportChanged: (() => void) | undefined;
-  let onEventBound = false;
+  const layoutEvents = ['viewportChanged', 'safeAreaChanged', 'contentSafeAreaChanged'];
+  const boundLayoutEvents: string[] = [];
   try {
     if (typeof webApp.onEvent === 'function') {
-      viewportChanged = publishLayoutVars;
-      webApp.onEvent('viewportChanged', viewportChanged);
-      onEventBound = true;
+      for (const name of layoutEvents) {
+        webApp.onEvent(name, publishLayoutVars);
+        boundLayoutEvents.push(name);
+      }
     }
   } catch {
-    onEventBound = false;
+    // Layout subscriptions are best-effort; whatever bound is cleaned up below.
   }
 
   // Even reading the BackButton property can throw on a hostile platform.
@@ -185,9 +187,9 @@ export function initTelegramShell(store: TelegramStore): () => void {
     } catch {
       // Unsubscribe must be safe even if the store is gone.
     }
-    if (onEventBound && viewportChanged !== undefined) {
+    if (boundLayoutEvents.length > 0) {
       safeCall(() => {
-        webApp.offEvent?.('viewportChanged', viewportChanged);
+        for (const name of boundLayoutEvents) webApp.offEvent?.(name, publishLayoutVars);
       });
     }
     if (backButton !== undefined) {
