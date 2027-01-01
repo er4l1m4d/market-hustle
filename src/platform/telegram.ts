@@ -18,6 +18,13 @@ export interface TelegramBackButtonLike {
   offClick?(cb: () => void): void;
 }
 
+export interface TelegramInset {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
 export interface TelegramWebAppLike {
   ready?(): void;
   expand?(): void;
@@ -25,7 +32,11 @@ export interface TelegramWebAppLike {
   setBackgroundColor?(c: string): void;
   themeParams?: Record<string, string>;
   theme?: Record<string, string>;
-  safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+  safeAreaInset?: TelegramInset;
+  contentSafeAreaInset?: TelegramInset;
+  viewportStableHeight?: number;
+  onEvent?(event: string, cb: () => void): void;
+  offEvent?(event: string, cb: () => void): void;
   BackButton?: TelegramBackButtonLike;
 }
 
@@ -71,19 +82,46 @@ export function initTelegramShell(store: TelegramStore): () => void {
     webApp.setBackgroundColor?.('#1a1533');
   });
 
-  // Safe-area insets become CSS vars. Theme params are never applied to the
-  // app palette, so there is nothing to do with them here.
-  try {
-    const inset = webApp.safeAreaInset;
-    if (inset !== undefined) {
+  // Safe-area, content-safe-area and viewport vars feed the layout in
+  // index.css. Theme params are never applied to the app palette.
+  const publishLayoutVars = (): void => {
+    try {
       const root = document.documentElement;
-      root.style.setProperty('--tg-safe-top', `${String(inset.top)}px`);
-      root.style.setProperty('--tg-safe-bottom', `${String(inset.bottom)}px`);
-      root.style.setProperty('--tg-safe-left', `${String(inset.left)}px`);
-      root.style.setProperty('--tg-safe-right', `${String(inset.right)}px`);
+      const inset = webApp.safeAreaInset;
+      if (inset !== undefined) {
+        root.style.setProperty('--tg-safe-top', `${String(inset.top)}px`);
+        root.style.setProperty('--tg-safe-bottom', `${String(inset.bottom)}px`);
+        root.style.setProperty('--tg-safe-left', `${String(inset.left)}px`);
+        root.style.setProperty('--tg-safe-right', `${String(inset.right)}px`);
+        root.style.setProperty('--tg-safe-area-inset-top', `${String(inset.top)}px`);
+        root.style.setProperty('--tg-safe-area-inset-bottom', `${String(inset.bottom)}px`);
+      }
+      const content = webApp.contentSafeAreaInset;
+      if (content !== undefined) {
+        root.style.setProperty('--tg-content-safe-area-inset-top', `${String(content.top)}px`);
+        root.style.setProperty('--tg-content-safe-area-inset-bottom', `${String(content.bottom)}px`);
+      }
+      const height = webApp.viewportStableHeight;
+      if (typeof height === 'number' && Number.isFinite(height) && height > 0) {
+        root.style.setProperty('--tg-viewport-stable-height', `${String(height)}px`);
+      }
+    } catch {
+      // CSS var publishing is best-effort only.
+    }
+  };
+
+  publishLayoutVars();
+
+  let viewportChanged: (() => void) | undefined;
+  let onEventBound = false;
+  try {
+    if (typeof webApp.onEvent === 'function') {
+      viewportChanged = publishLayoutVars;
+      webApp.onEvent('viewportChanged', viewportChanged);
+      onEventBound = true;
     }
   } catch {
-    // CSS var publishing is best-effort only.
+    onEventBound = false;
   }
 
   // Even reading the BackButton property can throw on a hostile platform.
@@ -146,6 +184,11 @@ export function initTelegramShell(store: TelegramStore): () => void {
       unsubscribe();
     } catch {
       // Unsubscribe must be safe even if the store is gone.
+    }
+    if (onEventBound && viewportChanged !== undefined) {
+      safeCall(() => {
+        webApp.offEvent?.('viewportChanged', viewportChanged);
+      });
     }
     if (backButton !== undefined) {
       safeCall(() => {
