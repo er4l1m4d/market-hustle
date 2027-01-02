@@ -84,6 +84,11 @@ const KNOWN_TIPS: readonly string[] = [
   'tour-boost',
   'tour-move',
   'tour-nav',
+  'tour-shop',
+  'tour-sprint',
+  'tour-tasks',
+  'tour-crew',
+  'tour-more',
 ];
 const UINT32_MAX = 0xffffffff;
 const TIER_COUNT = 6;

@@ -22,13 +22,32 @@ describe('Core-loop tour', () => {
     expect(screen.queryByRole('group', { name: /Tour step/ })).not.toBeInTheDocument();
   });
 
-  it('appears when the tour is armed, advances and records each step', async () => {
+  it('requires enough coins for the first business before leaving step 1', async () => {
     const user = userEvent.setup();
     const store = setup(['tour-start']);
     expect(await screen.findByRole('group', { name: 'Tour step 1 of 5' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('button', { name: 'Keep tapping' })).toBeDisabled();
+    act(() => {
+      for (let i = 0; i < 12; i += 1) store.tapMain(NOW);
+    });
     expect(await screen.findByRole('group', { name: 'Tour step 2 of 5' })).toBeInTheDocument();
     expect(store.getSnapshot().save.onboarding.tipsSeen).toContain('tour-tap');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('group', { name: 'Tour step 3 of 5' })).toBeInTheDocument();
+    expect(store.getSnapshot().save.onboarding.tipsSeen).toContain('tour-shelf');
+  });
+
+  it('shows a first-visit tour on other pages', async () => {
+    const user = userEvent.setup();
+    const store = setup([]);
+    act(() => {
+      store.setTab('upgrades');
+    });
+    const tour = await screen.findByRole('group', { name: 'Tour step 1 of 1' });
+    expect(tour).toHaveTextContent('Upgrades');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('group', { name: /Tour step/ })).not.toBeInTheDocument();
+    expect(store.getSnapshot().save.onboarding.tipsSeen).toContain('tour-shop');
   });
 
   it('starts the tour from How to play by returning to Home', async () => {

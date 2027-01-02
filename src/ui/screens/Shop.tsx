@@ -21,11 +21,11 @@ import { usePop } from '../motion';
 import { BUY_MODES, useBuyMode } from '../buyModes';
 import { Bar, Button, Coins, ScreenTitle, Segmented } from '../kit';
 
-function ShopRow({ name, level, can, children }: { name: string; level: number; can: boolean; children: ReactNode }) {
+function ShopRow({ name, level, can, tour, children }: { name: string; level: number; can: boolean; tour?: boolean | undefined; children: ReactNode }) {
   // The whole price tag squashes when its business levels up.
   const ref = usePop<HTMLLIElement>(level, 0.05);
   return (
-    <li ref={ref} aria-label={name} className={`card flex shrink-0 items-center gap-3 p-2 ${can ? 'card-ready' : ''}`}>
+    <li ref={ref} aria-label={name} data-tour={tour ? 'shop' : undefined} className={`card flex shrink-0 items-center gap-3 p-2 ${can ? 'card-ready' : ''}`}>
       {children}
     </li>
   );
@@ -91,7 +91,7 @@ export function Shop() {
           const step = CONSTANTS.MILESTONE_STEPS[tier] ?? CONSTANTS.MILESTONE_STEP;
 
           return (
-            <ShopRow key={name} name={name} level={level} can={can}>
+            <ShopRow key={name} name={name} level={level} can={can} tour={tier === 0}>
               <LevelTile level={level} locked={locked}>
                 <Sprite name={`${String(def.businessIds[tier])}_${locked ? 'locked' : 'idle'}`} atlas={city.atlasKey} scale={1} />
               </LevelTile>
