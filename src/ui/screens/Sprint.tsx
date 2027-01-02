@@ -47,7 +47,7 @@ export function SprintLobby() {
           ))}
         </ol>
 
-        <Button tone="ember" className="shrink-0 !min-h-16 !text-2xl" onClick={() => { store.startSprint(); }}>
+        <Button tone="ember" data-tour="sprint" className="shrink-0 !min-h-16 !text-2xl" onClick={() => { store.startSprint(); }}>
           START SPRINT
         </Button>
 

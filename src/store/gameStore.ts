@@ -96,6 +96,11 @@ const KNOWN_TIPS: readonly string[] = [
   'tour-boost',
   'tour-move',
   'tour-nav',
+  'tour-shop',
+  'tour-sprint',
+  'tour-tasks',
+  'tour-crew',
+  'tour-more',
 ];
 
 // --- Small defaults -------------------------------------------------------

@@ -29,6 +29,13 @@ describe('City screen', () => {
     expect(screen.getByText(/TAP TO SELL/)).toBeInTheDocument();
   });
 
+  it('fades the tap hint once the player owns a business', () => {
+    setup({ economy: { levels: [1, 0, 0, 0, 0, 0] } });
+    const hint = screen.getByText(/TAP TO SELL/);
+    expect(hint).toHaveClass('opacity-40');
+    expect(hint).not.toHaveClass('pulse-soft');
+  });
+
   it('offers the best upgrade and buys it', async () => {
     const user = userEvent.setup();
     const store = setup({ economy: { coins: 500 } });

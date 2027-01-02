@@ -44,7 +44,7 @@ function Daily() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="card p-3">
+      <section className="card p-3" data-tour="tasks">
         <div className="mb-2 flex items-center gap-2">
           <Sprite name={streak.cycleDay >= 7 ? 'flame_3' : streak.cycleDay >= 3 ? 'flame_2' : 'flame_1'} scale={1.5} />
           <h3 className="title text-lg">Daily streak</h3>

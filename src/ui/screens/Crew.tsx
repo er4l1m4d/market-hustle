@@ -42,10 +42,10 @@ function Staff() {
   const save = useGameSelector((s) => s.save);
   return (
     <>
-      {STAFF_SET_DEFS.map((set) => {
+      {STAFF_SET_DEFS.map((set, index) => {
         const status = staffSetStatus(save, set.id);
         return (
-          <section key={set.id} className="shrink-0">
+          <section key={set.id} data-tour={index === 0 ? 'crew' : undefined} className="shrink-0">
             <div className="mb-2 flex items-center justify-between">
               <h3 className="section-title mr-2 flex-1">{set.name}</h3>
               {status.claimed ? (

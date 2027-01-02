@@ -53,7 +53,7 @@ function Hub() {
     <Page title="Menu">
       <div className="flex shrink-0 flex-col gap-3">
         {items.map((item) => (
-          <button key={item.view} type="button" onClick={() => { store.openMoreView(item.view); }} className="card press relative flex min-h-16 items-center gap-3 px-2 py-2 text-left">
+          <button key={item.view} type="button" data-tour={item.view === 'story' ? 'more' : undefined} onClick={() => { store.openMoreView(item.view); }} className="card press relative flex min-h-16 items-center gap-3 px-2 py-2 text-left">
             <span className="tile h-12 w-12">
               <Sprite name={item.icon} scale={item.icon === 'toggle_on' ? 1.5 : item.icon === 'item_gear' ? 3 : 1.25} />
             </span>

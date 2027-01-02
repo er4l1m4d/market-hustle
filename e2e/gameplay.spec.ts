@@ -39,10 +39,24 @@ test('onboarding: welcome sheet, then the core-loop tour starts', async ({ page 
   await page.getByRole('button', { name: 'Show me around' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Tour step 1 of 5' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('button', { name: 'Keep tapping' })).toBeDisabled();
+  const tap = page.getByRole('button', { name: /Tap to earn/ });
+  for (let i = 0; i < 12; i += 1) await tap.click();
   await expect(page.getByRole('group', { name: 'Tour step 2 of 5' })).toBeVisible();
   await expect(page.getByText(/TAP TO SELL/)).toBeVisible();
   await waitForSaved(page, (save) => save.onboarding.completed === true);
+});
+
+test('first visit to a page shows its own tour', async ({ page }) => {
+  await gotoSeeded(page, makeE2eSave(NOW));
+  await openTab(page, 'Shop');
+  const tour = page.getByRole('group', { name: 'Tour step 1 of 1' });
+  await expect(tour).toBeVisible();
+  await expect(tour).toContainText('Upgrades');
+  await tour.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('group', { name: /Tour step/ })).toHaveCount(0);
+  const save = await waitForSaved(page, (s) => s.onboarding.tipsSeen.includes('tour-shop'));
+  expect(save.onboarding.tipsSeen).toContain('tour-shop');
 });
 
 test('tapping the stage earns coins and tracks the tap counter', async ({ page }) => {

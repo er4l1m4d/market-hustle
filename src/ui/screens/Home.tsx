@@ -25,6 +25,7 @@ export function Home() {
   const ad = adAvailability(save, { adActive });
   const boosted = boostActive(save);
   const move = relocationPreview(save);
+  const ownsBusiness = save.economy.levels.some((level) => level > 0);
   const boostLabel = boosted
     ? formatDuration(Math.ceil(save.boost.remainingMs / 60000) * 60000)
     : ad.eligible
@@ -53,7 +54,13 @@ export function Home() {
           topInset={hudHeight}
         >
           <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
-            <span className="tap-hint plaque title pulse-soft px-4 text-sm">TAP TO SELL</span>
+            <span
+              className={`tap-hint plaque title px-4 text-sm transition-opacity duration-700 ${
+                ownsBusiness ? 'opacity-40' : 'pulse-soft'
+              }`}
+            >
+              TAP TO SELL
+            </span>
           </div>
         </TapStage>
       </div>
